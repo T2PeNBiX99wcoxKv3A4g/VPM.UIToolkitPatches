@@ -21,8 +21,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     internal static class AnimatorStateMachineInspector
     {
         private const string InspectorTypeName = "UnityEditor.Graphs.AnimationStateMachine.StateMachineInspector";
-        private const string BehaviourEditorTypeName =
-            "UnityEditor.Graphs.AnimationStateMachine.StateMachineBehaviourEditor";
         private const string InternalEditorUtilityTypeName = "UnityEditorInternal.InternalEditorUtility";
         private const string StyleSheetPath =
             "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/AnimatorStateMachineInspector.uss";
@@ -34,7 +32,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var inspectorType = ReflectionUtils.FindType(InspectorTypeName);
             if (inspectorType == null || inspector.GetType() != inspectorType) return null;
-            if (inspector.targets.Length != 1 || inspector.target is not AnimatorStateMachine) return null;
+            if (inspector.targets.Length != 1 || inspector.target is not AnimatorStateMachine stateMachine) return null;
 
             var inspectorAccess = Reflect.For(inspector);
             if (!inspectorAccess.Field("m_BehavioursEditor").TryGet<object>(out var behavioursEditor) ||
@@ -194,7 +192,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                             var menuTarget = behaviour;
                             toggle.AddManipulator(new ContextualMenuManipulator(evt =>
                             {
-                                AddMenuItems(evt.menu, menuTarget);
+                                StateMachineBehaviourContextMenu.Append(evt.menu, menuTarget, stateMachine,
+                                    RefreshAfterAction);
                             }));
                         }
                     }
@@ -229,28 +228,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Rebuild();
             }
 
-            void RunBehaviourCommand(string method, StateMachineBehaviour behaviour)
+            void RefreshAfterAction()
             {
-                var editorType = ReflectionUtils.FindType(BehaviourEditorTypeName);
-                if (editorType == null) return;
-
-                Reflect.For(editorType).Method(method, new MenuCommand(behaviour)).TryInvoke(out _);
                 Refresh(true);
-            }
-
-            void AddMenuItems(DropdownMenu menu, StateMachineBehaviour behaviour)
-            {
-                menu.AppendAction("Remove", _ => RunBehaviourCommand("Remove", behaviour));
-                menu.AppendAction("Move Up", _ => RunBehaviourCommand("MoveUp", behaviour));
-                menu.AppendAction("Move Down", _ => RunBehaviourCommand("MoveDown", behaviour));
+                if (inspector != null) inspector.Repaint();
             }
 
             void OpenMenu(StateMachineBehaviour behaviour)
             {
                 var menu = new GenericMenu();
-                menu.AddItem(new GUIContent("Remove"), false, () => RunBehaviourCommand("Remove", behaviour));
-                menu.AddItem(new GUIContent("Move Up"), false, () => RunBehaviourCommand("MoveUp", behaviour));
-                menu.AddItem(new GUIContent("Move Down"), false, () => RunBehaviourCommand("MoveDown", behaviour));
+                StateMachineBehaviourContextMenu.Append(menu, behaviour, stateMachine, RefreshAfterAction);
                 menu.ShowAsContext();
             }
 
