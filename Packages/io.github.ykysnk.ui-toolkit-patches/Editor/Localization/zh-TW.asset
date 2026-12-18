@@ -70,5 +70,10 @@ MonoBehaviour:
     tooltip: 使用 UI Toolkit 檢視取代 Unity 原生的 Prefab Overrides 視窗與比較檢視。關閉後將顯示原生視窗。
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.language
+    translate: 語言
+    tooltip: 變更編輯器中的顯示語言。
+    useTooltip: 1
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

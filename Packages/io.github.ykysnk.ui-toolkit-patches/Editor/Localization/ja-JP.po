@@ -45,3 +45,9 @@ msgstr "Prefab Overrides ウィンドウを上書き"
 
 msgid "label.preferences.override_prefab_overrides_window:tooltip"
 msgstr "Unity 標準の Prefab Overrides ウィンドウと比較ビューを UI Toolkit ビューに置き換えます。オフにすると標準のウィンドウに戻ります。"
+
+msgid "label.language"
+msgstr "言語"
+
+msgid "label.language:tooltip"
+msgstr "エディターで表示言語を変更します。"

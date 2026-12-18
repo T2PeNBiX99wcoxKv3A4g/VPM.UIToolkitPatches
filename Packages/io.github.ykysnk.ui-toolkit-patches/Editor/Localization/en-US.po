@@ -45,3 +45,9 @@ msgstr "Override Prefab Overrides Window"
 
 msgid "label.preferences.override_prefab_overrides_window:tooltip"
 msgstr "Replace Unity's native Prefab Overrides window and comparison view with UI Toolkit views. Turn this off to show the native windows."
+
+msgid "label.language"
+msgstr "Language"
+
+msgid "label.language:tooltip"
+msgstr "Change your target language in the editor."

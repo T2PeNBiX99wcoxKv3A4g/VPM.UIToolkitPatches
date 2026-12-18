@@ -70,5 +70,10 @@ MonoBehaviour:
     tooltip: Replace Unity's native Prefab Overrides window and comparison view with UI Toolkit views. Turn this off to show the native windows.
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.language
+    translate: Language
+    tooltip: Change your target language in the editor.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

@@ -70,5 +70,10 @@ MonoBehaviour:
     tooltip: Unity 標準の Prefab Overrides ウィンドウと比較ビューを UI Toolkit ビューに置き換えます。オフにすると標準のウィンドウに戻ります。
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.language
+    translate: 言語
+    tooltip: エディターで表示言語を変更します。
+    useTooltip: 1
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}
