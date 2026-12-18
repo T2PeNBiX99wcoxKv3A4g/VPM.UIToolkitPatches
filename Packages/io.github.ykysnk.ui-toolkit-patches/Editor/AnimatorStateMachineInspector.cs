@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
@@ -14,8 +12,8 @@ using Object = UnityEngine.Object;
 namespace io.github.ykysnk.UIToolkitPatches.Editor
 {
     /// <summary>
-    ///     Builds the UI Toolkit view that replaces Unity's IMGUI state machine inspector when at least one of its
-    ///     behaviours has a UI Toolkit inspector. Other behaviours stay in their own editors, hosted in an
+    ///     Builds the UI Toolkit view that replaces Unity's IMGUI state machine inspector. Behaviours with a UI Toolkit
+    ///     inspector render it directly; other behaviours stay in their own IMGUI editors, hosted in an
     ///     <see cref="IMGUIContainer" />, so their inspectors keep working unchanged.
     /// </summary>
     internal static class AnimatorStateMachineInspector
@@ -41,24 +39,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var behavioursAccess = Reflect.For(behavioursEditor);
             if (!behavioursAccess.Property("effectiveBehaviours").TryGet<StateMachineBehaviour[]>(out var behaviours) ||
-                behaviours == null || behaviours.Length == 0)
+                behaviours == null)
                 return null;
 
             var behavioursField = behavioursAccess.Field("m_BehavioursEditor");
             if (!behavioursField.TryGet<InspectorEditor[]>(out var editors) || editors == null) return null;
-
-            var initialViews = new Dictionary<int, VisualElement?>();
-            var hasUiToolkitBehaviour = false;
-            foreach (var editor in editors)
-            {
-                if (editor == null) continue;
-
-                var view = CreateInspectorView(editor);
-                initialViews[editor.GetInstanceID()] = view;
-                if (view != null) hasUiToolkitBehaviour = true;
-            }
-
-            if (!hasUiToolkitBehaviour) return null;
 
             var addBehaviourButton = behavioursAccess.Method("AddBehaviourButton");
             var utilityType = ReflectionUtils.FindType(InternalEditorUtilityTypeName);
@@ -95,11 +80,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             };
             root.Add(addButton);
 
-            Rebuild(true);
+            Rebuild();
             root.schedule.Execute(() => Refresh()).Every(50);
             return root;
 
-            void Rebuild(bool useCachedViews = false)
+            void Rebuild()
             {
                 behaviourList.Clear();
                 if (!behavioursField.TryGet<InspectorEditor[]>(out var currentEditors) || currentEditors == null)
@@ -198,12 +183,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         }
                     }
 
-                    VisualElement? view;
-                    if (useCachedViews && initialViews.TryGetValue(editor.GetInstanceID(), out var cachedView))
-                        view = cachedView;
-                    else
-                        view = CreateInspectorView(editor);
-
+                    var view = CreateInspectorView(editor);
                     if (view != null)
                         foldout.Add(view);
                     else

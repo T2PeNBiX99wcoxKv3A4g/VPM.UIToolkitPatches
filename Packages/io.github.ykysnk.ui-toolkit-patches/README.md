@@ -4,4 +4,4 @@ Patches for Unity UI Toolkit.
 
 ## Animator State Machine Inspector
 
-Lets state machine behaviours with UI Toolkit inspectors render inside Unity's Animator state machine inspector, while behaviours with IMGUI inspectors keep using their own editors.
+Replaces Unity's Animator state machine inspector with a UI Toolkit view. State machine behaviours with UI Toolkit inspectors render their UI Toolkit trees; behaviours with IMGUI inspectors keep using their own editors inside the view.
