@@ -1,0 +1,17 @@
+{
+  "name": "io.github.ykysnk.ui-toolkit-patches",
+  "displayName": "UI Toolkit Patches",
+  "version": "0.0.1",
+  "unity": "2022.3",
+  "description": "Patches for Unity UI Toolkit.",
+  "dependencies": {},
+  "gitDependencies": {},
+  "vpmDependencies": {},
+  "author": {
+    "name": "yukiyosanako / ゆきよさなこ",
+    "email": "github.qszdy@aleeas.com",
+    "url": "https://github.com/T2PeNBiX99wcoxKv3A4g"
+  },
+  "legacyFolders": {},
+  "legacyFiles": {}
+}

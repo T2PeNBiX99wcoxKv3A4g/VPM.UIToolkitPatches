@@ -1,0 +1,14 @@
+{
+  "name": "io.github.ykysnk.ui-toolkit-patches.Editor",
+  "references": [
+    "io.github.ykysnk.ui-toolkit-patches"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "defineConstraints": [],
+  "optionalUnityReferences": []
+}

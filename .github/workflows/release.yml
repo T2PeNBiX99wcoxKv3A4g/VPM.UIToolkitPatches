@@ -2,12 +2,9 @@ name: Build Release
 
 on:
   workflow_dispatch:
-
-  # Release automatically when the package manifest changes. Uncomment and replace the
-  # package id once you have renamed `Packages/com.vrchat.demo-template`.
-  # push:
-  #   paths:
-  #     - "Packages/com.vrchat.demo-template/package.json"
+  push:
+    paths:
+      - "Packages/io.github.ykysnk.ui-toolkit-patches/package.json"
 
 permissions:
   contents: write
