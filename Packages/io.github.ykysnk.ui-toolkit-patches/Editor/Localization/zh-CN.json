@@ -1,0 +1,13 @@
+{
+  "label.animator_behaviour.edit_script": "编辑脚本",
+  "label.animator_behaviour.reset": "重置",
+  "label.animator_behaviour.remove": "移除",
+  "label.animator_behaviour.move_up": "向上移动",
+  "label.animator_behaviour.move_down": "向下移动",
+  "label.animator_behaviour.copy": "复制",
+  "label.animator_behaviour.save_changes_in_play_mode": "保存播放模式中的更改",
+  "label.animator_behaviour.paste_behaviour_as_new": "粘贴为新的行为",
+  "label.animator_behaviour.paste_behaviour_values": "粘贴行为值",
+  "label.preferences.override_state_machine_inspector": "覆盖 Animator 状态机检查器",
+  "label.preferences.override_state_machine_inspector:tooltip": "使用 UI Toolkit 视图替代 Unity 原生的 Animator 状态机检查器。关闭后将显示原生检查器。"
+}

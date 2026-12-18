@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-CN\n"
+
+msgid "label.animator_behaviour.edit_script"
+msgstr "编辑脚本"
+
+msgid "label.animator_behaviour.reset"
+msgstr "重置"
+
+msgid "label.animator_behaviour.remove"
+msgstr "移除"
+
+msgid "label.animator_behaviour.move_up"
+msgstr "向上移动"
+
+msgid "label.animator_behaviour.move_down"
+msgstr "向下移动"
+
+msgid "label.animator_behaviour.copy"
+msgstr "复制"
+
+msgid "label.animator_behaviour.save_changes_in_play_mode"
+msgstr "保存播放模式中的更改"
+
+msgid "label.animator_behaviour.paste_behaviour_as_new"
+msgstr "粘贴为新的行为"
+
+msgid "label.animator_behaviour.paste_behaviour_values"
+msgstr "粘贴行为值"
+
+msgid "label.preferences.override_state_machine_inspector"
+msgstr "覆盖 Animator 状态机检查器"
+
+msgid "label.preferences.override_state_machine_inspector:tooltip"
+msgstr "使用 UI Toolkit 视图替代 Unity 原生的 Animator 状态机检查器。关闭后将显示原生检查器。"
+

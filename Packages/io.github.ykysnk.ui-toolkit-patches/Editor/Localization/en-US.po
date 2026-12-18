@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en-US\n"
+
+msgid "label.animator_behaviour.edit_script"
+msgstr "Edit Script"
+
+msgid "label.animator_behaviour.reset"
+msgstr "Reset"
+
+msgid "label.animator_behaviour.remove"
+msgstr "Remove"
+
+msgid "label.animator_behaviour.move_up"
+msgstr "Move Up"
+
+msgid "label.animator_behaviour.move_down"
+msgstr "Move Down"
+
+msgid "label.animator_behaviour.copy"
+msgstr "Copy"
+
+msgid "label.animator_behaviour.save_changes_in_play_mode"
+msgstr "Save changes in PlayMode"
+
+msgid "label.animator_behaviour.paste_behaviour_as_new"
+msgstr "Paste Behaviour As New"
+
+msgid "label.animator_behaviour.paste_behaviour_values"
+msgstr "Paste Behaviour Values"
+
+msgid "label.preferences.override_state_machine_inspector"
+msgstr "Override Animator State Machine Inspector"
+
+msgid "label.preferences.override_state_machine_inspector:tooltip"
+msgstr "Replace Unity's native Animator state machine inspector with the UI Toolkit view. Turn this off to show the native inspector."
+
