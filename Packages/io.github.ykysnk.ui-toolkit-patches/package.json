@@ -13,5 +13,17 @@
     "url": "https://github.com/T2PeNBiX99wcoxKv3A4g"
   },
   "legacyFolders": {},
-  "legacyFiles": {}
+  "legacyFiles": {},
+  "changelogUrl": "https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/blob/main/Packages/io.github.ykysnk.ui-toolkit-patches/LICENSE",
+  "license": "MIT",
+  "keywords": [
+    "unity",
+    "vpm",
+    "vrc",
+    "vrchat",
+    "ui-toolkit",
+    "editor",
+    "patch"
+  ]
 }

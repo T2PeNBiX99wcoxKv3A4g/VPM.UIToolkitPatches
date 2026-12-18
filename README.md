@@ -1,3 +1,1 @@
-# UI Toolkit Patches
-
-Patches for Unity UI Toolkit.
+Packages/io.github.ykysnk.ui-toolkit-patches/README.md
