@@ -65,5 +65,10 @@ MonoBehaviour:
     tooltip: 使用 UI Toolkit 视图替代 Unity 原生的 Animator 状态机检查器。关闭后将显示原生检查器。
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.preferences.override_prefab_overrides_window
+    translate: 覆盖 Prefab Overrides 窗口
+    tooltip: 使用 UI Toolkit 视图替代 Unity 原生的 Prefab Overrides 窗口和比较视图。关闭后将显示原生窗口。
+    useTooltip: 1
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

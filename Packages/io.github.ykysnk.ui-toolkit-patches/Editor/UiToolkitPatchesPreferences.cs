@@ -9,10 +9,19 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string OverrideStateMachineInspectorKey =
             "io.github.ykysnk.ui-toolkit-patches.override-state-machine-inspector";
 
+        private const string OverridePrefabOverridesWindowKey =
+            "io.github.ykysnk.ui-toolkit-patches.override-prefab-overrides-window";
+
         internal static bool OverrideStateMachineInspector
         {
             get => EditorPrefs.GetBool(OverrideStateMachineInspectorKey, true);
             set => EditorPrefs.SetBool(OverrideStateMachineInspectorKey, value);
+        }
+
+        internal static bool OverridePrefabOverridesWindow
+        {
+            get => EditorPrefs.GetBool(OverridePrefabOverridesWindowKey, true);
+            set => EditorPrefs.SetBool(OverridePrefabOverridesWindowKey, value);
         }
 
         [SettingsProvider]
@@ -30,6 +39,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     var value = EditorGUILayout.ToggleLeft(new GUIContent(label, tooltip),
                         OverrideStateMachineInspector);
                     if (EditorGUI.EndChangeCheck()) OverrideStateMachineInspector = value;
+
+                    var overridesLabel = "label.preferences.override_prefab_overrides_window".S();
+                    var overridesTooltip = "label.preferences.override_prefab_overrides_window:tooltip".S();
+                    EditorGUI.BeginChangeCheck();
+                    var overridesValue = EditorGUILayout.ToggleLeft(new GUIContent(overridesLabel, overridesTooltip),
+                        OverridePrefabOverridesWindow);
+                    if (EditorGUI.EndChangeCheck()) OverridePrefabOverridesWindow = overridesValue;
 
                     var localization = LocalizationHelper.For(typeof(UiToolkitPatchesPreferences));
                     if (localization.Languages.Count > 0) localization.SelectLanguageGUI();

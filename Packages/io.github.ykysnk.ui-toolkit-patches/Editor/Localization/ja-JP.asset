@@ -65,5 +65,10 @@ MonoBehaviour:
     tooltip: Unity 標準の Animator ステートマシンインスペクターの代わりに UI Toolkit ビューを表示します。オフにすると標準のインスペクターに戻ります。
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.preferences.override_prefab_overrides_window
+    translate: Prefab Overrides ウィンドウを上書き
+    tooltip: Unity 標準の Prefab Overrides ウィンドウと比較ビューを UI Toolkit ビューに置き換えます。オフにすると標準のウィンドウに戻ります。
+    useTooltip: 1
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}
