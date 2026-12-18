@@ -53,6 +53,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private List<int> _selectedOriginalIds = new();
 
         private VisualElement? _root;
+        private VisualElement? _contentHost;
         private UitkTreeView? _treeView;
         private VisualElement? _actionRow;
         private bool _suppressSelection;
@@ -96,6 +97,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 _root = null;
             }
 
+            _contentHost = null;
             _actionRow = null;
             _rowsByOurId.Clear();
             _rowsByOriginalId.Clear();
@@ -121,17 +123,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 ? new Color(0.2196f, 0.2196f, 0.2196f, 1f)
                 : new Color(0.7608f, 0.7608f, 0.7608f, 1f);
             ApplyStyles(_root);
+            _contentHost = new VisualElement { name = "uitk-patches-prefab-overrides-content" };
+            _contentHost.AddToClassList("uitk-patches-prefab-overrides__content");
+            _root.Add(_contentHost);
+            _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             window.rootVisualElement.Add(_root);
             Refresh();
         }
 
         internal void Refresh()
         {
-            if (_disposed || _root == null) return;
+            if (_disposed || _root == null || _contentHost == null) return;
             if (_content.editorWindow == null) return;
 
             CaptureTreeState();
-            _root.Clear();
+            _contentHost.Clear();
             _treeView = null;
             _actionRow = null;
             _rowsByOurId.Clear();
@@ -156,7 +162,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var body = new VisualElement { name = "uitk-patches-prefab-overrides-body" };
             body.AddToClassList("uitk-patches-prefab-overrides__body");
-            _root.Add(body);
+            _contentHost.Add(body);
 
             if (!anyOverrides)
             {
@@ -268,7 +274,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var contextLabel = PrefabOverridesReflection.WindowStyleContent("contextLabel", "in");
             header.Add(CreateInfoRow(instanceLabel.text, instanceContent));
             header.Add(CreateInfoRow(contextLabel.text, stageContent));
-            _root!.Add(header);
+            _contentHost!.Add(header);
         }
 
         private static VisualElement CreateInfoRow(string? captionText, GUIContent content)
@@ -516,10 +522,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void AddActionRow()
         {
-            if (_root == null) return;
+            if (_contentHost == null) return;
             _actionRow = new VisualElement { name = "uitk-patches-prefab-overrides-actions" };
             _actionRow.AddToClassList("uitk-patches-prefab-overrides__action-row");
-            _root.Add(_actionRow);
+            _contentHost.Add(_actionRow);
         }
 
         private void UpdateActionRow()

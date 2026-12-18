@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 using InspectorEditor = UnityEditor.Editor;
@@ -30,9 +32,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     }
 
     /// <summary>
-    ///     UI Toolkit view of Unity's Prefab Override comparison popup. The component inspectors themselves are IMGUI
-    ///     editors, so they are hosted in <see cref="IMGUIContainer" /> with Unity's comparison view state set; this
-    ///     keeps every inspector feature, including the property context menus with Apply/Revert items, working.
+    ///     UI Toolkit view of Unity's Prefab Override comparison popup. Component editors that provide a UI Toolkit
+    ///     inspector are rendered with UI Toolkit; IMGUI-only editors are hosted in an
+    ///     <see cref="IMGUIContainer" /> with Unity's comparison view state set.
     /// </summary>
     internal sealed class PrefabComparisonView : IDisposable
     {
@@ -103,6 +105,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 : new Color(0.7608f, 0.7608f, 0.7608f, 1f);
             ApplyStyles(_root);
             Build();
+            _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             window.rootVisualElement.Add(_root);
         }
 
@@ -159,18 +162,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             _contentRow = new VisualElement { name = "uitk-patches-prefab-comparison-content" };
             _contentRow.AddToClassList("uitk-patches-prefab-comparison__content");
-            _contentRow.style.height = InitialPreviewHeight;
+            _contentRow.RegisterCallback<GeometryChangedEvent>(OnContentGeometryChanged);
             scroll.Add(_contentRow);
 
             if (twoSides)
             {
-                AddEditorContainer(sourceEditor, disabled: true, "Original", true);
-                AddEditorContainer(instanceEditor, disabled: false, "Modified", false);
+                AddEditorSide(sourceEditor, disabled: true, "Original", true);
+                AddEditorSide(instanceEditor, disabled: false, "Modified", false);
             }
             else
             {
                 var editor = source != null ? sourceEditor : instanceEditor;
-                AddEditorContainer(editor, disabled: source != null, "Modified", false);
+                AddEditorSide(editor, disabled: source != null, "Modified", false);
             }
         }
 
@@ -244,9 +247,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             Reflect.For(_content).Method("UpdateAndClose").TryInvoke(out _);
         }
 
-        private void AddEditorContainer(InspectorEditor? editor, bool disabled, string comparisonModeName,
+        private void AddEditorSide(InspectorEditor? editor, bool disabled, string comparisonModeName,
             bool hasRightBorder)
         {
+            var side = new VisualElement { name = "uitk-patches-prefab-comparison-side" };
+            side.AddToClassList("uitk-patches-prefab-comparison__editor");
+            if (hasRightBorder) side.AddToClassList("uitk-patches-prefab-comparison__editor--right-border");
+
+            var body = CreateUiToolkitBody(editor);
+            if (body != null)
+            {
+                side.Add(CreateUiToolkitComponent(editor!, body, disabled));
+                _contentRow!.Add(side);
+                return;
+            }
+
             var state = new EditorState
             {
                 Editor = editor,
@@ -254,11 +269,81 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 ComparisonModeName = comparisonModeName
             };
             var container = new IMGUIContainer(() => DrawEditor(state));
-            container.AddToClassList("uitk-patches-prefab-comparison__editor");
-            if (hasRightBorder) container.AddToClassList("uitk-patches-prefab-comparison__editor--right-border");
+            container.AddToClassList("uitk-patches-prefab-comparison__legacy-editor");
+            container.style.height = InitialPreviewHeight;
             state.Container = container;
             _editorStates.Add(state);
-            _contentRow!.Add(container);
+            side.Add(container);
+            _contentRow!.Add(side);
+        }
+
+        private static VisualElement? CreateUiToolkitBody(InspectorEditor? editor)
+        {
+            if (editor == null || editor.target is GameObject) return null;
+
+            if (editor is IEmbeddedInspector embedded)
+            {
+                try
+                {
+                    var embeddedView = embedded.CreateEmbeddedInspectorGUI();
+                    if (embeddedView != null) return embeddedView;
+                }
+                catch (Exception e)
+                {
+                    Utils.LogWarning(nameof(PrefabComparisonView),
+                        $"UI Toolkit component view failed, falling back to IMGUI: {e.Message}");
+                }
+            }
+
+            if (editor.GetType().FullName == "UnityEditor.GenericInspector") return null;
+            var createMethod = editor.GetType().GetMethod("CreateInspectorGUI", BindingFlags.Instance | BindingFlags.Public);
+            if (createMethod == null || createMethod.DeclaringType == typeof(InspectorEditor)) return null;
+
+            return new InspectorElement(editor);
+        }
+
+        private static VisualElement CreateUiToolkitComponent(InspectorEditor editor, VisualElement body, bool disabled)
+        {
+            var component = new VisualElement { name = "uitk-patches-prefab-comparison-component" };
+            component.AddToClassList("uitk-patches-prefab-comparison__component");
+
+            var target = editor.target;
+            var title = target != null ? ObjectNames.GetInspectorTitle(target) : "(Missing)";
+            var foldout = new Foldout { text = title, value = true };
+            foldout.AddToClassList("uitk-patches-prefab-comparison__component-header");
+
+            if (target != null)
+            {
+                var icon = EditorGUIUtility.ObjectContent(target, target.GetType()).image as Texture2D;
+                var toggle = foldout.Q<Toggle>();
+                var headerInput = toggle?.Q<VisualElement>(className: "unity-foldout__input");
+                if (icon != null && headerInput != null)
+                {
+                    var image = new Image
+                    {
+                        image = icon,
+                        scaleMode = ScaleMode.ScaleToFit,
+                        pickingMode = PickingMode.Ignore
+                    };
+                    image.style.width = 16f;
+                    image.style.height = 16f;
+                    image.style.marginLeft = 2f;
+                    image.style.marginRight = 5f;
+                    image.style.alignSelf = Align.Center;
+                    headerInput.Insert(1, image);
+                }
+
+                var headerLabel = headerInput?.Q<Label>(className: "unity-toggle__text");
+                if (headerLabel != null) headerLabel.style.flexGrow = 1f;
+            }
+
+            var bodyContainer = new VisualElement { name = "uitk-patches-prefab-comparison-component-body" };
+            bodyContainer.AddToClassList("uitk-patches-prefab-comparison__component-body");
+            bodyContainer.Add(body);
+            foldout.Add(bodyContainer);
+            component.Add(foldout);
+            if (disabled) component.SetEnabled(false);
+            return component;
         }
 
         private void DrawEditor(EditorState state)
@@ -322,22 +407,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (measured > 0f && Mathf.Abs(measured - state.MeasuredHeight) > 0.01f)
             {
                 state.MeasuredHeight = measured;
-                OnMeasuredHeightChanged();
+                if (state.Container != null) state.Container.style.height = measured;
             }
         }
 
-        private void OnMeasuredHeightChanged()
+        private void OnContentGeometryChanged(GeometryChangedEvent _)
         {
-            var newHeight = 0f;
-            foreach (var state in _editorStates)
-                if (state.MeasuredHeight > newHeight)
-                    newHeight = state.MeasuredHeight;
+            if (_disposed || _contentRow == null) return;
+            var height = _contentRow.resolvedStyle.height;
+            if (float.IsNaN(height) || height <= 0f) height = _contentRow.layout.height;
+            if (float.IsNaN(height) || height <= 0f) return;
+            if (Mathf.Abs(height - _appliedHeight) < 0.5f) return;
 
-            if (newHeight <= 0f || Mathf.Abs(newHeight - _appliedHeight) < 0.01f) return;
-
-            _appliedHeight = newHeight;
-            SetPreviewHeight(newHeight);
-            if (_contentRow != null) _contentRow.style.height = newHeight;
+            _appliedHeight = height;
+            SetPreviewHeight(height);
             ScheduleWindowRepaint();
         }
 

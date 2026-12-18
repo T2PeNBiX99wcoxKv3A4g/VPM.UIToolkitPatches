@@ -144,6 +144,29 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return true;
         }
 
+        internal static VisualElement CreatePopupBorder()
+        {
+            var color = EditorGUIUtility.isProSkin
+                ? new Color(0f, 0f, 0f, 0.75f)
+                : new Color(0.25f, 0.25f, 0.25f, 0.65f);
+            var border = new VisualElement { name = "uitk-patches-popup-border", pickingMode = PickingMode.Ignore };
+            border.AddToClassList("uitk-patches-popup-border");
+            border.style.position = Position.Absolute;
+            border.style.left = 0f;
+            border.style.top = 0f;
+            border.style.right = 0f;
+            border.style.bottom = 0f;
+            border.style.borderLeftWidth = 1f;
+            border.style.borderTopWidth = 1f;
+            border.style.borderRightWidth = 1f;
+            border.style.borderBottomWidth = 1f;
+            border.style.borderLeftColor = color;
+            border.style.borderTopColor = color;
+            border.style.borderRightColor = color;
+            border.style.borderBottomColor = color;
+            return border;
+        }
+
         internal static void LogWarningOnce(ref bool logged, string message)
         {
             if (logged) return;

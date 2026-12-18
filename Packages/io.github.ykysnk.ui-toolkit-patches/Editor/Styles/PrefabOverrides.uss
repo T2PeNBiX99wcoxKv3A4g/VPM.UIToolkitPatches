@@ -6,6 +6,12 @@
     font-size: 12px;
 }
 
+.uitk-patches-prefab-overrides__content {
+    flex-grow: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
 .uitk-patches-prefab-overrides__header {
     height: 60px;
     flex-shrink: 0;
@@ -223,9 +229,41 @@
     flex-basis: 0;
     flex-shrink: 1;
     min-width: 0;
+    flex-direction: column;
 }
 
 .uitk-patches-prefab-comparison__editor--right-border {
     border-right-width: 1px;
     border-right-color: rgba(127, 127, 127, 0.4);
+}
+
+.uitk-patches-prefab-comparison__legacy-editor {
+    flex-grow: 1;
+    align-self: stretch;
+}
+
+.uitk-patches-prefab-comparison__component {
+    flex-grow: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.uitk-patches-prefab-comparison__component-header {
+    margin: 0;
+}
+
+.uitk-patches-prefab-comparison__component-header .unity-foldout__toggle {
+    background-color: rgba(127, 127, 127, 0.12);
+    border-width: 1px;
+    border-color: rgba(127, 127, 127, 0.25);
+    border-radius: 2px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    margin: 2px;
+}
+
+.uitk-patches-prefab-comparison__component-body {
+    flex-grow: 1;
+    padding-left: 2px;
+    padding-right: 2px;
 }
