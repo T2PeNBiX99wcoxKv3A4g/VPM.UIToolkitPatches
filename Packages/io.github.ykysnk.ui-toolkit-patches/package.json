@@ -6,7 +6,9 @@
   "description": "Patches for Unity UI Toolkit.",
   "dependencies": {},
   "gitDependencies": {},
-  "vpmDependencies": {},
+  "vpmDependencies": {
+    "io.github.ykysnk.utils": ">=1.5.0"
+  },
   "author": {
     "name": "yukiyosanako / ゆきよさなこ",
     "email": "github.qszdy@aleeas.com",

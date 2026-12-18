@@ -1,5 +1,6 @@
 {
   "name": "io.github.ykysnk.ui-toolkit-patches",
+  "rootNamespace": "io.github.ykysnk.UIToolkitPatches",
   "references": [],
   "includePlatforms": [],
   "excludePlatforms": [],

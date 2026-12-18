@@ -1,9 +1,15 @@
 {
   "name": "io.github.ykysnk.ui-toolkit-patches.Editor",
+  "rootNamespace": "io.github.ykysnk.UIToolkitPatches",
   "references": [
-    "io.github.ykysnk.ui-toolkit-patches"
+    "io.github.ykysnk.ui-toolkit-patches",
+    "io.github.ykysnk.utils",
+    "io.github.ykysnk.utils.Editor",
+    "io.github.ykysnk.utils.non-udon"
   ],
-  "includePlatforms": [],
+  "includePlatforms": [
+    "Editor"
+  ],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
   "autoReferenced": true,
