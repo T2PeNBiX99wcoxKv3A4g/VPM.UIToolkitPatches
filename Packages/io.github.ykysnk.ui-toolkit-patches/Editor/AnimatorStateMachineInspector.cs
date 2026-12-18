@@ -201,10 +201,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     current == null)
                     return;
                 if (!force &&
-                    (!behavioursAccess.Method("IsEditorsValid", current).TryInvoke<bool>(out var valid) || valid))
+                    (!behavioursAccess.Method("IsEditorsValid", new object?[] { current })
+                         .TryInvoke<bool>(out var valid) ||
+                     valid))
                     return;
 
-                behavioursAccess.Method("BuildEditorList", current).TryInvoke(out _);
+                behavioursAccess.Method("BuildEditorList", new object?[] { current }).TryInvoke(out _);
                 Rebuild();
             }
 
@@ -298,8 +300,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var host = new IMGUIContainer(() =>
             {
-                if (editor == null) return;
-                editor.OnInspectorGUI();
+                if (editor == null || editor.target == null) return;
+
+                try
+                {
+                    editor.OnInspectorGUI();
+                }
+                catch (Exception) when (editor == null || editor.target == null)
+                {
+                    // The behaviour was removed while this container was still being drawn; the next refresh
+                    // rebuilds the list without it.
+                }
             })
             {
                 name = "uitk-patches-legacy-behaviour"
