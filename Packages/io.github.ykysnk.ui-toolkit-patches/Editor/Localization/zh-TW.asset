@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6d4aceda1b14230b2aad2be71d6691b, type: 3}
+  m_Name: zh-TW
+  m_EditorClassIdentifier: 
+  localizationID: io.github.ykysnk.ui-toolkit-patches
+  displayName: 繁體中文
+  translates:
+  - key: label.animator_behaviour.edit_script
+    translate: 編輯腳本
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.reset
+    translate: 重設
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.remove
+    translate: 移除
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.move_up
+    translate: 向上移動
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.move_down
+    translate: 向下移動
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.copy
+    translate: 複製
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.save_changes_in_play_mode
+    translate: 儲存播放模式中的變更
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.paste_behaviour_as_new
+    translate: 貼上為新的行為
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.paste_behaviour_values
+    translate: 貼上行為值
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.override_state_machine_inspector
+    translate: 覆寫 Animator 狀態機檢查器
+    tooltip: 使用 UI Toolkit 檢視取代 Unity 原生的 Animator 狀態機檢查器。關閉後將顯示原生檢查器。
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  jsonFile: {fileID: 0}
+  poFile: {fileID: 0}

@@ -32,6 +32,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             private static void Postfix(InspectorEditor __instance, ref VisualElement? __result)
             {
                 if (__result != null || __instance == null) return;
+                if (!UiToolkitPatchesPreferences.OverrideStateMachineInspector) return;
 
                 try
                 {

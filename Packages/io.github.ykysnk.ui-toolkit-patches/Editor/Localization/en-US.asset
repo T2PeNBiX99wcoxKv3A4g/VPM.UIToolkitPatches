@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6d4aceda1b14230b2aad2be71d6691b, type: 3}
+  m_Name: en-US
+  m_EditorClassIdentifier: 
+  localizationID: io.github.ykysnk.ui-toolkit-patches
+  displayName: English (United States)
+  translates:
+  - key: label.animator_behaviour.edit_script
+    translate: Edit Script
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.reset
+    translate: Reset
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.remove
+    translate: Remove
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.move_up
+    translate: Move Up
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.move_down
+    translate: Move Down
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.copy
+    translate: Copy
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.save_changes_in_play_mode
+    translate: Save changes in PlayMode
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.paste_behaviour_as_new
+    translate: Paste Behaviour As New
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_behaviour.paste_behaviour_values
+    translate: Paste Behaviour Values
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.override_state_machine_inspector
+    translate: Override Animator State Machine Inspector
+    tooltip: Replace Unity's native Animator state machine inspector with the UI Toolkit view. Turn this off to show the native inspector.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  jsonFile: {fileID: 0}
+  poFile: {fileID: 0}

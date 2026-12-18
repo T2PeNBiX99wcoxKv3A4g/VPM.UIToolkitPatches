@@ -7,6 +7,7 @@
   "dependencies": {},
   "gitDependencies": {},
   "vpmDependencies": {
+    "io.github.ykysnk.localization": ">=1.1.0",
     "io.github.ykysnk.utils": ">=1.5.0"
   },
   "author": {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
@@ -94,28 +95,39 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                 !Application.isPlaying && CanAddStateMachineBehaviours();
             var canPasteValues = hasClipboard && behaviour != null && copiedType == behaviour.GetType();
 
-            yield return Entry.Item("Edit Script", script != null,
+            yield return Entry.Item(Label("Edit Script", "label.animator_behaviour.edit_script"), script != null,
                 script != null ? () => AssetDatabase.OpenAsset(script) : null);
-            yield return Entry.Item("Reset", behaviour != null,
+            yield return Entry.Item(Label("Reset", "label.animator_behaviour.reset"), behaviour != null,
                 behaviour != null ? AfterChange(() => Reset(behaviour), changed) : null);
             yield return Entry.Separator;
-            yield return Entry.Item("Save changes in PlayMode",
+            yield return Entry.Item(Label("Save changes in PlayMode",
+                    "label.animator_behaviour.save_changes_in_play_mode"),
                 behaviour != null && PlayModeStateSaver.CanSave,
                 behaviour != null && PlayModeStateSaver.CanSave
                     ? () => PlayModeStateSaver.Save(behaviour)
                     : null);
-            yield return Entry.Item("Remove", canModify,
+            yield return Entry.Item(Label("Remove", "label.animator_behaviour.remove"), canModify,
                 canModify ? AfterChange(() => RunCommand("Remove", behaviour), changed) : null);
-            yield return Entry.Item("Move Up", canModify,
+            yield return Entry.Item(Label("Move Up", "label.animator_behaviour.move_up"), canModify,
                 canModify ? AfterChange(() => RunCommand("MoveUp", behaviour), changed) : null);
-            yield return Entry.Item("Move Down", canModify,
+            yield return Entry.Item(Label("Move Down", "label.animator_behaviour.move_down"), canModify,
                 canModify ? AfterChange(() => RunCommand("MoveDown", behaviour), changed) : null);
-            yield return Entry.Item("Copy", script != null,
+            yield return Entry.Item(Label("Copy", "label.animator_behaviour.copy"), script != null,
                 script != null ? () => Copy(behaviour) : null);
-            yield return Entry.Item("Paste Behaviour As New", canPasteAsNew,
+            yield return Entry.Item(Label("Paste Behaviour As New",
+                    "label.animator_behaviour.paste_behaviour_as_new"),
+                canPasteAsNew,
                 canPasteAsNew ? AfterChange(() => PasteAsNew(stateMachine), changed) : null);
-            yield return Entry.Item("Paste Behaviour Values", canPasteValues,
+            yield return Entry.Item(Label("Paste Behaviour Values",
+                    "label.animator_behaviour.paste_behaviour_values"),
+                canPasteValues,
                 canPasteValues ? AfterChange(() => PasteValues(behaviour), changed) : null);
+        }
+
+        private static string Label(string unityText, string localizationKey)
+        {
+            var unity = EditorGUIUtility.TrTextContent(unityText).text;
+            return !string.IsNullOrEmpty(unity) && unity != unityText ? unity : localizationKey.S();
         }
 
         private static Action AfterChange(Action action, Action changed) => () =>
