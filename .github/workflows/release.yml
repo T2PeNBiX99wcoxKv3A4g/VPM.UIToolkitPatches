@@ -1,0 +1,20 @@
+name: Build Release
+
+on:
+  workflow_dispatch:
+
+  # Release automatically when the package manifest changes. Uncomment and replace the
+  # package id once you have renamed `Packages/com.vrchat.demo-template`.
+  # push:
+  #   paths:
+  #     - "Packages/com.vrchat.demo-template/package.json"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: T2PeNBiX99wcoxKv3A4g/Release-Workflows/.github/workflows/vpm_release.yml@main
+    with:
+      package_name: ${{ vars.PACKAGE_NAME }}
+    secrets: inherit
