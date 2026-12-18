@@ -169,7 +169,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                 headerInput.Add(presetButton);
                             }
 
-                            headerInput.Add(CreateHeaderButton("\u22EE", "More", () => OpenMenu(behaviour)));
+                            var moreButton = CreateHeaderButton("\u22EE", "More", () => OpenMenu(behaviour));
+                            moreButton.AddToClassList("uitk-patches-animator-behaviour__button--more");
+                            moreButton.style.color = EditorGUIUtility.isProSkin
+                                ? new Color(0.95f, 0.95f, 0.95f, 1f)
+                                : new Color(0.1f, 0.1f, 0.1f, 1f);
+                            headerInput.Add(moreButton);
                         }
 
                         if (behaviour != null && toggle != null)
