@@ -41,6 +41,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string StyleSheetPath =
             "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
         private const float InitialPreviewHeight = 600f;
+        private const float MaxVisiblePreviewHeight = 800f;
 
         private static StyleSheet? _styleSheet;
         private static bool _styleWarningLogged;
@@ -156,7 +157,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 header.Add(singleHeader);
             }
 
-            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            var scroll = new ScrollView(ScrollViewMode.Vertical)
+            {
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                verticalScrollerVisibility = ScrollerVisibility.Auto
+            };
             scroll.AddToClassList("uitk-patches-prefab-comparison__body");
             _root.Add(scroll);
 
@@ -414,14 +419,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnContentGeometryChanged(GeometryChangedEvent _)
         {
             if (_disposed || _contentRow == null) return;
-            var height = _contentRow.resolvedStyle.height;
-            if (float.IsNaN(height) || height <= 0f) height = _contentRow.layout.height;
-            if (float.IsNaN(height) || height <= 0f) return;
-            if (Mathf.Abs(height - _appliedHeight) < 0.5f) return;
+            var contentHeight = _contentRow.resolvedStyle.height;
+            if (float.IsNaN(contentHeight) || contentHeight <= 0f) contentHeight = _contentRow.layout.height;
+            if (float.IsNaN(contentHeight) || contentHeight <= 0f) return;
 
-            _appliedHeight = height;
-            SetPreviewHeight(height);
+            var visibleHeight = Mathf.Min(contentHeight, GetMaxVisiblePreviewHeight());
+            if (Mathf.Abs(visibleHeight - _appliedHeight) < 0.5f) return;
+
+            _appliedHeight = visibleHeight;
+            SetPreviewHeight(visibleHeight);
             ScheduleWindowRepaint();
+        }
+
+        private static float GetMaxVisiblePreviewHeight()
+        {
+            var screenHeight = Screen.currentResolution.height / Mathf.Max(EditorGUIUtility.pixelsPerPoint, 0.01f);
+            return Mathf.Clamp(screenHeight - 160f, 240f, MaxVisiblePreviewHeight);
         }
 
         private void ScheduleWindowRepaint()
