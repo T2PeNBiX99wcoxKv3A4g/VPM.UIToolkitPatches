@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.1.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.0.1..0.1.0) - 2026-12-19
+
+### ⛰️  Features
+
+- Render UI Toolkit component inspectors in override comparison - ([a5747e1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a5747e144e40f0242dd88b66b5856bb118a4c4db))
+- Add UI Toolkit views for prefab overrides window - ([bcf9665](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/bcf96652f41154b00d40880ab93bf399d71e44e9))
+
+### 🐛 Bug Fixes
+
+- Scroll prefab comparison content and lighten popup border - ([e9c48a7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e9c48a7fc111644937c032c140c26aca55f66492))
+- Add missing language label localization - ([001a4ac](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/001a4acd2143a703df5cc3e185de661ae08bb7ba))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 0.1.0 - ([8c611f1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8c611f1125b814d9b0f32e0d709b851079ee7a15))
+- Remove unused Website directory - ([07c1f87](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/07c1f872a018ed7895f2273c92edc7c5c910e182))
+
+### Action
+
+- Update `CHANGELOG.md` - ([6d162e4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/6d162e4bd2ecae381344790db8a385d28c485efd))
+
+## New Contributors ❤️
+
+* @github-actions[bot] made their first contribution
+
 ## [0.0.1] - 2026-12-18
 
 ### ⛰️  Features
