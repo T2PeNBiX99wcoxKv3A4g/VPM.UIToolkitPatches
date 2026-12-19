@@ -1,15 +1,83 @@
 # UI Toolkit Patches
 
-Patches for Unity UI Toolkit.
+Editor-only patches for Unity that replace the Animator state machine inspector and the Prefab Overrides window
+with UI Toolkit views.
 
-## Animator State Machine Inspector
+[Documentation](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/ui-toolkit-patches/Overview.html)
 
-Replaces Unity's Animator state machine inspector with a UI Toolkit view. State machine behaviours with UI Toolkit inspectors render their UI Toolkit trees; behaviours with IMGUI inspectors keep using their own editors inside the view.
+## Installation
 
-## Prefab Overrides Window
+The package is `io.github.ykysnk.ui-toolkit-patches`, distributed through the repository at
+<https://t2penbix99wcoxkv3a4g.github.io/VPM/>. Add that listing to ALCOM or the VPM CLI, then install the package.
 
-Replaces Unity's Prefab Overrides window and its override comparison popup with UI Toolkit views. The override tree and actions stay driven by Unity's own data. In the comparison popup, component editors that provide a UI Toolkit inspector are rendered with UI Toolkit; IMGUI-only editors continue inside an `IMGUIContainer`. Property context menus such as Copy Property Path, Apply to Prefab and Revert keep working, and the Apply dropdown is shown with a UI Toolkit dropdown menu.
+It depends on `io.github.ykysnk.utils` and `io.github.ykysnk.localization`, which VPM installs with it. Unity 2022.3
+or newer.
 
-## Preferences
+## What is included
 
-`Preferences > UI Toolkit Patches` has options to disable the Animator State Machine Inspector override and the Prefab Overrides window override. Both are enabled by default.
+| Feature | What it does |
+| --- | --- |
+| Animator State Machine Inspector | A UI Toolkit view in place of Unity's Animator state machine inspector |
+| Prefab Overrides Window | A UI Toolkit view in place of Unity's Prefab Overrides window |
+| Prefab Comparison | Source and override columns, Revert and Apply in the override comparison popup |
+| Preferences | Switches for both overrides and the language selector |
+
+### Animator State Machine Inspector
+
+Replaces Unity's Animator state machine inspector with a UI Toolkit view. State machine behaviours with UI Toolkit
+inspectors render their UI Toolkit trees; behaviours with IMGUI inspectors keep using their own editors inside the
+view. The header carries help, preset and more buttons, plus Add Behaviour. The behaviour context menu offers Edit
+Script, Reset, Save changes in PlayMode, Remove, Move Up/Down, Copy and Paste Behaviour As New/Values. If an error
+occurs, the view falls back to the native inspector.
+
+### Prefab Overrides Window
+
+Replaces Unity's Prefab Overrides window and its comparison popup with UI Toolkit views driven by Unity's own data.
+It includes the override tree, Revert/Apply All and Revert/Apply Selected, the unused overrides button, warnings and
+help boxes, and Escape to close.
+
+### Prefab Comparison
+
+The comparison popup shows Prefab Source and Override columns with Revert and an Apply dropdown. Component editors
+that provide a UI Toolkit inspector render with UI Toolkit; IMGUI-only editors continue inside an `IMGUIContainer`.
+Property context menus (Copy Property Path, Apply to Prefab, Revert, etc.) keep working. Tall content scrolls
+within a capped height.
+
+### Preferences
+
+`Preferences > UI Toolkit Patches` has options to disable the Animator State Machine Inspector override and the
+Prefab Overrides window override. Both are enabled by default; disabling one returns Unity's native IMGUI view. It
+also includes the language selector (English, Japanese, Simplified Chinese, Traditional Chinese).
+
+## Links to the other packages
+
+| Package | Why |
+| --- | --- |
+| [`io.github.ykysnk.utils`](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils) | Shared editor helpers and the Harmony patch framework |
+| [`io.github.ykysnk.localization`](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Localization) | The editor strings and language selector |
+
+## Documentation
+
+The documentation site covers both overrides, the comparison popup and the preferences page:
+
+- [Overview](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/ui-toolkit-patches/Overview.html) - what the
+  package patches
+- [Installation](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/ui-toolkit-patches/Installation.html) - the
+  listing and first steps
+- [Animator State Machine Inspector](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/ui-toolkit-patches/Animator-State-Machine-Inspector.html) -
+  the behaviour list, header buttons and context menu
+- [Prefab Overrides Window](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/ui-toolkit-patches/Prefab-Overrides-Window.html) -
+  the override tree and its actions
+- [Prefab Comparison](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/ui-toolkit-patches/Prefab-Comparison.html) -
+  source and override columns, Revert and Apply
+- [Preferences](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/ui-toolkit-patches/Preferences.html) - the
+  override switches and language selector
+- [Features](https://t2penbix99wcoxkv3a4g.github.io/VPM-Docs/en-US/ui-toolkit-patches/Features.html) - what each
+  patch changes
+
+The site is available in English, Japanese, Simplified Chinese and Traditional Chinese; the links above open the
+English text and the language picker in the corner switches the rest.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
