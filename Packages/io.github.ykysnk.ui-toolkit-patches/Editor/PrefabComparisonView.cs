@@ -40,7 +40,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     {
         private const string StyleSheetPath =
             "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
-        private const float InitialPreviewHeight = 600f;
+        // Small enough that the unmeasured IMGUI container never flashes as a tall panel; DrawEditor replaces
+        // this with the measured height on its first pass.
+        private const float InitialPreviewHeight = 1f;
         private const float MaxVisiblePreviewHeight = 800f;
 
         private static StyleSheet? _styleSheet;
@@ -414,11 +416,28 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 state.MeasuredHeight = measured;
                 if (state.Container != null) state.Container.style.height = measured;
             }
+
+            if (!state.HasMeasured && measured > 0f)
+                state.HasMeasured = true;
         }
 
         private void OnContentGeometryChanged(GeometryChangedEvent _)
         {
+            UpdatePreviewHeightFromContent();
+        }
+
+        private void UpdatePreviewHeightFromContent()
+        {
             if (_disposed || _contentRow == null) return;
+
+            // An unmeasured IMGUIContainer still has its placeholder height. Do not resize the popup for that
+            // intermediate layout; the geometry change after measurement carries the real height.
+            for (var i = 0; i < _editorStates.Count; i++)
+            {
+                var state = _editorStates[i];
+                if (state.Container != null && !state.HasMeasured) return;
+            }
+
             var contentHeight = _contentRow.resolvedStyle.height;
             if (float.IsNaN(contentHeight) || contentHeight <= 0f) contentHeight = _contentRow.layout.height;
             if (float.IsNaN(contentHeight) || contentHeight <= 0f) return;
@@ -500,6 +519,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             internal string ComparisonModeName = "Modified";
             internal IMGUIContainer? Container;
             internal float MeasuredHeight;
+            internal bool HasMeasured;
         }
     }
 }
