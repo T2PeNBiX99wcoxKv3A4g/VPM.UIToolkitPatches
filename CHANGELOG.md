@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.1.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.1.0..0.1.1) - 2026-12-19
+
+### 🐛 Bug Fixes
+
+- Release 0.1.1 - ([ec4a073](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ec4a073b4e4bfd36daf8a6ac1058e6322bcf7f8e))
+- Avoid tall flash when comparison popup opens - ([9f2dbff](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/9f2dbff5b8b03c602226de70557f0d8d67a6c84a))
+
+### 📚 Documentation
+
+- Expand README and link documentation site - ([61c7a58](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/61c7a5884cf63e7bef04408103548efbcce0ff89))
+
+### ⚙️ Miscellaneous Tasks
+
+- Sync VPM manifest and Unity MCP scripting defines - ([a6b5604](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a6b5604a25370be09c90fe9ef0578e2da01a548c))
+- Add Unity MCP package from OpenUPM - ([c64d276](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c64d276e0d86256e27eac68b0532db3c5c15a730))
+
+### Action
+
+- Update `CHANGELOG.md` - ([7a8daca](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7a8dacaa11e17ce71d5143d68e1317fd68cfa711))
+
+
 ## [0.1.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.0.1..0.1.0) - 2026-12-19
 
 ### ⛰️  Features
