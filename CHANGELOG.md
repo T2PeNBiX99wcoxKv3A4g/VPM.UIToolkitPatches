@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.1.1..0.1.2) - 2026-12-21
+
+### 🐛 Bug Fixes
+
+- Add documentation URL and bump package to 0.1.2 - ([c0becfb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c0becfbacb69b45050116554e3f802dd2e5f370b))
+
+### Action
+
+- Update `CHANGELOG.md` - ([41ac45c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/41ac45c50e16135667b3e13fb5df9f048bffceca))
+
+
 ## [0.1.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.1.0..0.1.1) - 2026-12-19
 
 ### 🐛 Bug Fixes
