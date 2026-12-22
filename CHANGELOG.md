@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.2.0..0.2.1) - 2026-12-22
+
+### 🐛 Bug Fixes
+
+- Keep single override row visible in prefab overrides window - ([aef3cb3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/aef3cb3bf234b73d142f91097e96de0771e8948a))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.2.1 - ([f1b37b8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f1b37b8e6ed63e90a20134c592a892f9679c4ee0))
+
+### Action
+
+- Update `CHANGELOG.md` - ([e2f5cb0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e2f5cb06b625d82699433f6e519e6e39c076b5ff))
+
+
 ## [0.2.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.1.2..0.2.0) - 2026-12-22
 
 ### ⛰️  Features
