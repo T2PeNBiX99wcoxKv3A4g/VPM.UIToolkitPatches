@@ -86,7 +86,7 @@
 
 .uitk-patches-prefab-overrides__tree {
     flex-grow: 1;
-    margin-top: 4px;
+    margin-top: 2px;
     min-height: 0;
 }
 
@@ -94,7 +94,7 @@
     flex-grow: 1;
     flex-direction: row;
     align-items: center;
-    height: 20px;
+    height: 18px;
     border-radius: 3px;
 }
 
@@ -130,9 +130,9 @@
 }
 
 .uitk-patches-prefab-overrides__unused-button {
-    height: 28px;
-    min-height: 28px;
-    margin: 6px 6px 0 6px;
+    height: 24px;
+    min-height: 24px;
+    margin: 2px 6px 0 6px;
     padding: 0;
     flex-shrink: 0;
     border-width: 1px;
@@ -166,15 +166,15 @@
     flex-direction: row;
     justify-content: flex-end;
     flex-shrink: 0;
-    padding: 6px 8px 8px 8px;
+    padding: 3px 8px 3px 8px;
     border-top-width: 1px;
     border-top-color: rgba(127, 127, 127, 0.2);
     background-color: rgba(127, 127, 127, 0.05);
 }
 
 .uitk-patches-prefab-overrides__action-button {
-    height: 24px;
-    min-height: 24px;
+    height: 22px;
+    min-height: 22px;
     margin: 0 0 0 6px;
     padding: 0 12px;
     font-size: 12px;

@@ -320,7 +320,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var tree = new UitkTreeView
             {
                 name = "uitk-patches-prefab-overrides-tree",
-                fixedItemHeight = 20f,
+                fixedItemHeight = 18f,
                 selectionType = SelectionType.Multiple,
                 showBorder = false,
                 horizontalScrollingEnabled = false
@@ -704,7 +704,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_treeView == null) return rect;
 
             var treeBound = _treeView.worldBound;
-            var height = 20f;
+            var height = 18f;
             var x = treeBound.x;
             var y = treeBound.y;
             if (_originalToOurId.TryGetValue(originalId, out var ourId))
