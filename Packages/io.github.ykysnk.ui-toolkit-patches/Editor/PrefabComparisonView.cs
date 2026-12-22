@@ -306,7 +306,32 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var createMethod = editor.GetType().GetMethod("CreateInspectorGUI", BindingFlags.Instance | BindingFlags.Public);
             if (createMethod == null || createMethod.DeclaringType == typeof(InspectorEditor)) return null;
 
-            return new InspectorElement(editor);
+            var inspectorElement = new InspectorElement(editor);
+            // Some IMGUI editors override CreateInspectorGUI only to wrap OnInspectorGUI in an IMGUIContainer.
+            // Hosting that through InspectorElement adds its margins and leaves EditorGUIUtility in the narrow,
+            // non-wide state, which makes fixed-width IMGUI layouts overlap. Draw those editors through the
+            // same direct IMGUI path Unity's own comparison popup uses.
+            if (IsImGuiBackedCustomInspector(editor, inspectorElement)) return null;
+            return inspectorElement;
+        }
+
+        private static bool IsImGuiBackedCustomInspector(InspectorEditor editor, VisualElement inspectorElement)
+        {
+            foreach (var child in inspectorElement.Children())
+            {
+                if (child is not IMGUIContainer container ||
+                    !container.ClassListContains("unity-inspector-element__custom-inspector-container"))
+                    continue;
+
+                var handler = container.onGUIHandler;
+                var declaringType = handler?.Method.DeclaringType;
+                if (handler != null && declaringType != null &&
+                    handler.Method.Name == "OnInspectorGUI" &&
+                    declaringType.IsAssignableFrom(editor.GetType()))
+                    return true;
+            }
+
+            return false;
         }
 
         private static VisualElement CreateUiToolkitComponent(InspectorEditor editor, VisualElement body, bool disabled)
