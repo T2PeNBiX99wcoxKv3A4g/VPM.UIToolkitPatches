@@ -40,10 +40,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     {
         private const string StyleSheetPath =
             "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
+        private const string PreviewWidthPrefsKey =
+            "io.github.ykysnk.ui-toolkit-patches.prefab-comparison-width";
         // Small enough that the unmeasured IMGUI container never flashes as a tall panel; DrawEditor replaces
         // this with the measured height on its first pass.
         private const float InitialPreviewHeight = 1f;
-        private const float MaxVisiblePreviewHeight = 800f;
+        private const float MaxVisiblePreviewHeight = 760f;
+        // The native popup content adds 25px (header) + 1px (border) to m_PreviewSize.y in GetWindowSize().
+        // Our header is taller, so compensate the preview height to keep the body viewport exact.
+        private const float HeaderHeight = 36f;
+        private const float NativeWindowChromeHeight = 26f;
+        private const float PreviewHeightOffset = HeaderHeight - NativeWindowChromeHeight;
+        private const float DefaultPreviewWidth = 960f;
+        private const float MinPreviewWidth = 520f;
+        private const float MaxPreviewWidth = 1600f;
+        private const float ResizeHandleWidth = 6f;
 
         private static StyleSheet? _styleSheet;
         private static bool _styleWarningLogged;
@@ -53,8 +64,19 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private VisualElement? _root;
         private VisualElement? _contentRow;
+        private VisualElement? _activeResizeHandle;
+        private float _previewWidth = DefaultPreviewWidth;
         private float _appliedHeight = -1f;
         private bool _heightRefreshScheduled;
+        private bool _manualWindowGeometry;
+        private bool _resizing;
+        private int _resizePointerId = -1;
+        private bool _resizeFromLeftEdge;
+        private float _resizeStartScreenX;
+        private float _resizeStartWidth;
+        private float _resizeStartWindowLeft;
+        private float _resizeStartWindowRight;
+        private float _resizeStartWindowTop;
         private bool _disposed;
 
         private PrefabComparisonView(PopupWindowContent content)
@@ -79,6 +101,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed) return;
             _disposed = true;
+            if (_resizing) EndResize();
             _editorStates.Clear();
             if (_root != null)
             {
@@ -87,6 +110,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             _contentRow = null;
+            _activeResizeHandle = null;
         }
 
         private void EnsureView()
@@ -95,6 +119,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var window = _content.editorWindow;
             if (window == null)
                 throw new InvalidOperationException("The Prefab Override comparison popup window is not available.");
+
+            _previewWidth = ClampPreviewWidth(EditorPrefs.GetFloat(PreviewWidthPrefsKey, DefaultPreviewWidth));
 
             _root = new VisualElement { name = "uitk-patches-prefab-comparison" };
             _root.AddToClassList("uitk-patches-prefab-comparison");
@@ -109,7 +135,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             ApplyStyles(_root);
             Build();
             _root.Add(PrefabOverridesReflection.CreatePopupBorder());
+            AddResizeHandle(leftEdge: true);
+            AddResizeHandle(leftEdge: false);
             window.rootVisualElement.Add(_root);
+            SetPreviewWidthField(_previewWidth);
+            ScheduleWindowRepaint();
         }
 
         private void Build()
@@ -122,7 +152,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     "No Overrides");
                 emptyHeader.Add(CreateHeaderLabel(noOverrides.text));
                 _root!.Add(emptyHeader);
-                SetPreviewHeight(0f);
+                _appliedHeight = PreviewHeightOffset;
+                SetPreviewHeight(PreviewHeightOffset);
                 return;
             }
 
@@ -143,8 +174,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var instanceContent = PrefabOverridesReflection.ComparisonStyleContent("instanceContent", "Override");
 
                 var leftHeader = CreateHeaderCell(sourceContent.text);
+                leftHeader.AddToClassList("uitk-patches-prefab-comparison__header-cell--source");
                 var rightHeader = CreateHeaderCell(instanceContent.text);
                 rightHeader.AddToClassList("uitk-patches-prefab-comparison__header-cell--right");
+                rightHeader.AddToClassList("uitk-patches-prefab-comparison__header-cell--override");
                 AddHeaderButtons(rightHeader, modification, unappliable);
                 header.Add(leftHeader);
                 header.Add(rightHeader);
@@ -155,6 +188,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     ? PrefabOverridesReflection.ComparisonStyleContent("removedContent", "Removed")
                     : PrefabOverridesReflection.ComparisonStyleContent("addedContent", "Added");
                 var singleHeader = CreateHeaderCell(singleContent.text);
+                singleHeader.AddToClassList(source != null
+                    ? "uitk-patches-prefab-comparison__header-cell--source"
+                    : "uitk-patches-prefab-comparison__header-cell--override");
                 AddHeaderButtons(singleHeader, modification, unappliable);
                 header.Add(singleHeader);
             }
@@ -219,6 +255,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             };
             revertButton.tooltip = revertContent.tooltip ?? string.Empty;
             revertButton.AddToClassList("uitk-patches-prefab-comparison__header-button");
+            revertButton.AddToClassList("uitk-patches-prefab-comparison__header-button--revert");
             cell.Add(revertButton);
 
             Button? applyButton = null;
@@ -231,6 +268,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             };
             applyButton.tooltip = applyContent.tooltip ?? string.Empty;
             applyButton.AddToClassList("uitk-patches-prefab-comparison__header-button");
+            applyButton.AddToClassList("uitk-patches-prefab-comparison__header-button--apply");
             applyButton.SetEnabled(!unappliable);
             cell.Add(applyButton);
         }
@@ -467,11 +505,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (float.IsNaN(contentHeight) || contentHeight <= 0f) contentHeight = _contentRow.layout.height;
             if (float.IsNaN(contentHeight) || contentHeight <= 0f) return;
 
-            var visibleHeight = Mathf.Min(contentHeight, GetMaxVisiblePreviewHeight());
-            if (Mathf.Abs(visibleHeight - _appliedHeight) < 0.5f) return;
+            var bodyHeight = Mathf.Min(contentHeight, GetMaxVisiblePreviewHeight());
+            var previewHeight = bodyHeight + PreviewHeightOffset;
+            if (Mathf.Abs(previewHeight - _appliedHeight) < 0.5f) return;
 
-            _appliedHeight = visibleHeight;
-            SetPreviewHeight(visibleHeight);
+            _appliedHeight = previewHeight;
+            SetPreviewHeight(previewHeight);
             ScheduleWindowRepaint();
         }
 
@@ -490,7 +529,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 _heightRefreshScheduled = false;
                 if (_disposed) return;
                 var window = _content.editorWindow;
-                if (window != null) window.Repaint();
+                if (window == null) return;
+                if (_manualWindowGeometry)
+                {
+                    var position = window.position;
+                    SyncManualWindowGeometry(window, position.x, position.y);
+                }
+
+                window.Repaint();
             });
         }
 
@@ -501,6 +547,144 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (size.y == height) return;
             size.y = height;
             access.Set(size);
+        }
+
+        private void AddResizeHandle(bool leftEdge)
+        {
+            if (_root == null) return;
+            var handle = new VisualElement
+            {
+                name = leftEdge
+                    ? "uitk-patches-prefab-comparison-resize-left"
+                    : "uitk-patches-prefab-comparison-resize-right",
+                pickingMode = PickingMode.Position
+            };
+            handle.AddToClassList("uitk-patches-prefab-comparison__resize-handle");
+            handle.AddToClassList(leftEdge
+                ? "uitk-patches-prefab-comparison__resize-handle--left"
+                : "uitk-patches-prefab-comparison__resize-handle--right");
+            handle.style.position = Position.Absolute;
+            handle.style.top = 0f;
+            handle.style.bottom = 0f;
+            if (leftEdge) handle.style.left = 0f;
+            else handle.style.right = 0f;
+            handle.style.width = ResizeHandleWidth;
+
+            var grip = new VisualElement { pickingMode = PickingMode.Ignore };
+            grip.AddToClassList("uitk-patches-prefab-comparison__resize-grip");
+            handle.Add(grip);
+
+            handle.RegisterCallback<PointerDownEvent>(evt => OnResizePointerDown(evt, handle, leftEdge));
+            handle.RegisterCallback<PointerMoveEvent>(OnResizePointerMove);
+            handle.RegisterCallback<PointerUpEvent>(OnResizePointerUp);
+            handle.RegisterCallback<PointerCancelEvent>(_ => EndResize());
+            handle.RegisterCallback<PointerCaptureOutEvent>(_ => EndResize());
+            _root.Add(handle);
+        }
+
+        private void OnResizePointerDown(PointerDownEvent evt, VisualElement handle, bool leftEdge)
+        {
+            if (evt.button != 0 || _resizing) return;
+            var window = _content.editorWindow;
+            if (window == null) return;
+
+            _resizing = true;
+            _resizePointerId = evt.pointerId;
+            _resizeFromLeftEdge = leftEdge;
+            _activeResizeHandle = handle;
+            _resizeStartWidth = _previewWidth;
+            _resizeStartScreenX = window.position.x + evt.position.x;
+            _resizeStartWindowLeft = window.position.x;
+            _resizeStartWindowRight = window.position.xMax;
+            _resizeStartWindowTop = window.position.y;
+            _manualWindowGeometry = true;
+
+            handle.CapturePointer(evt.pointerId);
+            handle.AddToClassList("uitk-patches-prefab-comparison__resize-handle--active");
+            evt.StopPropagation();
+        }
+
+        private void OnResizePointerMove(PointerMoveEvent evt)
+        {
+            if (!_resizing || evt.pointerId != _resizePointerId) return;
+            var window = _content.editorWindow;
+            if (window == null)
+            {
+                EndResize();
+                return;
+            }
+
+            var screenX = window.position.x + evt.position.x;
+            var delta = screenX - _resizeStartScreenX;
+            var newWidth = _resizeFromLeftEdge ? _resizeStartWidth - delta : _resizeStartWidth + delta;
+            newWidth = ClampPreviewWidth(newWidth);
+            if (Mathf.Abs(newWidth - _previewWidth) >= 0.01f)
+            {
+                _previewWidth = newWidth;
+                SetPreviewWidthField(newWidth);
+                var newLeft = _resizeFromLeftEdge ? _resizeStartWindowRight - newWidth : _resizeStartWindowLeft;
+                SyncManualWindowGeometry(window, newLeft, _resizeStartWindowTop);
+            }
+
+            evt.StopPropagation();
+        }
+
+        private void OnResizePointerUp(PointerUpEvent evt)
+        {
+            if (!_resizing || evt.pointerId != _resizePointerId) return;
+            EndResize();
+            evt.StopPropagation();
+        }
+
+        private void EndResize()
+        {
+            if (!_resizing) return;
+            _resizing = false;
+            var handle = _activeResizeHandle;
+            _activeResizeHandle = null;
+            if (handle != null)
+            {
+                handle.RemoveFromClassList("uitk-patches-prefab-comparison__resize-handle--active");
+                if (_resizePointerId >= 0 && handle.HasPointerCapture(_resizePointerId))
+                    handle.ReleasePointer(_resizePointerId);
+            }
+
+            _resizePointerId = -1;
+            EditorPrefs.SetFloat(PreviewWidthPrefsKey, _previewWidth);
+        }
+
+        private static float ClampPreviewWidth(float width) =>
+            Mathf.Clamp(width, MinPreviewWidth, MaxPreviewWidth);
+
+        private void SetPreviewWidthField(float width)
+        {
+            var access = Reflect.For(_content).Field("m_PreviewSize");
+            if (!access.TryGet<Vector2>(out var size)) return;
+            if (size.x == width) return;
+            size.x = width;
+            access.Set(size);
+        }
+
+        private void SyncManualWindowGeometry(EditorWindow window, float left, float top)
+        {
+            var size = _content.GetWindowSize();
+            if (float.IsNaN(size.x) || float.IsNaN(size.y) || size.x <= 0f || size.y <= 0f) return;
+            window.maxSize = size;
+            window.minSize = size;
+            window.position = new Rect(left, top, size.x, size.y);
+            SetLastWantedSize(window, size);
+        }
+
+        private static void SetLastWantedSize(EditorWindow window, Vector2 size)
+        {
+            for (var type = window.GetType(); type != null; type = type.BaseType)
+            {
+                var field = type.GetField("m_LastWantedSize",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (field == null) continue;
+                field.SetValue(window, size);
+                return;
+            }
         }
 
         private static void ResetGuiState()

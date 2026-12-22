@@ -172,11 +172,17 @@
 }
 
 .uitk-patches-prefab-comparison__header {
-    height: 25px;
+    height: 36px;
     flex-shrink: 0;
     flex-direction: row;
+    align-items: stretch;
+    margin-left: 6px;
+    margin-right: 6px;
+    padding-left: 4px;
+    padding-right: 4px;
+    background-color: rgba(127, 127, 127, 0.1);
     border-bottom-width: 1px;
-    border-bottom-color: rgba(127, 127, 127, 0.4);
+    border-bottom-color: rgba(127, 127, 127, 0.28);
 }
 
 .uitk-patches-prefab-comparison__header-cell {
@@ -184,37 +190,83 @@
     flex-basis: 0;
     flex-direction: row;
     align-items: center;
-    padding-left: 5px;
-    padding-right: 2px;
+    padding-left: 8px;
+    padding-right: 4px;
     overflow: hidden;
+    border-bottom-width: 2px;
+    border-bottom-color: transparent;
+}
+
+.uitk-patches-prefab-comparison__header-cell--source {
+    border-bottom-color: rgb(74, 158, 232);
+}
+
+.uitk-patches-prefab-comparison__header-cell--override {
+    border-bottom-color: rgb(230, 161, 90);
 }
 
 .uitk-patches-prefab-comparison__header-cell--right {
     border-left-width: 1px;
-    border-left-color: rgba(127, 127, 127, 0.4);
+    border-left-color: rgba(127, 127, 127, 0.28);
 }
 
 .uitk-patches-prefab-comparison__header-label {
     -unity-font-style: bold;
+    font-size: 13px;
     -unity-text-align: middle-left;
     overflow: hidden;
     white-space: nowrap;
-    margin-right: 4px;
+    margin-right: 6px;
 }
 
 .uitk-patches-prefab-comparison__header-button {
-    height: 16px;
-    min-height: 16px;
-    width: 55px;
-    min-width: 55px;
-    margin: 0 0 0 2px;
-    padding: 0 2px;
-    font-size: 11px;
+    height: 24px;
+    min-height: 24px;
+    min-width: 62px;
+    margin: 0 0 0 6px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(127, 127, 127, 0.4);
+    background-color: rgba(127, 127, 127, 0.16);
+    color: var(--unity-colors-label-text);
+    -unity-text-align: middle-center;
+}
+
+.uitk-patches-prefab-comparison__header-button:hover {
+    background-color: rgba(127, 127, 127, 0.28);
+    border-color: rgba(127, 127, 127, 0.6);
+}
+
+.uitk-patches-prefab-comparison__header-button:active {
+    background-color: rgba(127, 127, 127, 0.4);
+}
+
+.uitk-patches-prefab-comparison__header-button--apply {
+    background-color: rgb(59, 115, 196);
+    border-color: rgb(82, 139, 214);
+    color: rgb(255, 255, 255);
+}
+
+.uitk-patches-prefab-comparison__header-button--apply:hover {
+    background-color: rgb(74, 132, 216);
+    border-color: rgb(104, 158, 232);
+}
+
+.uitk-patches-prefab-comparison__header-button--apply:active {
+    background-color: rgb(52, 104, 177);
+}
+
+.uitk-patches-prefab-comparison__header-button:disabled {
+    opacity: 0.45;
 }
 
 .uitk-patches-prefab-comparison__body {
     flex-grow: 1;
     min-height: 0;
+    margin-left: 6px;
+    margin-right: 6px;
 }
 
 .uitk-patches-prefab-comparison__content {
@@ -234,7 +286,7 @@
 
 .uitk-patches-prefab-comparison__editor--right-border {
     border-right-width: 1px;
-    border-right-color: rgba(127, 127, 127, 0.4);
+    border-right-color: rgba(127, 127, 127, 0.26);
 }
 
 .uitk-patches-prefab-comparison__legacy-editor {
@@ -253,17 +305,54 @@
 }
 
 .uitk-patches-prefab-comparison__component-header .unity-foldout__toggle {
-    background-color: rgba(127, 127, 127, 0.12);
+    background-color: rgba(127, 127, 127, 0.1);
     border-width: 1px;
-    border-color: rgba(127, 127, 127, 0.25);
-    border-radius: 2px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-    margin: 2px;
+    border-color: rgba(127, 127, 127, 0.24);
+    border-radius: 5px;
+    padding: 4px 8px;
+    margin: 4px 2px 2px 2px;
+    min-height: 24px;
+}
+
+.uitk-patches-prefab-comparison__component-header .unity-foldout__toggle:hover {
+    background-color: rgba(127, 127, 127, 0.17);
+    border-color: rgba(127, 127, 127, 0.38);
+}
+
+.uitk-patches-prefab-comparison__component-header .unity-toggle__text {
+    -unity-font-style: bold;
+    font-size: 12px;
 }
 
 .uitk-patches-prefab-comparison__component-body {
     flex-grow: 1;
     padding-left: 2px;
     padding-right: 2px;
+}
+
+.uitk-patches-prefab-comparison__resize-handle {
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    cursor: resize-horizontal;
+}
+
+.uitk-patches-prefab-comparison__resize-handle:hover {
+    background-color: rgba(127, 127, 127, 0.16);
+}
+
+.uitk-patches-prefab-comparison__resize-handle--active {
+    background-color: rgba(74, 132, 216, 0.22);
+}
+
+.uitk-patches-prefab-comparison__resize-grip {
+    width: 2px;
+    height: 44px;
+    border-radius: 1px;
+    background-color: rgba(127, 127, 127, 0.55);
+}
+
+.uitk-patches-prefab-comparison__resize-handle:hover .uitk-patches-prefab-comparison__resize-grip,
+.uitk-patches-prefab-comparison__resize-handle--active .uitk-patches-prefab-comparison__resize-grip {
+    background-color: rgb(104, 158, 232);
 }

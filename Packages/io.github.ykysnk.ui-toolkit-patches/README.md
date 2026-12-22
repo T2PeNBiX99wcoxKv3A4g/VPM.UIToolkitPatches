@@ -41,7 +41,8 @@ help boxes, and Escape to close.
 The comparison popup shows Prefab Source and Override columns with Revert and an Apply dropdown. Component editors
 that provide a UI Toolkit inspector render with UI Toolkit; IMGUI-only editors continue inside an `IMGUIContainer`.
 Property context menus (Copy Property Path, Apply to Prefab, Revert, etc.) keep working. Tall content scrolls
-within a capped height.
+within a capped height. The popup opens wider by default and can be resized by dragging either side edge; the chosen
+width is remembered across popups.
 
 ### Preferences
 
