@@ -42,6 +42,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
         private const string PreviewWidthPrefsKey =
             "io.github.ykysnk.ui-toolkit-patches.prefab-comparison-width";
+        private const string PreviewSingleWidthRatioPrefsKey =
+            "io.github.ykysnk.ui-toolkit-patches.prefab-comparison-single-width-ratio";
         // Small enough that the unmeasured IMGUI container never flashes as a tall panel; DrawEditor replaces
         // this with the measured height on its first pass.
         private const float InitialPreviewHeight = 1f;
@@ -53,7 +55,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const float PreviewHeightOffset = HeaderHeight - NativeWindowChromeHeight;
         private const float DefaultPreviewWidth = 960f;
         private const float MinPreviewWidth = 520f;
+        private const float MinSinglePreviewWidth = 320f;
         private const float MaxPreviewWidth = 1600f;
+        private const float DefaultSingleWidthRatio = 0.5f;
         private const float ResizeHandleWidth = 6f;
 
         private static StyleSheet? _styleSheet;
@@ -65,7 +69,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private VisualElement? _root;
         private VisualElement? _contentRow;
         private VisualElement? _activeResizeHandle;
+        private float _savedPreviewWidth = DefaultPreviewWidth;
+        private float _singleWidthRatio = DefaultSingleWidthRatio;
         private float _previewWidth = DefaultPreviewWidth;
+        private bool _isSingleSided;
         private float _appliedHeight = -1f;
         private bool _heightRefreshScheduled;
         private bool _manualWindowGeometry;
@@ -120,7 +127,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (window == null)
                 throw new InvalidOperationException("The Prefab Override comparison popup window is not available.");
 
-            _previewWidth = ClampPreviewWidth(EditorPrefs.GetFloat(PreviewWidthPrefsKey, DefaultPreviewWidth));
+            _savedPreviewWidth = Mathf.Clamp(
+                EditorPrefs.GetFloat(PreviewWidthPrefsKey, DefaultPreviewWidth),
+                MinPreviewWidth, MaxPreviewWidth);
+            _singleWidthRatio = Mathf.Clamp(
+                EditorPrefs.GetFloat(PreviewSingleWidthRatioPrefsKey, DefaultSingleWidthRatio),
+                0.25f, 1f);
+            var modification = PrefabOverridesReflection.Field<PrefabOverride>(_content, "m_Modification");
+            var source = PrefabOverridesReflection.Field<Object>(_content, "m_Source");
+            var instance = PrefabOverridesReflection.Field<Object>(_content, "m_Instance");
+            _isSingleSided = modification != null && (source == null || instance == null);
+            _previewWidth = _isSingleSided
+                ? _savedPreviewWidth * _singleWidthRatio
+                : _savedPreviewWidth;
+            _previewWidth = ClampPreviewWidth(_previewWidth);
 
             _root = new VisualElement { name = "uitk-patches-prefab-comparison" };
             _root.AddToClassList("uitk-patches-prefab-comparison");
@@ -650,11 +670,28 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             _resizePointerId = -1;
-            EditorPrefs.SetFloat(PreviewWidthPrefsKey, _previewWidth);
+            if (_isSingleSided)
+            {
+                _singleWidthRatio = Mathf.Clamp(_previewWidth / Mathf.Max(_savedPreviewWidth, 1f), 0.25f, 1f);
+                EditorPrefs.SetFloat(PreviewSingleWidthRatioPrefsKey, _singleWidthRatio);
+            }
+            else
+            {
+                _savedPreviewWidth = _previewWidth;
+                EditorPrefs.SetFloat(PreviewWidthPrefsKey, _previewWidth);
+            }
         }
 
-        private static float ClampPreviewWidth(float width) =>
-            Mathf.Clamp(width, MinPreviewWidth, MaxPreviewWidth);
+        private float ClampPreviewWidth(float width)
+        {
+            if (_isSingleSided)
+            {
+                var max = Mathf.Max(MinSinglePreviewWidth, _savedPreviewWidth);
+                return Mathf.Clamp(width, MinSinglePreviewWidth, max);
+            }
+
+            return Mathf.Clamp(width, MinPreviewWidth, MaxPreviewWidth);
+        }
 
         private void SetPreviewWidthField(float width)
         {

@@ -24,9 +24,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         internal const string UnusedOverridesViewPopupTypeName = "UnityEditor.UnusedOverridesViewPopup";
         internal const string PopupWindowWithoutFocusTypeName = "UnityEditor.PopupWindowWithoutFocus";
         internal const string PopupLocationTypeName = "UnityEditor.PopupLocation";
+        private const string StyleSheetPath =
+            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
 
         internal static readonly Type? WindowStylesType = ReflectionUtils.FindType(WindowStylesTypeName);
         internal static readonly Type? ComparisonViewStylesType = ReflectionUtils.FindType(ComparisonViewStylesTypeName);
+        private static StyleSheet? _dropdownStyleSheet;
+        private static bool _dropdownStyleWarningLogged;
 
         internal static GUIContent StyleContent(Type? stylesType, string fieldName, string fallback)
         {
@@ -140,8 +144,34 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var dropdown = BuildDropdownFromGenericMenu(menu);
             if (dropdown == null) return false;
+            StyleDropdown(dropdown);
             dropdown.DropDown(anchor.worldBound, anchor, false);
             return true;
+        }
+
+        private static void StyleDropdown(GenericDropdownMenu dropdown)
+        {
+            var field = typeof(GenericDropdownMenu).GetField("m_MenuContainer",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (field?.GetValue(dropdown) is not VisualElement container) return;
+
+            container.AddToClassList("uitk-patches-prefab-dropdown");
+            if (!EditorGUIUtility.isProSkin)
+                container.AddToClassList("uitk-patches-prefab-dropdown--light");
+
+            if (_dropdownStyleSheet == null && !_dropdownStyleWarningLogged)
+            {
+                _dropdownStyleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
+                if (_dropdownStyleSheet == null)
+                {
+                    _dropdownStyleWarningLogged = true;
+                    Utils.LogWarning(nameof(PrefabOverridesReflection),
+                        $"stylesheet not found at {StyleSheetPath}");
+                }
+            }
+
+            if (_dropdownStyleSheet != null && !container.styleSheets.Contains(_dropdownStyleSheet))
+                container.styleSheets.Add(_dropdownStyleSheet);
         }
 
         internal static VisualElement CreatePopupBorder()
