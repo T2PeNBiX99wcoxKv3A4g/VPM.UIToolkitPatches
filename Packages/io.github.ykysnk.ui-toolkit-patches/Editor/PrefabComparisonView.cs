@@ -399,20 +399,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var target = editor.target;
             var title = target != null ? ObjectNames.GetInspectorTitle(target) : "(Missing)";
-            var header = new VisualElement { name = "uitk-patches-prefab-comparison-component-header" };
-            header.AddToClassList("uitk-patches-prefab-comparison__component-header");
-
-            var arrow = new Label("\u25BE")
-            {
-                pickingMode = PickingMode.Ignore
-            };
-            arrow.AddToClassList("uitk-patches-prefab-comparison__component-arrow");
-            header.Add(arrow);
+            var foldout = new Foldout { text = title, value = true };
+            foldout.AddToClassList("uitk-patches-prefab-comparison__component-header");
 
             if (target != null)
             {
                 var icon = EditorGUIUtility.ObjectContent(target, target.GetType()).image as Texture2D;
-                if (icon != null)
+                var toggle = foldout.Q<Toggle>();
+                var headerInput = toggle?.Q<VisualElement>(className: "unity-foldout__input");
+                if (icon != null && headerInput != null)
                 {
                     var image = new Image
                     {
@@ -420,25 +415,40 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         scaleMode = ScaleMode.ScaleToFit,
                         pickingMode = PickingMode.Ignore
                     };
-                    image.AddToClassList("uitk-patches-prefab-comparison__component-icon");
-                    header.Add(image);
+                    image.style.width = 16f;
+                    image.style.height = 16f;
+                    image.style.marginLeft = 2f;
+                    image.style.marginRight = 5f;
+                    image.style.alignSelf = Align.Center;
+                    headerInput.Insert(1, image);
                 }
+
+                var headerLabel = headerInput?.Q<Label>(className: "unity-toggle__text");
+                if (headerLabel != null) headerLabel.style.flexGrow = 1f;
             }
 
-            var titleLabel = new Label(title)
+            // The native comparison popup draws a decorative foldout title bar whose content cannot be
+            // collapsed. Keep the Foldout visuals but disable its toggle interaction.
+            var headerToggle = foldout.Q<Toggle>();
+            if (headerToggle != null)
             {
-                pickingMode = PickingMode.Ignore
-            };
-            titleLabel.AddToClassList("uitk-patches-prefab-comparison__component-title");
-            header.Add(titleLabel);
-            component.Add(header);
+                headerToggle.focusable = false;
+                DisablePointerPicking(headerToggle);
+            }
 
             var bodyContainer = new VisualElement { name = "uitk-patches-prefab-comparison-component-body" };
             bodyContainer.AddToClassList("uitk-patches-prefab-comparison__component-body");
             bodyContainer.Add(body);
-            component.Add(bodyContainer);
+            foldout.Add(bodyContainer);
+            component.Add(foldout);
             if (disabled) component.SetEnabled(false);
             return component;
+        }
+
+        private static void DisablePointerPicking(VisualElement element)
+        {
+            element.pickingMode = PickingMode.Ignore;
+            foreach (var child in element.Children()) DisablePointerPicking(child);
         }
 
         private void DrawEditor(EditorState state)
