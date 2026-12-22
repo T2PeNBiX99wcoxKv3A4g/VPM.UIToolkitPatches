@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.2.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.1.2..0.2.0) - 2026-12-22
+
+### ⛰️  Features
+
+- Style comparison apply menu and use half width for one-sided previews - ([b835831](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b835831b569f366b8af811c76e169b2e23e42598))
+- Restyle all patched UI views consistently - ([873ce6d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/873ce6dfa93f20d0ca17c2f73063e8d345c31563))
+- Widen and restyle prefab comparison popup with resizable edges - ([b8d5b0b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b8d5b0b1294f2f571905b510a33b9514b0519357))
+
+### 🐛 Bug Fixes
+
+- Keep native foldout look with disabled comparison header toggle - ([c26b2bf](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c26b2bf1cca326189fa772b1cace359ccb0c0d95))
+- Keep prefab comparison component headers decorative - ([40ed954](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/40ed9546bcb639579d74e58671a8b36a0d2d82c4))
+- Render IMGUI-backed custom inspectors directly in prefab comparison - ([bdae19d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/bdae19d6b1b10e53875b12e42767450f21305edc))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.2.0 - ([d43bc7f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/d43bc7fbb191389917d9895e901ebd129b4f30d0))
+- Bump Unity MCP and VPM dependency versions - ([958441d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/958441dc9ae89e4793f50d1dd911fbd85b2ecf88))
+
+### Action
+
+- Update `CHANGELOG.md` - ([98c69c4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/98c69c4b501599317266a10e22da8b1ac5932e1a))
+
+
 ## [0.1.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.1.1..0.1.2) - 2026-12-21
 
 ### 🐛 Bug Fixes
