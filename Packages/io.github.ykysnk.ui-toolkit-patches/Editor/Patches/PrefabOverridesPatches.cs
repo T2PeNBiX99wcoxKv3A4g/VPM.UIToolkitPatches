@@ -18,6 +18,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
     {
         private static bool _windowFallbackLogged;
         private static bool _comparisonFallbackLogged;
+        private static bool _unusedOverridesFallbackLogged;
 
         protected override void Execute(Harmony harmony)
         {
@@ -140,6 +141,51 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             {
                 if (__instance == null) return;
                 PrefabComparisonViewRegistry.Remove(__instance)?.Dispose();
+            }
+        }
+
+        private class UnusedOverridesViewPopupOnGUI : PatchMethod<UnusedOverridesViewPopupOnGUI>
+        {
+            private static readonly MethodInfo? Target = FindMethod(
+                ReflectionUtils.FindType(PrefabOverridesReflection.UnusedOverridesViewPopupTypeName), "OnGUI");
+
+            public override MethodInfo? TargetMethod => Target;
+            public override bool Enabled => true;
+
+            private static bool Prefix(PopupWindowContent __instance)
+            {
+                if (!UiToolkitPatchesPreferences.OverridePrefabOverridesWindow) return true;
+                if (__instance == null ||
+                    __instance.GetType().FullName != PrefabOverridesReflection.UnusedOverridesViewPopupTypeName)
+                    return true;
+
+                try
+                {
+                    UnusedOverridesView.Show(__instance);
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    UnusedOverridesViewRegistry.Remove(__instance)?.Dispose();
+                    PrefabOverridesReflection.LogWarningOnce(ref _unusedOverridesFallbackLogged,
+                        $"Falling back to the IMGUI unused overrides popup: {e.Message}");
+                    return true;
+                }
+            }
+        }
+
+        private class UnusedOverridesViewPopupOnClose : PatchMethod<UnusedOverridesViewPopupOnClose>
+        {
+            private static readonly MethodInfo? Target = FindMethod(
+                ReflectionUtils.FindType(PrefabOverridesReflection.UnusedOverridesViewPopupTypeName), "OnClose");
+
+            public override MethodInfo? TargetMethod => Target;
+            public override bool Enabled => true;
+
+            private static void Postfix(PopupWindowContent __instance)
+            {
+                if (__instance == null) return;
+                UnusedOverridesViewRegistry.Remove(__instance)?.Dispose();
             }
         }
     }

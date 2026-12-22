@@ -464,3 +464,89 @@
 .uitk-patches-prefab-dropdown--light .unity-base-dropdown__separator {
     background-color: rgba(0, 0, 0, 0.12);
 }
+
+/* UI Toolkit view of Unity's unused overrides popup. */
+.uitk-patches-unused-overrides {
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--unity-colors-label-text);
+    font-size: 12px;
+}
+
+.uitk-patches-unused-overrides__header {
+    height: 25px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 8px;
+    padding-right: 6px;
+    background-color: rgba(127, 127, 127, 0.1);
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(74, 158, 232);
+}
+
+.uitk-patches-unused-overrides__title {
+    flex-grow: 1;
+    -unity-font-style: bold;
+    font-size: 13px;
+    -unity-text-align: middle-left;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.uitk-patches-unused-overrides__remove-button {
+    height: 20px;
+    min-height: 20px;
+    min-width: 58px;
+    margin: 0 0 0 8px;
+    padding: 0 10px;
+    font-size: 11px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(127, 127, 127, 0.4);
+    background-color: rgba(127, 127, 127, 0.16);
+    color: var(--unity-colors-label-text);
+    -unity-text-align: middle-center;
+}
+
+.uitk-patches-unused-overrides__remove-button:hover {
+    background-color: rgba(127, 127, 127, 0.28);
+    border-color: rgba(127, 127, 127, 0.6);
+}
+
+.uitk-patches-unused-overrides__remove-button:active {
+    background-color: rgba(127, 127, 127, 0.4);
+}
+
+.uitk-patches-unused-overrides__body {
+    flex-grow: 1;
+    flex-direction: column;
+    padding: 8px 12px 10px 12px;
+}
+
+.uitk-patches-unused-overrides__line {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    margin-bottom: 1px;
+}
+
+.uitk-patches-unused-overrides__remaining {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    margin-top: 6px;
+}
+
+.uitk-patches-unused-overrides__spacer {
+    flex-grow: 1;
+    min-height: 4px;
+}
+
+.uitk-patches-unused-overrides__hint {
+    font-size: 11px;
+    color: rgba(127, 127, 127, 0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    margin-top: 4px;
+}
