@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.3.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.3.0..0.3.1) - 2026-12-22
+
+### 🐛 Bug Fixes
+
+- Select array overload when removing unused overrides - ([8a5372d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8a5372d6219e429cf4d80dea299d5a6565995db5))
+
+### 🚜 Refactor
+
+- Use utils Reflect for patched UI reflection - ([1baa3b5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/1baa3b561c7ca69721e66870b77c39b2928ab9ad))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.3.1 - ([8fca81a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8fca81ad9b930681f03f9b952888025bf02d1b5a))
+- Sync VPM manifest with yky-toolkit 1.8.1 - ([1f36ca6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/1f36ca6c5c477e3379970cc893abe00b041bec0e))
+
+### Action
+
+- Update `CHANGELOG.md` - ([057f4f9](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/057f4f9fd0e047812fe7476a99900294ef369617))
+
+
 ## [0.3.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.2.1..0.3.0) - 2026-12-22
 
 ### ⛰️  Features
