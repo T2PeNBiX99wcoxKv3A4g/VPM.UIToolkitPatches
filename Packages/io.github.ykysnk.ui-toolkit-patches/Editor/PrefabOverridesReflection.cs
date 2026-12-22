@@ -151,9 +151,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static void StyleDropdown(GenericDropdownMenu dropdown)
         {
-            var field = typeof(GenericDropdownMenu).GetField("m_MenuContainer",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            if (field?.GetValue(dropdown) is not VisualElement container) return;
+            if (!Reflect.For(dropdown).Field("m_MenuContainer").TryGet<VisualElement>(out var container) ||
+                container == null)
+                return;
 
             container.AddToClassList("uitk-patches-prefab-dropdown");
             if (!EditorGUIUtility.isProSkin)

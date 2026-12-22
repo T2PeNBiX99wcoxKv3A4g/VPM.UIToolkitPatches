@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
@@ -157,8 +156,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 PrefabOverridesReflection.Field<object>(_content, "m_InstanceOverridesInfos");
             if (instanceOverridesInfos != null)
             {
-                var removeMethod = FindRemoveUnusedOverridesMethod();
-                removeMethod?.Invoke(null, new[] { instanceOverridesInfos });
+                Reflect.For(typeof(PrefabUtility))
+                    .Method("RemovePrefabInstanceUnusedOverrides", instanceOverridesInfos)
+                    .TryInvoke(out _);
             }
 
             var window = _content.editorWindow;
@@ -167,20 +167,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var owner = PrefabOverridesReflection.Field<object>(_content, "m_Owner");
             if (owner != null)
                 Reflect.For(owner).Method("RefreshStatus", true).TryInvoke(out _);
-        }
-
-        private static MethodInfo? FindRemoveUnusedOverridesMethod()
-        {
-            foreach (var method in typeof(PrefabUtility).GetMethods(
-                         BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
-            {
-                if (method.Name != "RemovePrefabInstanceUnusedOverrides") continue;
-                var parameters = method.GetParameters();
-                if (parameters.Length == 1 && parameters[0].ParameterType.IsArray)
-                    return method;
-            }
-
-            return null;
         }
 
         private static void ApplyStyles(VisualElement root)

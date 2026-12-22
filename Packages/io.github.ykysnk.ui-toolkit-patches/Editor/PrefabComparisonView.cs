@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
@@ -361,7 +360,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             if (editor.GetType().FullName == "UnityEditor.GenericInspector") return null;
-            var createMethod = editor.GetType().GetMethod("CreateInspectorGUI", BindingFlags.Instance | BindingFlags.Public);
+            var createMethod = ReflectionUtils.FindMethod(editor.GetType(), "CreateInspectorGUI");
             if (createMethod == null || createMethod.DeclaringType == typeof(InspectorEditor)) return null;
 
             var inspectorElement = new InspectorElement(editor);
@@ -729,14 +728,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static void SetLastWantedSize(EditorWindow window, Vector2 size)
         {
-            for (var type = window.GetType(); type != null; type = type.BaseType)
-            {
-                var field = type.GetField("m_LastWantedSize",
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (field == null) continue;
-                field.SetValue(window, size);
-                return;
-            }
+            Reflect.For(window).Field("m_LastWantedSize").Set(size);
         }
 
         private static void ResetGuiState()
