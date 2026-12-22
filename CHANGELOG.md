@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.2.1..0.3.0) - 2026-12-22
+
+### ⛰️  Features
+
+- Render unused overrides popup with UI Toolkit view - ([cd77512](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/cd77512be24637da1cecb291b35aa8d5696033c9))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.3.0 - ([f7fcc8d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f7fcc8dbd5ae8693245a2f1f191b011a35010cdf))
+
+### Action
+
+- Update `CHANGELOG.md` - ([3285b8b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/3285b8b5808284e359ac7bcd2d95187f4a2fd7cd))
+
+
 ## [0.2.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.2.0..0.2.1) - 2026-12-22
 
 ### 🐛 Bug Fixes
