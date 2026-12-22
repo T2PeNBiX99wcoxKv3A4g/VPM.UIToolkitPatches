@@ -1,42 +1,57 @@
 /* State machine behaviours shown by the UI Toolkit view of Unity's Animator state machine inspector. */
 .uitk-patches-animator-inspector {
-    padding: 4px 2px 6px 2px;
+    padding: 6px 4px 8px 4px;
+}
+
+.uitk-patches-animator-transition {
+    margin-bottom: 6px;
+}
+
+.uitk-patches-animator-add {
+    margin-top: 6px;
 }
 
 .uitk-patches-animator-behaviour {
-    margin-bottom: 2px;
+    margin-bottom: 6px;
 }
 
 .uitk-patches-animator-behaviour__header {
-    background-color: rgba(0, 0, 0, 0.14);
+    background-color: rgba(127, 127, 127, 0.1);
     border-width: 1px;
-    border-color: rgba(127, 127, 127, 0.28);
-    border-radius: 3px;
-    padding-top: 3px;
-    padding-bottom: 3px;
-    padding-left: 4px;
-    padding-right: 4px;
-    margin-bottom: 2px;
+    border-color: rgba(127, 127, 127, 0.24);
+    border-radius: 5px;
+    padding: 4px 8px;
+    margin-bottom: 4px;
+    min-height: 26px;
 }
 
 .uitk-patches-animator-behaviour__header:hover {
-    background-color: rgba(0, 0, 0, 0.22);
+    background-color: rgba(127, 127, 127, 0.17);
+    border-color: rgba(127, 127, 127, 0.38);
+}
+
+.uitk-patches-animator-behaviour__header .unity-toggle__text {
+    -unity-font-style: bold;
+    font-size: 12px;
 }
 
 .uitk-patches-animator-behaviour__content {
     padding-top: 2px;
+    padding-left: 4px;
+    padding-bottom: 4px;
 }
 
 .uitk-patches-animator-behaviour__button {
-    width: 18px;
-    min-width: 18px;
-    height: 16px;
-    min-height: 16px;
-    margin: 0 0 0 2px;
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    min-height: 20px;
+    margin: 0 0 0 4px;
     padding: 0;
-    border-width: 0;
-    border-radius: 3px;
-    background-color: transparent;
+    border-width: 1px;
+    border-color: rgba(127, 127, 127, 0.22);
+    border-radius: 4px;
+    background-color: rgba(127, 127, 127, 0.12);
     color: var(--unity-colors-label-text);
     align-items: center;
     justify-content: center;
@@ -45,7 +60,12 @@
 }
 
 .uitk-patches-animator-behaviour__button:hover {
-    background-color: rgba(127, 127, 127, 0.2);
+    background-color: rgba(74, 158, 232, 0.22);
+    border-color: rgba(74, 158, 232, 0.55);
+}
+
+.uitk-patches-animator-behaviour__button:active {
+    background-color: rgba(74, 158, 232, 0.35);
 }
 
 .uitk-patches-animator-behaviour__button--more {

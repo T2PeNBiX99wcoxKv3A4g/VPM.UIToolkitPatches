@@ -258,9 +258,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     "Review, Revert or Apply Overrides");
             var header = new VisualElement { name = "uitk-patches-prefab-overrides-header" };
             header.AddToClassList("uitk-patches-prefab-overrides__header");
-            header.style.backgroundColor = EditorGUIUtility.isProSkin
-                ? new Color(0.5f, 0.5f, 0.5f, 0.2f)
-                : new Color(0.9f, 0.9f, 0.9f, 0.6f);
 
             var titleLabel = new Label(title.text ?? string.Empty);
             titleLabel.AddToClassList("uitk-patches-prefab-overrides__title");
@@ -323,7 +320,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var tree = new UitkTreeView
             {
                 name = "uitk-patches-prefab-overrides-tree",
-                fixedItemHeight = 18f,
+                fixedItemHeight = 20f,
                 selectionType = SelectionType.Multiple,
                 showBorder = false,
                 horizontalScrollingEnabled = false
@@ -548,9 +545,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var applyContent = PrefabOverridesReflection.Field<GUIContent>(_content, "m_ApplySelectedContent") ??
                                    new GUIContent("Apply Selected");
                 _actionRow.Add(CreateActionButton(revertContent, GetButtonWidth(false), !invalidAssetOrMissing,
-                    () => OperateSelected("Revert")));
+                    () => OperateSelected("Revert"), primary: false));
                 _actionRow.Add(CreateActionButton(applyContent, GetButtonWidth(false),
-                    !invalidAssetOrMissing && !immutable && !invalidInstance, () => OperateSelected("Apply")));
+                    !invalidAssetOrMissing && !immutable && !invalidInstance, () => OperateSelected("Apply"),
+                    primary: true));
             }
             else
             {
@@ -559,9 +557,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var applyContent = PrefabOverridesReflection.Field<GUIContent>(_content, "m_ApplyAllContent") ??
                                    new GUIContent("Apply All");
                 _actionRow.Add(CreateActionButton(revertContent, GetButtonWidth(false), !invalidAssetOrMissing,
-                    RevertAll));
+                    RevertAll, primary: false));
                 _actionRow.Add(CreateActionButton(applyContent, GetButtonWidth(true),
-                    !invalidAssetOrMissing && !immutable && !invalidInstance && hasApplicableOverrides, ApplyAll));
+                    !invalidAssetOrMissing && !immutable && !invalidInstance && hasApplicableOverrides, ApplyAll,
+                    primary: true));
             }
         }
 
@@ -572,11 +571,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return width > 0f ? width : 120f;
         }
 
-        private static Button CreateActionButton(GUIContent content, float width, bool enabled, Action onClick)
+        private static Button CreateActionButton(GUIContent content, float width, bool enabled, Action onClick,
+            bool primary)
         {
             var button = new Button(onClick) { text = content.text ?? string.Empty };
             button.tooltip = content.tooltip ?? string.Empty;
             button.AddToClassList("uitk-patches-prefab-overrides__action-button");
+            button.AddToClassList(primary
+                ? "uitk-patches-prefab-overrides__action-button--apply"
+                : "uitk-patches-prefab-overrides__action-button--revert");
             button.style.width = width;
             button.SetEnabled(enabled);
             return button;
@@ -701,7 +704,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_treeView == null) return rect;
 
             var treeBound = _treeView.worldBound;
-            var height = 18f;
+            var height = 20f;
             var x = treeBound.x;
             var y = treeBound.y;
             if (_originalToOurId.TryGetValue(originalId, out var ourId))

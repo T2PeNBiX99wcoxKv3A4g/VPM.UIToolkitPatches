@@ -15,14 +15,20 @@
 .uitk-patches-prefab-overrides__header {
     height: 60px;
     flex-shrink: 0;
-    padding-left: 6px;
-    padding-right: 6px;
+    flex-direction: column;
+    padding-left: 8px;
+    padding-right: 8px;
     padding-top: 2px;
+    padding-bottom: 4px;
+    background-color: rgba(127, 127, 127, 0.1);
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(74, 158, 232);
 }
 
 .uitk-patches-prefab-overrides__title {
     height: 18px;
     -unity-font-style: bold;
+    font-size: 13px;
     margin-bottom: 2px;
     -unity-text-align: middle-left;
 }
@@ -38,6 +44,8 @@
     flex-shrink: 0;
     -unity-text-align: middle-right;
     margin-right: 4px;
+    font-size: 11px;
+    color: rgba(127, 127, 127, 0.95);
 }
 
 .uitk-patches-prefab-overrides__info-icon {
@@ -86,7 +94,12 @@
     flex-grow: 1;
     flex-direction: row;
     align-items: center;
-    height: 18px;
+    height: 20px;
+    border-radius: 3px;
+}
+
+.uitk-patches-prefab-overrides__row:hover {
+    background-color: rgba(127, 127, 127, 0.1);
 }
 
 .uitk-patches-prefab-overrides__row-icon-container {
@@ -117,28 +130,29 @@
 }
 
 .uitk-patches-prefab-overrides__unused-button {
-    height: 26px;
-    min-height: 26px;
-    margin: 0;
+    height: 28px;
+    min-height: 28px;
+    margin: 6px 6px 0 6px;
     padding: 0;
     flex-shrink: 0;
-    border-width: 1px 0 1px 0;
+    border-width: 1px;
     border-color: rgba(127, 127, 127, 0.3);
-    border-radius: 0;
-    background-color: transparent;
+    border-radius: 5px;
+    background-color: rgba(127, 127, 127, 0.08);
     align-items: stretch;
     justify-content: flex-start;
 }
 
 .uitk-patches-prefab-overrides__unused-button:hover {
-    background-color: rgba(127, 127, 127, 0.15);
+    background-color: rgba(127, 127, 127, 0.16);
+    border-color: rgba(127, 127, 127, 0.45);
 }
 
 .uitk-patches-prefab-overrides__unused-button-content {
     flex-grow: 1;
     flex-direction: row;
     align-items: center;
-    padding-left: 7px;
+    padding-left: 8px;
 }
 
 .uitk-patches-prefab-overrides__unused-icon {
@@ -152,15 +166,52 @@
     flex-direction: row;
     justify-content: flex-end;
     flex-shrink: 0;
-    padding: 2px 4px 4px 4px;
+    padding: 6px 8px 8px 8px;
+    border-top-width: 1px;
+    border-top-color: rgba(127, 127, 127, 0.2);
+    background-color: rgba(127, 127, 127, 0.05);
 }
 
 .uitk-patches-prefab-overrides__action-button {
-    height: 18px;
-    min-height: 18px;
-    margin: 0 0 0 4px;
-    padding: 0 6px;
-    font-size: 11px;
+    height: 24px;
+    min-height: 24px;
+    margin: 0 0 0 6px;
+    padding: 0 12px;
+    font-size: 12px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(127, 127, 127, 0.4);
+    background-color: rgba(127, 127, 127, 0.16);
+    color: var(--unity-colors-label-text);
+    -unity-text-align: middle-center;
+}
+
+.uitk-patches-prefab-overrides__action-button:hover {
+    background-color: rgba(127, 127, 127, 0.28);
+    border-color: rgba(127, 127, 127, 0.6);
+}
+
+.uitk-patches-prefab-overrides__action-button:active {
+    background-color: rgba(127, 127, 127, 0.4);
+}
+
+.uitk-patches-prefab-overrides__action-button--apply {
+    background-color: rgb(59, 115, 196);
+    border-color: rgb(82, 139, 214);
+    color: rgb(255, 255, 255);
+}
+
+.uitk-patches-prefab-overrides__action-button--apply:hover {
+    background-color: rgb(74, 132, 216);
+    border-color: rgb(104, 158, 232);
+}
+
+.uitk-patches-prefab-overrides__action-button--apply:active {
+    background-color: rgb(52, 104, 177);
+}
+
+.uitk-patches-prefab-overrides__action-button:disabled {
+    opacity: 0.45;
 }
 
 /* UI Toolkit view of Unity's Prefab Override comparison popup. */

@@ -62,7 +62,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 var transitionOnGUI = Reflect.For(transitionEditor).Method("OnInspectorGUI");
                 if (transitionOnGUI.Exists)
-                    root.Add(new IMGUIContainer(() => transitionOnGUI.TryInvoke(out _)));
+                {
+                    var transitionHost = new IMGUIContainer(() => transitionOnGUI.TryInvoke(out _));
+                    transitionHost.AddToClassList("uitk-patches-animator-transition");
+                    root.Add(transitionHost);
+                }
             }
 
             var behaviourList = new VisualElement
@@ -78,6 +82,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 name = "uitk-patches-add-behaviour"
             };
+            addButton.AddToClassList("uitk-patches-animator-add");
             root.Add(addButton);
 
             Rebuild();
