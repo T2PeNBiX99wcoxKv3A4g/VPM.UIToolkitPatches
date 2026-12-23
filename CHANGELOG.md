@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.4.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.3.1..0.4.0) - 2026-12-23
+
+### ⛰️  Features
+
+- *(prefab-overrides)* Use standalone UI Toolkit dropdown window - ([00fa374](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/00fa37485bfd0c13b1e976a9743dc8afae584194))
+- *(prefab-overrides)* Add context menu and unify foldout headers - ([1583fad](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/1583fad4bdf69ffa793f6f0d944a6d7177700271))
+
+### 🐛 Bug Fixes
+
+- *(animator)* Use Unity translations for behaviour menu - ([16ca640](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/16ca640b517251517a40fab10bf2c007eed5e64a))
+- *(prefab-comparison)* Use half width for no-overrides popup - ([8d755b6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8d755b63adf99b24226efa0912110c21bea5e6c9))
+- *(prefab-overrides)* Use localized action tooltips - ([3b58b85](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/3b58b85c795e3544717419c0c59d33d455491a40))
+- *(prefab-overrides)* Anchor comparison popups to the overrides window - ([05bc3ed](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/05bc3ed2cc13ad2610056e7809b7e4b89f51903a))
+- *(prefab-overrides)* Prefer left side for comparison popup - ([b71a98f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b71a98fde449c83a00dd00712530056a9d23d05d))
+- *(prefab-overrides)* Brighten popup window border - ([4eefd31](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/4eefd318c36adfe25edc604fc27d3eabe8df6641))
+- *(prefab-overrides)* Show apply menus as standalone native popups - ([edb6494](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/edb64941b5b92255b61df8c904f8a9a1bd3212ef))
+
+### 🚜 Refactor
+
+- *(prefab-overrides)* Author dropdown menu in UXML and USS - ([ec3cf38](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ec3cf385b1be3a41bc37e56f7c85db907c927c2d))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.4.0 - ([901e944](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/901e9449b400e8939bc6b571c91861ce78b071d9))
+- Update project dependency versions - ([6d14e10](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/6d14e1022644b81f4d98bda5865af8bb0ef5d44c))
+
+### Action
+
+- Update `CHANGELOG.md` - ([9da5568](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/9da556887ea683d2e19f13af74a2c8b9503a0490))
+
+
 ## [0.3.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.3.0..0.3.1) - 2026-12-22
 
 ### 🐛 Bug Fixes
