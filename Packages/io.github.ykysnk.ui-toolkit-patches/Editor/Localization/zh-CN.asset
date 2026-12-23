@@ -15,51 +15,6 @@ MonoBehaviour:
   localizationID: io.github.ykysnk.ui-toolkit-patches
   displayName: "\u7B80\u4F53\u4E2D\u6587"
   translates:
-  - key: label.animator_behaviour.edit_script
-    translate: "\u7F16\u8F91\u811A\u672C"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.reset
-    translate: "\u91CD\u7F6E"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.remove
-    translate: "\u79FB\u9664"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.move_up
-    translate: "\u5411\u4E0A\u79FB\u52A8"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.move_down
-    translate: "\u5411\u4E0B\u79FB\u52A8"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.copy
-    translate: "\u590D\u5236"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.save_changes_in_play_mode
-    translate: "\u4FDD\u5B58\u64AD\u653E\u6A21\u5F0F\u4E2D\u7684\u66F4\u6539"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.paste_behaviour_as_new
-    translate: "\u7C98\u8D34\u4E3A\u65B0\u7684\u884C\u4E3A"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.paste_behaviour_values
-    translate: "\u7C98\u8D34\u884C\u4E3A\u503C"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.preferences.override_state_machine_inspector
     translate: "\u8986\u76D6 Animator \u72B6\u6001\u673A\u68C0\u67E5\u5668"
     tooltip: "\u4F7F\u7528 UI Toolkit \u89C6\u56FE\u66FF\u4EE3 Unity \u539F\u751F\u7684

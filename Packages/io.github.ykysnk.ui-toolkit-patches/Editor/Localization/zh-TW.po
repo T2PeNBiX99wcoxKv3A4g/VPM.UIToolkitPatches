@@ -6,33 +6,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: zh-TW\n"
 
-msgid "label.animator_behaviour.edit_script"
-msgstr "編輯腳本"
-
-msgid "label.animator_behaviour.reset"
-msgstr "重設"
-
-msgid "label.animator_behaviour.remove"
-msgstr "移除"
-
-msgid "label.animator_behaviour.move_up"
-msgstr "向上移動"
-
-msgid "label.animator_behaviour.move_down"
-msgstr "向下移動"
-
-msgid "label.animator_behaviour.copy"
-msgstr "複製"
-
-msgid "label.animator_behaviour.save_changes_in_play_mode"
-msgstr "儲存播放模式中的變更"
-
-msgid "label.animator_behaviour.paste_behaviour_as_new"
-msgstr "貼上為新的行為"
-
-msgid "label.animator_behaviour.paste_behaviour_values"
-msgstr "貼上行為值"
-
 msgid "label.preferences.override_state_machine_inspector"
 msgstr "覆寫 Animator 狀態機檢查器"
 

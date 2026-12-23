@@ -15,51 +15,6 @@ MonoBehaviour:
   localizationID: io.github.ykysnk.ui-toolkit-patches
   displayName: English (United States)
   translates:
-  - key: label.animator_behaviour.edit_script
-    translate: Edit Script
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.reset
-    translate: Reset
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.remove
-    translate: Remove
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.move_up
-    translate: Move Up
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.move_down
-    translate: Move Down
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.copy
-    translate: Copy
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.save_changes_in_play_mode
-    translate: Save changes in PlayMode
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.paste_behaviour_as_new
-    translate: Paste Behaviour As New
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_behaviour.paste_behaviour_values
-    translate: Paste Behaviour Values
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.preferences.override_state_machine_inspector
     translate: Override Animator State Machine Inspector
     tooltip: Replace Unity's native Animator state machine inspector with the UI

@@ -6,33 +6,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: ja-JP\n"
 
-msgid "label.animator_behaviour.edit_script"
-msgstr "スクリプトを編集"
-
-msgid "label.animator_behaviour.reset"
-msgstr "リセット"
-
-msgid "label.animator_behaviour.remove"
-msgstr "削除"
-
-msgid "label.animator_behaviour.move_up"
-msgstr "上に移動"
-
-msgid "label.animator_behaviour.move_down"
-msgstr "下に移動"
-
-msgid "label.animator_behaviour.copy"
-msgstr "コピー"
-
-msgid "label.animator_behaviour.save_changes_in_play_mode"
-msgstr "PlayMode での変更を保存"
-
-msgid "label.animator_behaviour.paste_behaviour_as_new"
-msgstr "ビヘイビアを新規として貼り付け"
-
-msgid "label.animator_behaviour.paste_behaviour_values"
-msgstr "ビヘイビアの値を貼り付け"
-
 msgid "label.preferences.override_state_machine_inspector"
 msgstr "Animator ステートマシンインスペクターを上書き"
 

@@ -1,13 +1,4 @@
 {
-  "label.animator_behaviour.edit_script": "Edit Script",
-  "label.animator_behaviour.reset": "Reset",
-  "label.animator_behaviour.remove": "Remove",
-  "label.animator_behaviour.move_up": "Move Up",
-  "label.animator_behaviour.move_down": "Move Down",
-  "label.animator_behaviour.copy": "Copy",
-  "label.animator_behaviour.save_changes_in_play_mode": "Save changes in PlayMode",
-  "label.animator_behaviour.paste_behaviour_as_new": "Paste Behaviour As New",
-  "label.animator_behaviour.paste_behaviour_values": "Paste Behaviour Values",
   "label.preferences.override_state_machine_inspector": "Override Animator State Machine Inspector",
   "label.preferences.override_state_machine_inspector:tooltip": "Replace Unity's native Animator state machine inspector with the UI Toolkit view. Turn this off to show the native inspector.",
   "label.preferences.override_prefab_overrides_window": "Override Prefab Overrides Window",
