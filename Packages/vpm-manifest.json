@@ -30,7 +30,7 @@
       "dependencies": {}
     },
     "io.github.ykysnk.yky-toolkit": {
-      "version": "1.8.1",
+      "version": "1.8.5",
       "dependencies": {
         "io.github.ykysnk.localization": ">=1.1.0",
         "io.github.ykysnk.utils": ">=1.12.0"
