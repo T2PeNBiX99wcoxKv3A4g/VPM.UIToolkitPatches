@@ -467,6 +467,7 @@
 
 /* Standalone UI Toolkit dropdown menu window used by the Prefab Overrides views. */
 .uitk-patches-prefab-menu-window {
+    flex-grow: 1;
     flex-direction: column;
     background-color: rgb(42, 44, 48);
     border-width: 1px;

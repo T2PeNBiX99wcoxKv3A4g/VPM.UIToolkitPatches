@@ -18,6 +18,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     {
         private const string StyleSheetPath =
             "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
+        private const string WindowTemplatePath =
+            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/UXML/PrefabOverridesMenuWindow.uxml";
+        private const string ItemTemplatePath =
+            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/UXML/PrefabOverridesMenuItem.uxml";
+        private const string SeparatorTemplatePath =
+            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/UXML/PrefabOverridesMenuSeparator.uxml";
         private const float ItemHeight = 24f;
         private const float SeparatorHeight = 7f;
         private const float WindowPadding = 4f;
@@ -43,7 +49,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static PrefabOverridesMenuWindow? _active;
         private static StyleSheet? _styleSheet;
-        private static bool _styleWarningLogged;
+        private static VisualTreeAsset? _windowTemplate;
+        private static VisualTreeAsset? _itemTemplate;
+        private static VisualTreeAsset? _separatorTemplate;
+        private static bool _assetWarningLogged;
 
         private readonly List<Item> _rowItems = new();
         private readonly List<VisualElement> _rows = new();
@@ -63,6 +72,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var locationType = ReflectionUtils.FindType(PrefabOverridesReflection.PopupLocationTypeName);
             var showModeType = ReflectionUtils.FindType("UnityEditor.ShowMode");
             if (method == null || locationType == null || showModeType == null) return false;
+            if (!EnsureTemplates()) return false;
 
             var window = CreateInstance<PrefabOverridesMenuWindow>();
             window.titleContent = GUIContent.none;
@@ -142,8 +152,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var root = rootVisualElement;
             _root = root;
-            root.AddToClassList("uitk-patches-prefab-menu-window");
-            if (!EditorGUIUtility.isProSkin) root.AddToClassList("uitk-patches-prefab-menu-window--light");
+            _windowTemplate!.CloneTree(root);
+            var menuRoot = root.Q<VisualElement>("menu-root") ?? root;
+            if (!EditorGUIUtility.isProSkin) menuRoot.AddToClassList("uitk-patches-prefab-menu-window--light");
             ApplyStyleSheet(root);
             root.focusable = true;
             root.RegisterCallback<KeyDownEvent>(OnKeyDown);
@@ -153,18 +164,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var item = items[i];
                 if (item.Separator)
                 {
-                    var separator = new VisualElement { pickingMode = PickingMode.Ignore };
-                    separator.AddToClassList("uitk-patches-prefab-menu-window__separator");
-                    root.Add(separator);
+                    _separatorTemplate!.CloneTree(menuRoot);
                     continue;
                 }
 
-                var row = new VisualElement();
-                row.AddToClassList("uitk-patches-prefab-menu-window__item");
+                _itemTemplate!.CloneTree(menuRoot);
+                if (menuRoot.childCount == 0) continue;
+                var row = menuRoot[menuRoot.childCount - 1];
+                var label = row.Q<Label>("label");
+                if (label != null) label.text = item.Label ?? string.Empty;
                 if (!item.Enabled) row.AddToClassList("uitk-patches-prefab-menu-window__item--disabled");
-                var label = new Label(item.Label ?? string.Empty) { pickingMode = PickingMode.Ignore };
-                label.AddToClassList("uitk-patches-prefab-menu-window__label");
-                row.Add(label);
 
                 var rowIndex = _rows.Count;
                 _rows.Add(row);
@@ -182,8 +191,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         Activate(rowIndex);
                     });
                 }
-
-                root.Add(row);
             }
 
             root.schedule.Execute(() =>
@@ -286,19 +293,36 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static void ApplyStyleSheet(VisualElement root)
         {
-            if (_styleSheet == null && !_styleWarningLogged)
-            {
+            if (_styleSheet == null)
                 _styleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
-                if (_styleSheet == null)
-                {
-                    _styleWarningLogged = true;
-                    Utils.LogWarning(nameof(PrefabOverridesMenuWindow),
-                        $"stylesheet not found at {StyleSheetPath}");
-                }
+            if (_styleSheet == null && !_assetWarningLogged)
+            {
+                _assetWarningLogged = true;
+                Utils.LogWarning(nameof(PrefabOverridesMenuWindow),
+                    $"stylesheet not found at {StyleSheetPath}");
             }
 
             if (_styleSheet != null && !root.styleSheets.Contains(_styleSheet))
                 root.styleSheets.Add(_styleSheet);
+        }
+
+        private static bool EnsureTemplates()
+        {
+            if (_windowTemplate == null)
+                _windowTemplate = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(WindowTemplatePath);
+            if (_itemTemplate == null)
+                _itemTemplate = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ItemTemplatePath);
+            if (_separatorTemplate == null)
+                _separatorTemplate = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(SeparatorTemplatePath);
+            if (_windowTemplate != null && _itemTemplate != null && _separatorTemplate != null) return true;
+            if (!_assetWarningLogged)
+            {
+                _assetWarningLogged = true;
+                Utils.LogWarning(nameof(PrefabOverridesMenuWindow),
+                    $"UXML templates not found under {WindowTemplatePath}");
+            }
+
+            return false;
         }
     }
 }

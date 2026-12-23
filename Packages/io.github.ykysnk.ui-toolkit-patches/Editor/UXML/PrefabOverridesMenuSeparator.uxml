@@ -1,0 +1,3 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <ui:VisualElement class="uitk-patches-prefab-menu-window__separator" picking-mode="Ignore" />
+</ui:UXML>
