@@ -130,6 +130,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             window.rootVisualElement.Add(_root);
             Refresh();
+            PrefabOverridesReflection.PlayEnterTransition(_contentHost);
         }
 
         internal void Refresh()

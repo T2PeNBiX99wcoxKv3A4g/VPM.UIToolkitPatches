@@ -155,6 +155,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _windowTemplate!.CloneTree(root);
             var menuRoot = root.Q<VisualElement>("menu-root") ?? root;
             if (!EditorGUIUtility.isProSkin) menuRoot.AddToClassList("uitk-patches-prefab-menu-window--light");
+            menuRoot.AddToClassList("uitk-patches-prefab-menu-window--entering");
             ApplyStyleSheet(root);
             root.focusable = true;
             root.RegisterCallback<KeyDownEvent>(OnKeyDown);
@@ -196,7 +197,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             root.schedule.Execute(() =>
             {
                 if (_root != null) _root.Focus();
-            });
+                menuRoot.RemoveFromClassList("uitk-patches-prefab-menu-window--entering");
+            }).StartingIn(16);
         }
 
         private void OnKeyDown(KeyDownEvent evt)

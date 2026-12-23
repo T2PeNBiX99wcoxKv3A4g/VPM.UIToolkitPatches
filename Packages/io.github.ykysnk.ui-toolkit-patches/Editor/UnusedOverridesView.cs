@@ -147,6 +147,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             window.rootVisualElement.Add(_root);
+            PrefabOverridesReflection.PlayEnterTransition(header);
+            PrefabOverridesReflection.PlayEnterTransition(body);
         }
 
         private void RemoveUnusedOverrides()

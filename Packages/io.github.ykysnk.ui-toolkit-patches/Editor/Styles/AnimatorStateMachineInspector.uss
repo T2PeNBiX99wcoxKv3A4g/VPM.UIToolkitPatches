@@ -9,6 +9,13 @@
 
 .uitk-patches-animator-add {
     margin-top: 6px;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.uitk-patches-animator-add:active {
+    scale: 0.98;
 }
 
 .uitk-patches-animator-behaviour {
@@ -23,6 +30,9 @@
     padding: 4px 8px;
     margin-bottom: 4px;
     min-height: 26px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-animator-behaviour__header:hover {
@@ -57,15 +67,20 @@
     justify-content: center;
     -unity-text-align: middle-center;
     font-size: 11px;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-animator-behaviour__button:hover {
     background-color: rgba(74, 158, 232, 0.22);
     border-color: rgba(74, 158, 232, 0.55);
+    scale: 1.06;
 }
 
 .uitk-patches-animator-behaviour__button:active {
     background-color: rgba(74, 158, 232, 0.35);
+    scale: 0.94;
 }
 
 .uitk-patches-animator-behaviour__button--more {

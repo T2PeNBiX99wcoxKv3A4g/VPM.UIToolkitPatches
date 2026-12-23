@@ -96,6 +96,10 @@
     align-items: center;
     height: 18px;
     border-radius: 3px;
+    background-color: rgba(127, 127, 127, 0);
+    transition-property: background-color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-overrides__row:hover {
@@ -141,11 +145,20 @@
     background-color: rgba(127, 127, 127, 0.08);
     align-items: stretch;
     justify-content: flex-start;
+    transition-property: background-color, border-color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-overrides__unused-button:hover {
     background-color: rgba(127, 127, 127, 0.16);
     border-color: rgba(127, 127, 127, 0.45);
+}
+
+.uitk-patches-prefab-overrides__unused-button:active {
+    background-color: rgba(127, 127, 127, 0.24);
+    border-color: rgba(127, 127, 127, 0.55);
+    scale: 0.985;
 }
 
 .uitk-patches-prefab-overrides__unused-button-content {
@@ -184,15 +197,20 @@
     background-color: rgba(127, 127, 127, 0.16);
     color: var(--unity-colors-label-text);
     -unity-text-align: middle-center;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-overrides__action-button:hover {
     background-color: rgba(127, 127, 127, 0.28);
     border-color: rgba(127, 127, 127, 0.6);
+    scale: 1.015;
 }
 
 .uitk-patches-prefab-overrides__action-button:active {
     background-color: rgba(127, 127, 127, 0.4);
+    scale: 0.97;
 }
 
 .uitk-patches-prefab-overrides__action-button--apply {
@@ -283,15 +301,20 @@
     background-color: rgba(127, 127, 127, 0.16);
     color: var(--unity-colors-label-text);
     -unity-text-align: middle-center;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-comparison__header-button:hover {
     background-color: rgba(127, 127, 127, 0.28);
     border-color: rgba(127, 127, 127, 0.6);
+    scale: 1.015;
 }
 
 .uitk-patches-prefab-comparison__header-button:active {
     background-color: rgba(127, 127, 127, 0.4);
+    scale: 0.97;
 }
 
 .uitk-patches-prefab-comparison__header-button--apply {
@@ -363,6 +386,9 @@
     padding: 4px 8px;
     margin: 4px 2px 2px 2px;
     min-height: 24px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-comparison__component-header .unity-toggle__text {
@@ -381,6 +407,9 @@
     justify-content: center;
     background-color: transparent;
     cursor: resize-horizontal;
+    transition-property: background-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-comparison__resize-handle:hover {
@@ -396,6 +425,9 @@
     height: 44px;
     border-radius: 1px;
     background-color: rgba(127, 127, 127, 0.55);
+    transition-property: background-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-comparison__resize-handle:hover .uitk-patches-prefab-comparison__resize-grip,
@@ -420,6 +452,9 @@
     padding-left: 8px;
     padding-right: 8px;
     border-radius: 4px;
+    transition-property: background-color;
+    transition-duration: 0.1s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-dropdown .unity-base-dropdown__item:hover {
@@ -435,6 +470,9 @@
     font-size: 12px;
     -unity-text-align: middle-left;
     padding-left: 2px;
+    transition-property: color;
+    transition-duration: 0.1s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-dropdown .unity-base-dropdown__item:hover .unity-base-dropdown__label {
@@ -487,11 +525,21 @@
     padding-left: 8px;
     padding-right: 8px;
     border-radius: 0;
+    opacity: 1;
+    background-color: rgba(42, 44, 48, 0);
+    translate: 0 0;
+    transition-property: background-color, opacity, translate, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-menu-window__item:hover,
 .uitk-patches-prefab-menu-window__item--selected {
     background-color: rgb(59, 115, 196);
+}
+
+.uitk-patches-prefab-menu-window__item:active {
+    scale: 0.99;
 }
 
 .uitk-patches-prefab-menu-window__item--disabled {
@@ -503,6 +551,9 @@
     font-size: 12px;
     -unity-text-align: middle-left;
     white-space: nowrap;
+    transition-property: color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-prefab-menu-window__item:hover .uitk-patches-prefab-menu-window__label,
@@ -515,6 +566,17 @@
     flex-shrink: 0;
     margin: 3px 6px;
     background-color: rgba(255, 255, 255, 0.14);
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+
+.uitk-patches-prefab-menu-window--entering .uitk-patches-prefab-menu-window__item,
+.uitk-patches-prefab-menu-window--entering .uitk-patches-prefab-menu-window__separator {
+    opacity: 0;
+    translate: 0 4px;
 }
 
 .uitk-patches-prefab-menu-window--light {
@@ -539,6 +601,18 @@
 
 .uitk-patches-prefab-menu-window--light .uitk-patches-prefab-menu-window__separator {
     background-color: rgba(0, 0, 0, 0.12);
+}
+
+/* Shared enter transition for patched popup content. */
+.uitk-patches-prefab-animated-content {
+    transition-property: opacity, translate;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-out;
+}
+
+.uitk-patches-prefab-animated-content--entering {
+    opacity: 0;
+    translate: 0 4px;
 }
 
 /* UI Toolkit view of Unity's unused overrides popup. */
@@ -583,15 +657,20 @@
     background-color: rgba(127, 127, 127, 0.16);
     color: var(--unity-colors-label-text);
     -unity-text-align: middle-center;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .uitk-patches-unused-overrides__remove-button:hover {
     background-color: rgba(127, 127, 127, 0.28);
     border-color: rgba(127, 127, 127, 0.6);
+    scale: 1.015;
 }
 
 .uitk-patches-unused-overrides__remove-button:active {
     background-color: rgba(127, 127, 127, 0.4);
+    scale: 0.97;
 }
 
 .uitk-patches-unused-overrides__body {

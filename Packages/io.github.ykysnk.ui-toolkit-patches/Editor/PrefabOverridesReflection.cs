@@ -429,6 +429,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 container.styleSheets.Add(_dropdownStyleSheet);
         }
 
+        internal static void PlayEnterTransition(VisualElement? element)
+        {
+            if (element == null) return;
+            element.AddToClassList("uitk-patches-prefab-animated-content");
+            element.AddToClassList("uitk-patches-prefab-animated-content--entering");
+            element.schedule.Execute(() =>
+                    element.RemoveFromClassList("uitk-patches-prefab-animated-content--entering"))
+                .StartingIn(16);
+        }
+
         internal static VisualElement CreatePopupBorder()
         {
             var color = EditorGUIUtility.isProSkin

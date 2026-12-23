@@ -158,6 +158,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             AddResizeHandle(leftEdge: true);
             AddResizeHandle(leftEdge: false);
             window.rootVisualElement.Add(_root);
+            foreach (var child in _root.Children())
+            {
+                if (child.ClassListContains("uitk-patches-prefab-comparison__header") ||
+                    child.ClassListContains("uitk-patches-prefab-comparison__body"))
+                    PrefabOverridesReflection.PlayEnterTransition(child);
+            }
+
             SetPreviewWidthField(_previewWidth);
             ScheduleWindowRepaint();
         }
