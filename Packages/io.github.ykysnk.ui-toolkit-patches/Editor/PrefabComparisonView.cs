@@ -135,7 +135,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var modification = PrefabOverridesReflection.Field<PrefabOverride>(_content, "m_Modification");
             var source = PrefabOverridesReflection.Field<Object>(_content, "m_Source");
             var instance = PrefabOverridesReflection.Field<Object>(_content, "m_Instance");
-            _isSingleSided = modification != null && (source == null || instance == null);
+            _isSingleSided = modification == null || source == null || instance == null;
             _previewWidth = _isSingleSided
                 ? _savedPreviewWidth * _singleWidthRatio
                 : _savedPreviewWidth;
