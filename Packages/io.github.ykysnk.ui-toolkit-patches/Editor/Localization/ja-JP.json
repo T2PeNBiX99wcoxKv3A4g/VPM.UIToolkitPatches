@@ -13,5 +13,7 @@
   "label.preferences.override_prefab_overrides_window": "Prefab Overrides ウィンドウを上書き",
   "label.preferences.override_prefab_overrides_window:tooltip": "Unity 標準の Prefab Overrides ウィンドウと比較ビューを UI Toolkit ビューに置き換えます。オフにすると標準のウィンドウに戻ります。",
   "label.language": "言語",
-  "label.language:tooltip": "エディターで表示言語を変更します。"
+  "label.language:tooltip": "エディターで表示言語を変更します。",
+  "label.prefab_overrides.context_menu.select_in_scene": "シーンで選択",
+  "label.prefab_overrides.context_menu.ping_asset": "アセットを表示"
 }

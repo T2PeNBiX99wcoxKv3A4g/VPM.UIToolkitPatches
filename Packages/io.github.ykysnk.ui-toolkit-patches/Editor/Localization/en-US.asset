@@ -75,5 +75,15 @@ MonoBehaviour:
     tooltip: Change your target language in the editor.
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.context_menu.select_in_scene
+    translate: "Select in Scene"
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.context_menu.ping_asset
+    translate: "Ping Asset"
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

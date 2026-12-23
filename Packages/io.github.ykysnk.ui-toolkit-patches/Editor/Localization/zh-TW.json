@@ -13,5 +13,7 @@
   "label.preferences.override_prefab_overrides_window": "覆寫 Prefab Overrides 視窗",
   "label.preferences.override_prefab_overrides_window:tooltip": "使用 UI Toolkit 檢視取代 Unity 原生的 Prefab Overrides 視窗與比較檢視。關閉後將顯示原生視窗。",
   "label.language": "語言",
-  "label.language:tooltip": "變更編輯器中的顯示語言。"
+  "label.language:tooltip": "變更編輯器中的顯示語言。",
+  "label.prefab_overrides.context_menu.select_in_scene": "在場景中選取",
+  "label.prefab_overrides.context_menu.ping_asset": "在專案中定位資源"
 }

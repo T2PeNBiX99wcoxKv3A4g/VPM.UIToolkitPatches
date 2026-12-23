@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
@@ -434,6 +435,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             row.Add(iconContainer);
             row.Add(label);
             row.RegisterCallback<ClickEvent>(_ => SchedulePreviewUpdate());
+            row.RegisterCallback<ContextClickEvent>(evt =>
+            {
+                if (row.userData is RowItem item) ShowRowContextMenu(item, row, evt);
+            });
             return row;
         }
 
@@ -455,6 +460,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var icon = element.Q<Image>("icon");
             var overlay = element.Q<Image>("overlay");
             var label = element.Q<Label>("label");
+            element.userData = row;
             if (icon != null)
             {
                 icon.image = row.Icon;
@@ -546,9 +552,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                    new GUIContent("Apply Selected");
                 _actionRow.Add(CreateActionButton(revertContent, GetButtonWidth(false), !invalidAssetOrMissing,
                     () => OperateSelected("Revert"), primary: false));
-                _actionRow.Add(CreateActionButton(applyContent, GetButtonWidth(false),
-                    !invalidAssetOrMissing && !immutable && !invalidInstance, () => OperateSelected("Apply"),
-                    primary: true));
+                Button? applySelectedButton = null;
+                applySelectedButton = CreateActionButton(applyContent, GetButtonWidth(false),
+                    !invalidAssetOrMissing && !immutable && !invalidInstance,
+                    () => ShowApplyMenu(applySelectedButton, false), primary: true);
+                if (_treeView != null && applySelectedButton.enabledSelf) applySelectedButton.text += " \u25BE";
+                _actionRow.Add(applySelectedButton);
             }
             else
             {
@@ -558,9 +567,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                    new GUIContent("Apply All");
                 _actionRow.Add(CreateActionButton(revertContent, GetButtonWidth(false), !invalidAssetOrMissing,
                     RevertAll, primary: false));
-                _actionRow.Add(CreateActionButton(applyContent, GetButtonWidth(true),
-                    !invalidAssetOrMissing && !immutable && !invalidInstance && hasApplicableOverrides, ApplyAll,
-                    primary: true));
+                Button? applyAllButton = null;
+                applyAllButton = CreateActionButton(applyContent, GetButtonWidth(true),
+                    !invalidAssetOrMissing && !immutable && !invalidInstance && hasApplicableOverrides,
+                    () => ShowApplyMenu(applyAllButton, true), primary: true);
+                if (_treeView != null && applyAllButton.enabledSelf) applyAllButton.text += " \u25BE";
+                _actionRow.Add(applyAllButton);
             }
         }
 
@@ -597,6 +609,243 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!InvokeWindowBool("ApplyAll")) return;
             var window = _content.editorWindow;
             if (window != null) window.Close();
+        }
+
+        private void ShowApplyMenu(Button? anchor, bool applyAll)
+        {
+            if (anchor == null) return;
+            var modifications = applyAll ? CollectAllModifications() : CollectSelectedModifications();
+            var targets = PrefabOverridesReflection.CollectApplyTargets(modifications);
+            if (targets.Count == 0)
+            {
+                if (applyAll)
+                {
+                    ApplyAll();
+                }
+                else if (modifications.Count > 0)
+                {
+                    OperateSelected("Apply");
+                }
+
+                return;
+            }
+
+            var menu = new GenericDropdownMenu();
+            foreach (var target in targets)
+            {
+                var captured = target;
+                if (applyAll)
+                    menu.AddItem(captured.Label, false, () => ApplyAllToTarget(modifications, captured.AssetPath));
+                else
+                    menu.AddItem(captured.Label, false,
+                        () => ApplySelectedToTarget(modifications, captured.AssetPath));
+            }
+
+            PrefabOverridesReflection.ShowDropdown(menu, anchor.worldBound, anchor);
+        }
+
+        private void ApplyAllToTarget(IReadOnlyList<PrefabOverride> modifications, string assetPath)
+        {
+            if (string.Equals(assetPath, GetDefaultApplyPath(), StringComparison.OrdinalIgnoreCase))
+            {
+                ApplyAll();
+                return;
+            }
+
+            if (!PrefabOverridesReflection.ApplyOverridesToPath(modifications, assetPath)) return;
+            var window = _content.editorWindow;
+            if (window != null) window.Close();
+            else ScheduleOriginalRefresh();
+        }
+
+        private void ApplySelectedToTarget(IReadOnlyList<PrefabOverride> modifications, string assetPath)
+        {
+            if (string.Equals(assetPath, GetDefaultApplyPath(), StringComparison.OrdinalIgnoreCase) &&
+                CanUseNativeSelectedOperations())
+            {
+                OperateSelected("Apply");
+                return;
+            }
+
+            if (PrefabOverridesReflection.ApplyOverridesToPath(modifications, assetPath))
+                ScheduleOriginalRefresh();
+        }
+
+        private void RevertSelectedModifications(IReadOnlyList<PrefabOverride> modifications)
+        {
+            if (CanUseNativeSelectedOperations())
+            {
+                OperateSelected("Revert");
+                return;
+            }
+
+            if (PrefabOverridesReflection.RevertOverrides(modifications)) ScheduleOriginalRefresh();
+        }
+
+        private bool CanUseNativeSelectedOperations()
+        {
+            if (_selectedOriginalIds.Count == 0) return false;
+            foreach (var originalId in _selectedOriginalIds)
+            {
+                if (!_rowsByOriginalId.TryGetValue(originalId, out var row) || row.Modification == null)
+                    return false;
+            }
+
+            return true;
+        }
+
+        private string GetDefaultApplyPath()
+        {
+            var selectedGameObjects =
+                PrefabOverridesReflection.Field<GameObject[]>(_content, "m_SelectedGameObjects");
+            if (selectedGameObjects == null || selectedGameObjects.Length == 0 ||
+                selectedGameObjects[0] == null)
+                return string.Empty;
+            try
+            {
+                return PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(selectedGameObjects[0]) ??
+                       string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        private List<PrefabOverride> CollectAllModifications()
+        {
+            var modifications = new List<PrefabOverride>();
+            var seen = new HashSet<PrefabOverride>();
+            foreach (var row in _rowsByOurId.Values)
+            {
+                if (row.Modification == null || !seen.Add(row.Modification)) continue;
+                modifications.Add(row.Modification);
+            }
+
+            return modifications;
+        }
+
+        private List<PrefabOverride> CollectSelectedModifications()
+        {
+            var modifications = new List<PrefabOverride>();
+            var seen = new HashSet<PrefabOverride>();
+            foreach (var originalId in _selectedOriginalIds)
+            {
+                if (!_rowsByOriginalId.TryGetValue(originalId, out var row)) continue;
+                AddRowModifications(row, modifications, seen);
+            }
+
+            return modifications;
+        }
+
+        private static void AddRowModifications(RowItem row, List<PrefabOverride> modifications,
+            HashSet<PrefabOverride> seen)
+        {
+            if (row.Modification != null)
+            {
+                if (seen.Add(row.Modification)) modifications.Add(row.Modification);
+                return;
+            }
+
+            foreach (var child in row.Children) AddRowModifications(child, modifications, seen);
+        }
+
+        private void ShowRowContextMenu(RowItem row, VisualElement rowElement, ContextClickEvent evt)
+        {
+            evt.StopPropagation();
+            if (!_selectedOriginalIds.Contains(row.OriginalId)) SelectOnlyRow(row);
+
+            var menu = new GenericDropdownMenu();
+            if (row.Obj != null)
+            {
+                var persistent = IsPersistentOverrideObject(row.Obj);
+                var label = Localized(
+                    persistent
+                        ? "label.prefab_overrides.context_menu.ping_asset"
+                        : "label.prefab_overrides.context_menu.select_in_scene",
+                    persistent ? "Ping Asset" : "Select in Scene");
+                var obj = row.Obj;
+                menu.AddItem(label, false, () => SelectOverrideObject(obj));
+                menu.AddSeparator(string.Empty);
+            }
+
+            var modifications = CollectSelectedModifications();
+            if (modifications.Count > 0)
+            {
+                var revertLabel = modifications.Count > 1
+                    ? PrefabOverridesReflection.Field<GUIContent>(_content, "m_RevertSelectedContent")?.text ??
+                      "Revert Selected"
+                    : PrefabOverridesReflection.ComparisonStyleContent("revertContent", "Revert").text ??
+                      "Revert";
+                menu.AddItem(revertLabel, false, () => RevertSelectedModifications(modifications));
+
+                var targets = PrefabOverridesReflection.CollectApplyTargets(modifications);
+                if (targets.Count == 0)
+                {
+                    var applyLabel = modifications.Count > 1
+                        ? PrefabOverridesReflection.Field<GUIContent>(_content, "m_ApplySelectedContent")?.text ??
+                          "Apply Selected"
+                        : PrefabOverridesReflection.ComparisonStyleContent("applyContent", "Apply").text ??
+                          "Apply";
+                    menu.AddDisabledItem(applyLabel, false);
+                }
+                else
+                {
+                    foreach (var target in targets)
+                    {
+                        var captured = target;
+                        menu.AddItem(captured.Label, false,
+                            () => ApplySelectedToTarget(modifications, captured.AssetPath));
+                    }
+                }
+            }
+
+            PrefabOverridesReflection.ShowDropdown(menu, new Rect(evt.mousePosition, Vector2.zero), rowElement);
+        }
+
+        private void SelectOnlyRow(RowItem row)
+        {
+            if (_treeView != null)
+            {
+                _suppressSelection = true;
+                _treeView.SetSelectionByIdWithoutNotify(new List<int> { row.OurId });
+                _suppressSelection = false;
+            }
+
+            _selectedOriginalIds = new List<int> { row.OriginalId };
+            SyncOriginalTreeSelection();
+            UpdateActionRow();
+            if (PrefabOverridesReflection.IsPopupWindowWithoutFocusVisible())
+                PrefabOverridesReflection.HidePopupWindowWithoutFocus();
+            _lastPreviewOriginalId = -1;
+        }
+
+        private static string Localized(string key, string fallback)
+        {
+            var text = key.S();
+            return string.IsNullOrEmpty(text) || text == key ? fallback : text;
+        }
+
+        private static bool IsPersistentOverrideObject(Object obj)
+        {
+            var gameObject = obj as GameObject ?? (obj as Component)?.gameObject;
+            return EditorUtility.IsPersistent(obj) ||
+                   (gameObject != null && EditorUtility.IsPersistent(gameObject));
+        }
+
+        private static void SelectOverrideObject(Object obj)
+        {
+            if (obj == null) return;
+            var gameObject = obj as GameObject ?? (obj as Component)?.gameObject;
+            if (gameObject != null && !EditorUtility.IsPersistent(gameObject))
+            {
+                Selection.activeGameObject = gameObject;
+                EditorGUIUtility.PingObject(gameObject);
+                return;
+            }
+
+            Selection.activeObject = obj;
+            EditorGUIUtility.PingObject(obj);
         }
 
         private void OperateSelected(string operationName)

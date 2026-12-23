@@ -51,3 +51,9 @@ msgstr "Language"
 
 msgid "label.language:tooltip"
 msgstr "Change your target language in the editor."
+
+msgid "label.prefab_overrides.context_menu.select_in_scene"
+msgstr "Select in Scene"
+
+msgid "label.prefab_overrides.context_menu.ping_asset"
+msgstr "Ping Asset"

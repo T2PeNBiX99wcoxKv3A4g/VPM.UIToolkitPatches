@@ -1,9 +1,12 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -140,6 +143,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return dropdown;
         }
 
+        internal readonly struct ApplyTarget
+        {
+            internal readonly string Label;
+            internal readonly string AssetPath;
+
+            internal ApplyTarget(string label, string assetPath)
+            {
+                Label = label;
+                AssetPath = assetPath;
+            }
+        }
+
         internal static bool ShowGenericMenuAsDropdown(GenericMenu menu, VisualElement anchor)
         {
             var dropdown = BuildDropdownFromGenericMenu(menu);
@@ -147,6 +162,165 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             StyleDropdown(dropdown);
             dropdown.DropDown(anchor.worldBound, anchor, false);
             return true;
+        }
+
+        internal static void ShowDropdown(GenericDropdownMenu dropdown, Rect position, VisualElement target)
+        {
+            StyleDropdown(dropdown);
+            dropdown.DropDown(position, target, false);
+        }
+
+        internal static List<ApplyTarget> CollectApplyTargets(IEnumerable<PrefabOverride> modifications)
+        {
+            List<ApplyTarget>? common = null;
+            foreach (var modification in modifications)
+            {
+                if (modification == null) continue;
+                var targets = CollectApplyTargets(modification);
+                if (targets.Count == 0) return new List<ApplyTarget>();
+                if (common == null)
+                {
+                    common = targets;
+                    continue;
+                }
+
+                var byPath = new Dictionary<string, ApplyTarget>(StringComparer.OrdinalIgnoreCase);
+                foreach (var target in targets) byPath[target.AssetPath] = target;
+                var intersection = new List<ApplyTarget>();
+                foreach (var target in common)
+                {
+                    if (byPath.TryGetValue(target.AssetPath, out var matching))
+                        intersection.Add(new ApplyTarget(target.Label, matching.AssetPath));
+                }
+
+                common = intersection;
+                if (common.Count == 0) return common;
+            }
+
+            return common ?? new List<ApplyTarget>();
+        }
+
+        private static List<ApplyTarget> CollectApplyTargets(PrefabOverride modification)
+        {
+            var result = new List<ApplyTarget>();
+            var menu = new GenericMenu();
+            var callback = new GenericMenu.MenuFunction2(_ => { });
+            if (!Reflect.For(modification).Method("HandleApplyMenuItems", menu, callback).TryInvoke(out _))
+                return result;
+
+            if (!Reflect.For(menu).Property("menuItems").TryGet<IList>(out var items) || items == null)
+                return result;
+
+            foreach (var item in items)
+            {
+                if (item == null) continue;
+                var itemAccess = Reflect.For(item);
+                if (itemAccess.Field("separator").TryGet<bool>(out var isSeparator) && isSeparator) continue;
+                if (!itemAccess.Field("content").TryGet<GUIContent>(out var content) || content == null) continue;
+                if (!itemAccess.Field("func2").TryGet<GenericMenu.MenuFunction2>(out var action) || action == null)
+                    continue;
+                if (!itemAccess.Field("userData").TryGet<object>(out var userData) ||
+                    userData is not string assetPath ||
+                    string.IsNullOrEmpty(assetPath))
+                    continue;
+
+                result.Add(new ApplyTarget(content.text ?? assetPath, assetPath));
+            }
+
+            return result;
+        }
+
+        internal static bool ApplyOverridesToPath(IReadOnlyList<PrefabOverride> modifications, string? assetPath)
+        {
+            if (modifications.Count == 0 || string.IsNullOrEmpty(assetPath)) return false;
+            if (!PromptAndCheckoutPrefabIfNeeded(assetPath!)) return false;
+
+            var applied = false;
+            foreach (var modification in modifications)
+            {
+                if (modification == null) continue;
+                try
+                {
+                    modification.Apply(assetPath!);
+                    applied = true;
+                }
+                catch (Exception e)
+                {
+                    Utils.LogWarning(nameof(PrefabOverridesReflection),
+                        $"Failed to apply prefab override to '{assetPath}': {e.Message}");
+                }
+            }
+
+            if (applied) ForceRebuildInspectors();
+            return applied;
+        }
+
+        internal static bool RevertOverrides(IReadOnlyList<PrefabOverride> modifications)
+        {
+            var reverted = false;
+            foreach (var modification in modifications)
+            {
+                if (modification == null) continue;
+                try
+                {
+                    modification.Revert();
+                    reverted = true;
+                }
+                catch (Exception e)
+                {
+                    Utils.LogWarning(nameof(PrefabOverridesReflection),
+                        $"Failed to revert prefab override: {e.Message}");
+                }
+            }
+
+            if (reverted) ForceRebuildInspectors();
+            return reverted;
+        }
+
+        internal static bool PromptAndCheckoutPrefabIfNeeded(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath)) return false;
+            try
+            {
+                MethodInfo? method = null;
+                var saveVerbType = typeof(PrefabUtility).GetNestedType("SaveVerb",
+                    BindingFlags.Public | BindingFlags.NonPublic);
+                if (saveVerbType == null) return true;
+                foreach (var candidate in typeof(PrefabUtility).GetMethods(
+                             BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+                {
+                    if (candidate.Name != "PromptAndCheckoutPrefabIfNeeded") continue;
+                    var parameters = candidate.GetParameters();
+                    if (parameters.Length != 2 ||
+                        parameters[0].ParameterType != typeof(string) ||
+                        parameters[1].ParameterType != saveVerbType)
+                        continue;
+                    method = candidate;
+                    break;
+                }
+
+                if (method == null) return true;
+                var saveVerb = Enum.Parse(saveVerbType, "Apply");
+                return method.Invoke(null, new object[] { assetPath, saveVerb }) is bool result && result;
+            }
+            catch (Exception e)
+            {
+                Utils.LogWarning(nameof(PrefabOverridesReflection),
+                    $"Failed to check out prefab '{assetPath}': {e.Message}");
+                return false;
+            }
+        }
+
+        private static void ForceRebuildInspectors()
+        {
+            try
+            {
+                Reflect.For(typeof(EditorUtility)).Method("ForceRebuildInspectors").TryInvoke(out _);
+            }
+            catch (Exception)
+            {
+                // Refreshing the inspectors is cosmetic; the apply/revert itself already succeeded.
+            }
         }
 
         private static void StyleDropdown(GenericDropdownMenu dropdown)

@@ -13,5 +13,7 @@
   "label.preferences.override_prefab_overrides_window": "覆盖 Prefab Overrides 窗口",
   "label.preferences.override_prefab_overrides_window:tooltip": "使用 UI Toolkit 视图替代 Unity 原生的 Prefab Overrides 窗口和比较视图。关闭后将显示原生窗口。",
   "label.language": "语言",
-  "label.language:tooltip": "更改编辑器中的显示语言。"
+  "label.language:tooltip": "更改编辑器中的显示语言。",
+  "label.prefab_overrides.context_menu.select_in_scene": "在场景中选择",
+  "label.prefab_overrides.context_menu.ping_asset": "在项目中定位资源"
 }

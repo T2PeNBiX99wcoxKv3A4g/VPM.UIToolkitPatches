@@ -51,3 +51,9 @@ msgstr "言語"
 
 msgid "label.language:tooltip"
 msgstr "エディターで表示言語を変更します。"
+
+msgid "label.prefab_overrides.context_menu.select_in_scene"
+msgstr "シーンで選択"
+
+msgid "label.prefab_overrides.context_menu.ping_asset"
+msgstr "アセットを表示"

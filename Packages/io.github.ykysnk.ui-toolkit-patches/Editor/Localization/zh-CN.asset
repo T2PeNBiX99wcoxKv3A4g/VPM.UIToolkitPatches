@@ -75,5 +75,15 @@ MonoBehaviour:
     tooltip: 更改编辑器中的显示语言。
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.context_menu.select_in_scene
+    translate: "\u5728\u573a\u666f\u4e2d\u9009\u62e9"
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.context_menu.ping_asset
+    translate: "\u5728\u9879\u76ee\u4e2d\u5b9a\u4f4d\u8d44\u6e90"
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

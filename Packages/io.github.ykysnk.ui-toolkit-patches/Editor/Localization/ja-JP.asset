@@ -75,5 +75,15 @@ MonoBehaviour:
     tooltip: エディターで表示言語を変更します。
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.context_menu.select_in_scene
+    translate: "\u30b7\u30fc\u30f3\u3067\u9078\u629e"
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.context_menu.ping_asset
+    translate: "\u30a2\u30bb\u30c3\u30c8\u3092\u8868\u793a"
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

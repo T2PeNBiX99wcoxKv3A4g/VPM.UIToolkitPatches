@@ -319,25 +319,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (hasRightBorder) side.AddToClassList("uitk-patches-prefab-comparison__editor--right-border");
 
             var body = CreateUiToolkitBody(editor);
-            if (body != null)
+            if (body == null)
             {
-                side.Add(CreateUiToolkitComponent(editor!, body, disabled));
-                _contentRow!.Add(side);
-                return;
+                var state = new EditorState
+                {
+                    Editor = editor,
+                    Disabled = disabled,
+                    ComparisonModeName = comparisonModeName
+                };
+                var container = new IMGUIContainer(() => DrawEditor(state));
+                container.AddToClassList("uitk-patches-prefab-comparison__legacy-editor");
+                container.style.height = InitialPreviewHeight;
+                state.Container = container;
+                _editorStates.Add(state);
+                body = container;
             }
 
-            var state = new EditorState
-            {
-                Editor = editor,
-                Disabled = disabled,
-                ComparisonModeName = comparisonModeName
-            };
-            var container = new IMGUIContainer(() => DrawEditor(state));
-            container.AddToClassList("uitk-patches-prefab-comparison__legacy-editor");
-            container.style.height = InitialPreviewHeight;
-            state.Container = container;
-            _editorStates.Add(state);
-            side.Add(container);
+            // Every component uses the same UI Toolkit foldout header. IMGUI-only editors keep their body in an
+            // IMGUIContainer below that header instead of drawing their own native InspectorTitlebar.
+            side.Add(CreateUiToolkitComponent(editor, body, disabled));
             _contentRow!.Add(side);
         }
 
@@ -391,12 +391,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return false;
         }
 
-        private static VisualElement CreateUiToolkitComponent(InspectorEditor editor, VisualElement body, bool disabled)
+        private static VisualElement CreateUiToolkitComponent(InspectorEditor? editor, VisualElement body,
+            bool disabled)
         {
             var component = new VisualElement { name = "uitk-patches-prefab-comparison-component" };
             component.AddToClassList("uitk-patches-prefab-comparison__component");
 
-            var target = editor.target;
+            var target = editor != null ? editor.target : null;
             var title = target != null ? ObjectNames.GetInspectorTitle(target) : "(Missing)";
             var foldout = new Foldout { text = title, value = true };
             foldout.AddToClassList("uitk-patches-prefab-comparison__component-header");
@@ -490,7 +491,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     else
                     {
                         EditorGUIUtility.hierarchyMode = true;
-                        EditorGUILayout.InspectorTitlebar(true, editor);
                         EditorGUILayout.BeginVertical(EditorStyles.inspectorDefaultMargins);
                         editor.OnInspectorGUI();
                         EditorGUILayout.Space();

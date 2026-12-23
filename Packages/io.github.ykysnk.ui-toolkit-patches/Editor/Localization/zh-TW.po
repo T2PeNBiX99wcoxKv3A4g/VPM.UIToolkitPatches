@@ -51,3 +51,9 @@ msgstr "語言"
 
 msgid "label.language:tooltip"
 msgstr "變更編輯器中的顯示語言。"
+
+msgid "label.prefab_overrides.context_menu.select_in_scene"
+msgstr "在場景中選取"
+
+msgid "label.prefab_overrides.context_menu.ping_asset"
+msgstr "在專案中定位資源"
