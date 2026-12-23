@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.4.0..0.5.0) - 2026-12-23
+
+### 🎨 Styling
+
+- Add USS transitions and enter animations - ([201f3c6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/201f3c626a7b41ef999159978f2ffeeb3126a3eb))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.5.0 - ([e83a54d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e83a54daba7ccbd0689d4de589a9a8afc6692c9e))
+
+### Action
+
+- Update `CHANGELOG.md` - ([e3db8c4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e3db8c44ccfef9af384d89ae002b6d9cd8efbda7))
+
+
 ## [0.4.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.3.1..0.4.0) - 2026-12-23
 
 ### ⛰️  Features
