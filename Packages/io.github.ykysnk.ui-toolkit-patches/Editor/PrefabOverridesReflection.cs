@@ -155,49 +155,145 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        internal static bool ShowGenericMenuAsDropdown(GenericMenu menu, VisualElement anchor)
+        internal sealed class ApplyTargetGroup
         {
-            var dropdown = BuildDropdownFromGenericMenu(menu);
-            if (dropdown == null) return false;
-            StyleDropdown(dropdown);
-            dropdown.DropDown(anchor.worldBound, anchor, false);
-            return true;
+            internal readonly string Label;
+            internal readonly string AssetPath;
+            internal readonly List<PrefabOverride> Modifications = new();
+
+            internal ApplyTargetGroup(string label, string assetPath)
+            {
+                Label = label;
+                AssetPath = assetPath;
+            }
         }
 
-        internal static void ShowDropdown(GenericDropdownMenu dropdown, Rect position, VisualElement target)
+        internal static List<ApplyTargetGroup> CollectApplyTargetGroups(
+            IEnumerable<PrefabOverride> modifications)
         {
-            StyleDropdown(dropdown);
-            dropdown.DropDown(position, target, false);
-        }
-
-        internal static List<ApplyTarget> CollectApplyTargets(IEnumerable<PrefabOverride> modifications)
-        {
-            List<ApplyTarget>? common = null;
+            var result = new List<ApplyTargetGroup>();
+            var byPath = new Dictionary<string, ApplyTargetGroup>(StringComparer.OrdinalIgnoreCase);
             foreach (var modification in modifications)
             {
                 if (modification == null) continue;
-                var targets = CollectApplyTargets(modification);
-                if (targets.Count == 0) return new List<ApplyTarget>();
-                if (common == null)
+                foreach (var target in CollectApplyTargets(modification))
                 {
-                    common = targets;
-                    continue;
-                }
+                    if (!byPath.TryGetValue(target.AssetPath, out var group))
+                    {
+                        group = new ApplyTargetGroup(target.Label, target.AssetPath);
+                        byPath[target.AssetPath] = group;
+                        result.Add(group);
+                    }
 
-                var byPath = new Dictionary<string, ApplyTarget>(StringComparer.OrdinalIgnoreCase);
-                foreach (var target in targets) byPath[target.AssetPath] = target;
-                var intersection = new List<ApplyTarget>();
-                foreach (var target in common)
-                {
-                    if (byPath.TryGetValue(target.AssetPath, out var matching))
-                        intersection.Add(new ApplyTarget(target.Label, matching.AssetPath));
+                    if (!group.Modifications.Contains(modification)) group.Modifications.Add(modification);
                 }
-
-                common = intersection;
-                if (common.Count == 0) return common;
             }
 
-            return common ?? new List<ApplyTarget>();
+            return result;
+        }
+
+        internal static bool ShowGenericMenu(GenericMenu menu, EditorWindow? window, Rect localRect,
+            VisualElement? fallbackTarget = null)
+        {
+            if (menu == null || menu.GetItemCount() == 0) return false;
+            if (!Reflect.For(menu).Property("menuItems").TryGet<IList>(out var items) || items == null ||
+                items.Count == 0)
+                return false;
+
+            var options = new string[items.Count];
+            var enabled = new bool[items.Count];
+            var separators = new bool[items.Count];
+            var selected = new List<int>();
+            for (var i = 0; i < items.Count; i++)
+            {
+                var item = items[i];
+                if (item == null) continue;
+                var itemAccess = Reflect.For(item);
+                itemAccess.Field("content").TryGet<GUIContent>(out var content);
+                options[i] = content?.text ?? string.Empty;
+                separators[i] = itemAccess.Field("separator").TryGet<bool>(out var separator) && separator;
+                var hasFunction = itemAccess.Field("func").TryGet<Delegate>(out var func) && func != null;
+                var hasFunctionWithData =
+                    itemAccess.Field("func2").TryGet<Delegate>(out var func2) && func2 != null;
+                enabled[i] = !separators[i] && (hasFunction || hasFunctionWithData);
+                if (itemAccess.Field("on").TryGet<bool>(out var on) && on) selected.Add(i);
+            }
+
+            var screenRect = localRect;
+            if (window != null)
+            {
+                var windowPosition = window.position;
+                screenRect.x += windowPosition.x;
+                screenRect.y += windowPosition.y;
+            }
+
+            var displayMethod = GetDisplayCustomMenuMethod();
+            if (displayMethod != null)
+            {
+                try
+                {
+                    EditorUtility.SelectMenuItemFunction callback = (userData, menuOptions, index) =>
+                    {
+                        if (index < 0 || index >= items.Count) return;
+                        try
+                        {
+                            var catchMethod = GetCatchMenuMethod();
+                            catchMethod?.Invoke(menu, new object[] { userData, menuOptions, index });
+                        }
+                        catch (Exception e)
+                        {
+                            Utils.LogWarning(nameof(PrefabOverridesReflection),
+                                $"Failed to invoke prefab menu item: {e.InnerException?.Message ?? e.Message}");
+                        }
+                    };
+
+                    displayMethod.Invoke(null, new object[]
+                    {
+                        screenRect, options, enabled, separators, selected.ToArray(), callback, null, true,
+                        menu.allowDuplicateNames, false
+                    });
+                    ResetMouseDown();
+                    return true;
+                }
+                catch (Exception e)
+                {
+                    Utils.LogWarning(nameof(PrefabOverridesReflection),
+                        $"Failed to show standalone menu: {e.InnerException?.Message ?? e.Message}");
+                }
+            }
+
+            if (fallbackTarget == null) return false;
+            var dropdown = BuildDropdownFromGenericMenu(menu);
+            if (dropdown == null) return false;
+            StyleDropdown(dropdown);
+            dropdown.DropDown(localRect, fallbackTarget, false);
+            return true;
+        }
+
+        private static MethodInfo? GetDisplayCustomMenuMethod()
+        {
+            return typeof(EditorUtility).GetMethod("Internal_DisplayCustomMenu",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        }
+
+        private static MethodInfo? GetCatchMenuMethod()
+        {
+            return typeof(GenericMenu).GetMethod("CatchMenu",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        }
+
+        private static void ResetMouseDown()
+        {
+            try
+            {
+                typeof(EditorUtility).GetMethod("ResetMouseDown",
+                        BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+                    ?.Invoke(null, null);
+            }
+            catch (Exception)
+            {
+                // Only resets IMGUI mouse state after the native menu closes.
+            }
         }
 
         private static List<ApplyTarget> CollectApplyTargets(PrefabOverride modification)

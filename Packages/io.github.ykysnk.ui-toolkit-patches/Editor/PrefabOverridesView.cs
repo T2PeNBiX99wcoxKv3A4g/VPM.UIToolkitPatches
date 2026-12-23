@@ -556,7 +556,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 applySelectedButton = CreateActionButton(applyContent, GetButtonWidth(false),
                     !invalidAssetOrMissing && !immutable && !invalidInstance,
                     () => ShowApplyMenu(applySelectedButton, false), primary: true);
-                if (_treeView != null && applySelectedButton.enabledSelf) applySelectedButton.text += " \u25BE";
+                if (applySelectedButton.enabledSelf) applySelectedButton.text += " \u25BE";
                 _actionRow.Add(applySelectedButton);
             }
             else
@@ -571,7 +571,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 applyAllButton = CreateActionButton(applyContent, GetButtonWidth(true),
                     !invalidAssetOrMissing && !immutable && !invalidInstance && hasApplicableOverrides,
                     () => ShowApplyMenu(applyAllButton, true), primary: true);
-                if (_treeView != null && applyAllButton.enabledSelf) applyAllButton.text += " \u25BE";
+                if (applyAllButton.enabledSelf) applyAllButton.text += " \u25BE";
                 _actionRow.Add(applyAllButton);
             }
         }
@@ -615,33 +615,42 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (anchor == null) return;
             var modifications = applyAll ? CollectAllModifications() : CollectSelectedModifications();
-            var targets = PrefabOverridesReflection.CollectApplyTargets(modifications);
-            if (targets.Count == 0)
+            var groups = PrefabOverridesReflection.CollectApplyTargetGroups(modifications);
+            var menu = new GenericMenu();
+            if (groups.Count == 0)
             {
-                if (applyAll)
+                var fallbackLabel = applyAll
+                    ? PrefabOverridesReflection.Field<GUIContent>(_content, "m_ApplyAllContent")?.text ??
+                      "Apply All"
+                    : PrefabOverridesReflection.Field<GUIContent>(_content, "m_ApplySelectedContent")?.text ??
+                      "Apply Selected";
+                menu.AddItem(new GUIContent(fallbackLabel), false, () =>
                 {
-                    ApplyAll();
-                }
-                else if (modifications.Count > 0)
-                {
-                    OperateSelected("Apply");
-                }
-
-                return;
+                    if (applyAll) ApplyAll();
+                    else OperateSelected("Apply");
+                });
+            }
+            else
+            {
+                AddApplyTargetMenuItems(menu, groups, applyAll);
             }
 
-            var menu = new GenericDropdownMenu();
-            foreach (var target in targets)
+            PrefabOverridesReflection.ShowGenericMenu(menu, _content.editorWindow, anchor.worldBound, anchor);
+        }
+
+        private void AddApplyTargetMenuItems(GenericMenu menu,
+            IReadOnlyList<PrefabOverridesReflection.ApplyTargetGroup> groups, bool applyAll)
+        {
+            foreach (var group in groups)
             {
-                var captured = target;
+                var captured = group;
                 if (applyAll)
-                    menu.AddItem(captured.Label, false, () => ApplyAllToTarget(modifications, captured.AssetPath));
+                    menu.AddItem(new GUIContent(captured.Label), false,
+                        () => ApplyAllToTarget(captured.Modifications, captured.AssetPath));
                 else
-                    menu.AddItem(captured.Label, false,
-                        () => ApplySelectedToTarget(modifications, captured.AssetPath));
+                    menu.AddItem(new GUIContent(captured.Label), false,
+                        () => ApplySelectedToTarget(captured.Modifications, captured.AssetPath));
             }
-
-            PrefabOverridesReflection.ShowDropdown(menu, anchor.worldBound, anchor);
         }
 
         private void ApplyAllToTarget(IReadOnlyList<PrefabOverride> modifications, string assetPath)
@@ -755,7 +764,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             evt.StopPropagation();
             if (!_selectedOriginalIds.Contains(row.OriginalId)) SelectOnlyRow(row);
 
-            var menu = new GenericDropdownMenu();
+            var menu = new GenericMenu();
             if (row.Obj != null)
             {
                 var persistent = IsPersistentOverrideObject(row.Obj);
@@ -765,7 +774,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         : "label.prefab_overrides.context_menu.select_in_scene",
                     persistent ? "Ping Asset" : "Select in Scene");
                 var obj = row.Obj;
-                menu.AddItem(label, false, () => SelectOverrideObject(obj));
+                menu.AddItem(new GUIContent(label), false, () => SelectOverrideObject(obj));
                 menu.AddSeparator(string.Empty);
             }
 
@@ -777,30 +786,27 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                       "Revert Selected"
                     : PrefabOverridesReflection.ComparisonStyleContent("revertContent", "Revert").text ??
                       "Revert";
-                menu.AddItem(revertLabel, false, () => RevertSelectedModifications(modifications));
+                menu.AddItem(new GUIContent(revertLabel), false,
+                    () => RevertSelectedModifications(modifications));
 
-                var targets = PrefabOverridesReflection.CollectApplyTargets(modifications);
-                if (targets.Count == 0)
+                var groups = PrefabOverridesReflection.CollectApplyTargetGroups(modifications);
+                if (groups.Count == 0)
                 {
                     var applyLabel = modifications.Count > 1
                         ? PrefabOverridesReflection.Field<GUIContent>(_content, "m_ApplySelectedContent")?.text ??
                           "Apply Selected"
                         : PrefabOverridesReflection.ComparisonStyleContent("applyContent", "Apply").text ??
                           "Apply";
-                    menu.AddDisabledItem(applyLabel, false);
+                    menu.AddDisabledItem(new GUIContent(applyLabel), false);
                 }
                 else
                 {
-                    foreach (var target in targets)
-                    {
-                        var captured = target;
-                        menu.AddItem(captured.Label, false,
-                            () => ApplySelectedToTarget(modifications, captured.AssetPath));
-                    }
+                    AddApplyTargetMenuItems(menu, groups, false);
                 }
             }
 
-            PrefabOverridesReflection.ShowDropdown(menu, new Rect(evt.mousePosition, Vector2.zero), rowElement);
+            PrefabOverridesReflection.ShowGenericMenu(menu, _content.editorWindow,
+                new Rect(evt.mousePosition, Vector2.zero), rowElement);
         }
 
         private void SelectOnlyRow(RowItem row)
