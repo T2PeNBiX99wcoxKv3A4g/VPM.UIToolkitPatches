@@ -82,12 +82,34 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (type != null) Reflect.For(type).Method("Hide").TryInvoke(out _);
         }
 
-        internal static void ShowPopupWindowWithoutFocus(Rect activatorRect, PopupWindowContent content,
-            params string[] locations)
+        internal static void ShowPopupWindowWithoutFocus(EditorWindow? ownerWindow, Rect windowLocalRect,
+            PopupWindowContent content, params string[] locations)
         {
             var popupType = ReflectionUtils.FindType(PopupWindowWithoutFocusTypeName);
             var locationType = ReflectionUtils.FindType(PopupLocationTypeName);
             if (popupType == null || locationType == null) return;
+
+            // PopupWindow.Init converts activatorRect with GUIUtility.GUIToScreenRect, which uses the current IMGUI
+            // view offset. Calls from UI Toolkit callbacks provide window-local coordinates, so convert them to the
+            // screen rect ourselves and then compensate for that IMGUI offset.
+            var activatorRect = windowLocalRect;
+            if (ownerWindow != null)
+            {
+                var windowPosition = ownerWindow.position;
+                activatorRect.x += windowPosition.x;
+                activatorRect.y += windowPosition.y;
+            }
+
+            try
+            {
+                var guiOffset = GUIUtility.GUIToScreenPoint(Vector2.zero);
+                activatorRect.x -= guiOffset.x;
+                activatorRect.y -= guiOffset.y;
+            }
+            catch (Exception)
+            {
+                // If no IMGUI view is active, keep the window-local rect as a best effort.
+            }
 
             var locationArray = Array.CreateInstance(locationType, locations.Length);
             for (var i = 0; i < locations.Length; i++)

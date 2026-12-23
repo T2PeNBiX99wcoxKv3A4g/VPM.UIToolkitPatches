@@ -950,7 +950,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var anchorRect = GetRowAnchorRect(originalId);
             _lastPreviewOriginalId = originalId;
-            PrefabOverridesReflection.ShowPopupWindowWithoutFocus(anchorRect, popup, "Left", "Right", "Below");
+            PrefabOverridesReflection.ShowPopupWindowWithoutFocus(_content.editorWindow, anchorRect, popup,
+                "Left", "Right", "Below");
         }
 
         private Rect GetRowAnchorRect(int originalId)
@@ -1021,7 +1022,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!PrefabOverridesReflection.TryCreatePopup(unusedType, out var popup, selectedGameObjects, _content) ||
                 popup == null)
                 return;
-            PrefabOverridesReflection.ShowPopupWindowWithoutFocus(anchor.worldBound, popup, "Left", "Right");
+            PrefabOverridesReflection.ShowPopupWindowWithoutFocus(_content.editorWindow, anchor.worldBound, popup,
+                "Left", "Right");
         }
 
         private static void AddHelpBox(VisualElement parent, string? text, HelpBoxMessageType messageType)

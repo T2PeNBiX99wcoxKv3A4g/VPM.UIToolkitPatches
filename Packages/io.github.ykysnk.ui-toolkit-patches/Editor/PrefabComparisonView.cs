@@ -139,7 +139,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _previewWidth = _isSingleSided
                 ? _savedPreviewWidth * _singleWidthRatio
                 : _savedPreviewWidth;
-            _previewWidth = ClampPreviewWidth(_previewWidth);
+            _previewWidth = Mathf.Round(ClampPreviewWidth(_previewWidth));
 
             _root = new VisualElement { name = "uitk-patches-prefab-comparison" };
             _root.AddToClassList("uitk-patches-prefab-comparison");
@@ -651,7 +651,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var screenX = window.position.x + evt.position.x;
             var delta = screenX - _resizeStartScreenX;
             var newWidth = _resizeFromLeftEdge ? _resizeStartWidth - delta : _resizeStartWidth + delta;
-            newWidth = ClampPreviewWidth(newWidth);
+            newWidth = Mathf.Round(ClampPreviewWidth(newWidth));
             if (Mathf.Abs(newWidth - _previewWidth) >= 0.01f)
             {
                 _previewWidth = newWidth;
@@ -711,8 +711,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var access = Reflect.For(_content).Field("m_PreviewSize");
             if (!access.TryGet<Vector2>(out var size)) return;
-            if (size.x == width) return;
-            size.x = width;
+            var roundedWidth = Mathf.Max(1f, Mathf.Round(width));
+            if (size.x == roundedWidth) return;
+            size.x = roundedWidth;
             access.Set(size);
         }
 
