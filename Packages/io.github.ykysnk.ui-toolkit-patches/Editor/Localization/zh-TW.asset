@@ -13,77 +13,109 @@ MonoBehaviour:
   m_Name: zh-TW
   m_EditorClassIdentifier: 
   localizationID: io.github.ykysnk.ui-toolkit-patches
-  displayName: 繁體中文
+  displayName: "\u7E41\u9AD4\u4E2D\u6587"
   translates:
   - key: label.animator_behaviour.edit_script
-    translate: 編輯腳本
+    translate: "\u7DE8\u8F2F\u8173\u672C"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.reset
-    translate: 重設
+    translate: "\u91CD\u8A2D"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.remove
-    translate: 移除
+    translate: "\u79FB\u9664"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.move_up
-    translate: 向上移動
+    translate: "\u5411\u4E0A\u79FB\u52D5"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.move_down
-    translate: 向下移動
+    translate: "\u5411\u4E0B\u79FB\u52D5"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.copy
-    translate: 複製
+    translate: "\u8907\u88FD"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.save_changes_in_play_mode
-    translate: 儲存播放模式中的變更
+    translate: "\u5132\u5B58\u64AD\u653E\u6A21\u5F0F\u4E2D\u7684\u8B8A\u66F4"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.paste_behaviour_as_new
-    translate: 貼上為新的行為
+    translate: "\u8CBC\u4E0A\u70BA\u65B0\u7684\u884C\u70BA"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.paste_behaviour_values
-    translate: 貼上行為值
+    translate: "\u8CBC\u4E0A\u884C\u70BA\u503C"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.override_state_machine_inspector
-    translate: 覆寫 Animator 狀態機檢查器
-    tooltip: 使用 UI Toolkit 檢視取代 Unity 原生的 Animator 狀態機檢查器。關閉後將顯示原生檢查器。
+    translate: "\u8986\u5BEB Animator \u72C0\u614B\u6A5F\u6AA2\u67E5\u5668"
+    tooltip: "\u4F7F\u7528 UI Toolkit \u6AA2\u8996\u53D6\u4EE3 Unity \u539F\u751F\u7684
+      Animator \u72C0\u614B\u6A5F\u6AA2\u67E5\u5668\u3002\u95DC\u9589\u5F8C\u5C07\u986F\u793A\u539F\u751F\u6AA2\u67E5\u5668\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.preferences.override_prefab_overrides_window
-    translate: 覆寫 Prefab Overrides 視窗
-    tooltip: 使用 UI Toolkit 檢視取代 Unity 原生的 Prefab Overrides 視窗與比較檢視。關閉後將顯示原生視窗。
+    translate: "\u8986\u5BEB Prefab Overrides \u8996\u7A97"
+    tooltip: "\u4F7F\u7528 UI Toolkit \u6AA2\u8996\u53D6\u4EE3 Unity \u539F\u751F\u7684
+      Prefab Overrides \u8996\u7A97\u8207\u6BD4\u8F03\u6AA2\u8996\u3002\u95DC\u9589\u5F8C\u5C07\u986F\u793A\u539F\u751F\u8996\u7A97\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.language
-    translate: 語言
-    tooltip: 變更編輯器中的顯示語言。
+    translate: "\u8A9E\u8A00"
+    tooltip: "\u8B8A\u66F4\u7DE8\u8F2F\u5668\u4E2D\u7684\u986F\u793A\u8A9E\u8A00\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.prefab_overrides.context_menu.select_in_scene
-    translate: "\u5728\u5834\u666f\u4e2d\u9078\u53d6"
-    tooltip: ''
+    translate: "\u5728\u5834\u666F\u4E2D\u9078\u53D6"
+    tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.prefab_overrides.context_menu.ping_asset
-    translate: "\u5728\u5c08\u6848\u4e2d\u5b9a\u4f4d\u8cc7\u6e90"
-    tooltip: ''
+    translate: "\u5728\u5C08\u6848\u4E2D\u5B9A\u4F4D\u8CC7\u6E90"
+    tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  jsonFile: {fileID: 0}
-  poFile: {fileID: 0}
+  - key: label.prefab_overrides.revert_all:tooltip
+    translate: "\u9084\u539f\u6240\u6709\u8986\u5beb\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.apply_all:tooltip
+    translate: "\u9078\u64c7\u76ee\u6a19 Prefab \u4e26\u5957\u7528\u6240\u6709\u8986\u5beb\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.revert_selected:tooltip
+    translate: "\u9084\u539f\u9078\u53d6\u7684\u8986\u5beb\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.apply_selected:tooltip
+    translate: "\u9078\u64c7\u76ee\u6a19 Prefab \u4e26\u5957\u7528\u9078\u53d6\u7684\u8986\u5beb\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_comparison.revert:tooltip
+    translate: "\u9084\u539f\u6b64\u7269\u4ef6\u4e0a\u7684\u8986\u5beb\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_comparison.apply:tooltip
+    translate: "\u5957\u7528\u6b64\u7269\u4ef6\u4e0a\u7684\u8986\u5beb\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  jsonFile: {fileID: 4900000, guid: 19b49f28f17957c4f915f4b1c8c4d208, type: 3}
+  poFile: {fileID: 9010515335742159986, guid: e5d0c914c2da00e43a161162f23c7421, type: 3}

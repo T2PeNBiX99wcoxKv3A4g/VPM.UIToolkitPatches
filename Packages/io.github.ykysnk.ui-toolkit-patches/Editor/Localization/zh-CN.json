@@ -15,5 +15,11 @@
   "label.language": "语言",
   "label.language:tooltip": "更改编辑器中的显示语言。",
   "label.prefab_overrides.context_menu.select_in_scene": "在场景中选择",
-  "label.prefab_overrides.context_menu.ping_asset": "在项目中定位资源"
+  "label.prefab_overrides.context_menu.ping_asset": "在项目中定位资源",
+  "label.prefab_overrides.revert_all:tooltip": "还原所有覆盖。",
+  "label.prefab_overrides.apply_all:tooltip": "选择目标 Prefab 并应用所有覆盖。",
+  "label.prefab_overrides.revert_selected:tooltip": "还原选中的覆盖。",
+  "label.prefab_overrides.apply_selected:tooltip": "选择目标 Prefab 并应用选中的覆盖。",
+  "label.prefab_comparison.revert:tooltip": "还原此对象上的覆盖。",
+  "label.prefab_comparison.apply:tooltip": "应用此对象上的覆盖。"
 }

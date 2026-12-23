@@ -39,7 +39,6 @@ msgstr "Override Animator State Machine Inspector"
 msgid "label.preferences.override_state_machine_inspector:tooltip"
 msgstr "Replace Unity's native Animator state machine inspector with the UI Toolkit view. Turn this off to show the native inspector."
 
-
 msgid "label.preferences.override_prefab_overrides_window"
 msgstr "Override Prefab Overrides Window"
 
@@ -57,3 +56,22 @@ msgstr "Select in Scene"
 
 msgid "label.prefab_overrides.context_menu.ping_asset"
 msgstr "Ping Asset"
+
+
+msgid "label.prefab_overrides.revert_all:tooltip"
+msgstr "Revert all overrides."
+
+msgid "label.prefab_overrides.apply_all:tooltip"
+msgstr "Choose a target prefab and apply all overrides."
+
+msgid "label.prefab_overrides.revert_selected:tooltip"
+msgstr "Revert selected overrides."
+
+msgid "label.prefab_overrides.apply_selected:tooltip"
+msgstr "Choose a target prefab and apply selected overrides."
+
+msgid "label.prefab_comparison.revert:tooltip"
+msgstr "Revert overrides on this object."
+
+msgid "label.prefab_comparison.apply:tooltip"
+msgstr "Apply overrides on this object."

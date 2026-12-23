@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
@@ -272,7 +273,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 text = revertContent.text ?? "Revert"
             };
-            revertButton.tooltip = revertContent.tooltip ?? string.Empty;
+            revertButton.tooltip = Localized("label.prefab_comparison.revert:tooltip",
+                "Revert overrides on this object.");
             revertButton.AddToClassList("uitk-patches-prefab-comparison__header-button");
             revertButton.AddToClassList("uitk-patches-prefab-comparison__header-button--revert");
             cell.Add(revertButton);
@@ -285,7 +287,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 text = (applyContent.text ?? "Apply") + " \u25BE"
             };
-            applyButton.tooltip = applyContent.tooltip ?? string.Empty;
+            applyButton.tooltip = Localized("label.prefab_comparison.apply:tooltip",
+                "Apply overrides on this object.");
             applyButton.AddToClassList("uitk-patches-prefab-comparison__header-button");
             applyButton.AddToClassList("uitk-patches-prefab-comparison__header-button--apply");
             applyButton.SetEnabled(!unappliable);
@@ -303,6 +306,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void ApplyToAsset(object? assetPathObject)
         {
             Reflect.For(_content).Method("Apply", assetPathObject).TryInvoke(out _);
+        }
+
+        private static string Localized(string key, string fallback)
+        {
+            var text = key.S();
+            return string.IsNullOrEmpty(text) || text == key ? fallback : text;
         }
 
         private void Revert(PrefabOverride modification)

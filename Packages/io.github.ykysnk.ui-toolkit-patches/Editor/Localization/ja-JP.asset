@@ -13,77 +13,109 @@ MonoBehaviour:
   m_Name: ja-JP
   m_EditorClassIdentifier: 
   localizationID: io.github.ykysnk.ui-toolkit-patches
-  displayName: 日本語 (日本)
+  displayName: "\u65E5\u672C\u8A9E (\u65E5\u672C)"
   translates:
   - key: label.animator_behaviour.edit_script
-    translate: スクリプトを編集
+    translate: "\u30B9\u30AF\u30EA\u30D7\u30C8\u3092\u7DE8\u96C6"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.reset
-    translate: リセット
+    translate: "\u30EA\u30BB\u30C3\u30C8"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.remove
-    translate: 削除
+    translate: "\u524A\u9664"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.move_up
-    translate: 上に移動
+    translate: "\u4E0A\u306B\u79FB\u52D5"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.move_down
-    translate: 下に移動
+    translate: "\u4E0B\u306B\u79FB\u52D5"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.copy
-    translate: コピー
+    translate: "\u30B3\u30D4\u30FC"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.save_changes_in_play_mode
-    translate: PlayMode での変更を保存
+    translate: "PlayMode \u3067\u306E\u5909\u66F4\u3092\u4FDD\u5B58"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.paste_behaviour_as_new
-    translate: ビヘイビアを新規として貼り付け
+    translate: "\u30D3\u30D8\u30A4\u30D3\u30A2\u3092\u65B0\u898F\u3068\u3057\u3066\u8CBC\u308A\u4ED8\u3051"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.animator_behaviour.paste_behaviour_values
-    translate: ビヘイビアの値を貼り付け
+    translate: "\u30D3\u30D8\u30A4\u30D3\u30A2\u306E\u5024\u3092\u8CBC\u308A\u4ED8\u3051"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.override_state_machine_inspector
-    translate: Animator ステートマシンインスペクターを上書き
-    tooltip: Unity 標準の Animator ステートマシンインスペクターの代わりに UI Toolkit ビューを表示します。オフにすると標準のインスペクターに戻ります。
+    translate: "Animator \u30B9\u30C6\u30FC\u30C8\u30DE\u30B7\u30F3\u30A4\u30F3\u30B9\u30DA\u30AF\u30BF\u30FC\u3092\u4E0A\u66F8\u304D"
+    tooltip: "Unity \u6A19\u6E96\u306E Animator \u30B9\u30C6\u30FC\u30C8\u30DE\u30B7\u30F3\u30A4\u30F3\u30B9\u30DA\u30AF\u30BF\u30FC\u306E\u4EE3\u308F\u308A\u306B
+      UI Toolkit \u30D3\u30E5\u30FC\u3092\u8868\u793A\u3057\u307E\u3059\u3002\u30AA\u30D5\u306B\u3059\u308B\u3068\u6A19\u6E96\u306E\u30A4\u30F3\u30B9\u30DA\u30AF\u30BF\u30FC\u306B\u623B\u308A\u307E\u3059\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.preferences.override_prefab_overrides_window
-    translate: Prefab Overrides ウィンドウを上書き
-    tooltip: Unity 標準の Prefab Overrides ウィンドウと比較ビューを UI Toolkit ビューに置き換えます。オフにすると標準のウィンドウに戻ります。
+    translate: "Prefab Overrides \u30A6\u30A3\u30F3\u30C9\u30A6\u3092\u4E0A\u66F8\u304D"
+    tooltip: "Unity \u6A19\u6E96\u306E Prefab Overrides \u30A6\u30A3\u30F3\u30C9\u30A6\u3068\u6BD4\u8F03\u30D3\u30E5\u30FC\u3092
+      UI Toolkit \u30D3\u30E5\u30FC\u306B\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002\u30AA\u30D5\u306B\u3059\u308B\u3068\u6A19\u6E96\u306E\u30A6\u30A3\u30F3\u30C9\u30A6\u306B\u623B\u308A\u307E\u3059\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.language
-    translate: 言語
-    tooltip: エディターで表示言語を変更します。
+    translate: "\u8A00\u8A9E"
+    tooltip: "\u30A8\u30C7\u30A3\u30BF\u30FC\u3067\u8868\u793A\u8A00\u8A9E\u3092\u5909\u66F4\u3057\u307E\u3059\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.prefab_overrides.context_menu.select_in_scene
-    translate: "\u30b7\u30fc\u30f3\u3067\u9078\u629e"
-    tooltip: ''
+    translate: "\u30B7\u30FC\u30F3\u3067\u9078\u629E"
+    tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.prefab_overrides.context_menu.ping_asset
-    translate: "\u30a2\u30bb\u30c3\u30c8\u3092\u8868\u793a"
-    tooltip: ''
+    translate: "\u30A2\u30BB\u30C3\u30C8\u3092\u8868\u793A"
+    tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  jsonFile: {fileID: 0}
-  poFile: {fileID: 0}
+  - key: label.prefab_overrides.revert_all:tooltip
+    translate: "\u3059\u3079\u3066\u306e\u30aa\u30fc\u30d0\u30fc\u30e9\u30a4\u30c9\u3092\u5143\u306b\u623b\u3057\u307e\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.apply_all:tooltip
+    translate: "\u9069\u7528\u5148\u306e Prefab \u3092\u9078\u629e\u3057\u3001\u3059\u3079\u3066\u306e\u30aa\u30fc\u30d0\u30fc\u30e9\u30a4\u30c9\u3092\u9069\u7528\u3057\u307e\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.revert_selected:tooltip
+    translate: "\u9078\u629e\u3057\u305f\u30aa\u30fc\u30d0\u30fc\u30e9\u30a4\u30c9\u3092\u5143\u306b\u623b\u3057\u307e\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.apply_selected:tooltip
+    translate: "\u9069\u7528\u5148\u306e Prefab \u3092\u9078\u629e\u3057\u3001\u9078\u629e\u3057\u305f\u30aa\u30fc\u30d0\u30fc\u30e9\u30a4\u30c9\u3092\u9069\u7528\u3057\u307e\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_comparison.revert:tooltip
+    translate: "\u3053\u306e\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\u306e\u30aa\u30fc\u30d0\u30fc\u30e9\u30a4\u30c9\u3092\u5143\u306b\u623b\u3057\u307e\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_comparison.apply:tooltip
+    translate: "\u3053\u306e\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\u306e\u30aa\u30fc\u30d0\u30fc\u30e9\u30a4\u30c9\u3092\u9069\u7528\u3057\u307e\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  jsonFile: {fileID: 4900000, guid: 15ef9cab57fc1734b8da7073c4d74c00, type: 3}
+  poFile: {fileID: 9010515335742159986, guid: 040f23fe5fe70c347bb1a6947f2cce66, type: 3}

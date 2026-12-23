@@ -15,5 +15,11 @@
   "label.language": "Language",
   "label.language:tooltip": "Change your target language in the editor.",
   "label.prefab_overrides.context_menu.select_in_scene": "Select in Scene",
-  "label.prefab_overrides.context_menu.ping_asset": "Ping Asset"
+  "label.prefab_overrides.context_menu.ping_asset": "Ping Asset",
+  "label.prefab_overrides.revert_all:tooltip": "Revert all overrides.",
+  "label.prefab_overrides.apply_all:tooltip": "Choose a target prefab and apply all overrides.",
+  "label.prefab_overrides.revert_selected:tooltip": "Revert selected overrides.",
+  "label.prefab_overrides.apply_selected:tooltip": "Choose a target prefab and apply selected overrides.",
+  "label.prefab_comparison.revert:tooltip": "Revert overrides on this object.",
+  "label.prefab_comparison.apply:tooltip": "Apply overrides on this object."
 }

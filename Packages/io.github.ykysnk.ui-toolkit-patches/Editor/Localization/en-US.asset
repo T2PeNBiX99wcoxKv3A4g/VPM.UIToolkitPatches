@@ -62,12 +62,14 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.preferences.override_state_machine_inspector
     translate: Override Animator State Machine Inspector
-    tooltip: Replace Unity's native Animator state machine inspector with the UI Toolkit view. Turn this off to show the native inspector.
+    tooltip: Replace Unity's native Animator state machine inspector with the UI
+      Toolkit view. Turn this off to show the native inspector.
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.preferences.override_prefab_overrides_window
     translate: Override Prefab Overrides Window
-    tooltip: Replace Unity's native Prefab Overrides window and comparison view with UI Toolkit views. Turn this off to show the native windows.
+    tooltip: Replace Unity's native Prefab Overrides window and comparison view with
+      UI Toolkit views. Turn this off to show the native windows.
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.language
@@ -76,14 +78,44 @@ MonoBehaviour:
     useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.prefab_overrides.context_menu.select_in_scene
-    translate: "Select in Scene"
-    tooltip: ''
+    translate: Select in Scene
+    tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.prefab_overrides.context_menu.ping_asset
-    translate: "Ping Asset"
-    tooltip: ''
+    translate: Ping Asset
+    tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  jsonFile: {fileID: 0}
-  poFile: {fileID: 0}
+  - key: label.prefab_overrides.revert_all:tooltip
+    translate: "Revert all overrides."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.apply_all:tooltip
+    translate: "Choose a target prefab and apply all overrides."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.revert_selected:tooltip
+    translate: "Revert selected overrides."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_overrides.apply_selected:tooltip
+    translate: "Choose a target prefab and apply selected overrides."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_comparison.revert:tooltip
+    translate: "Revert overrides on this object."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.prefab_comparison.apply:tooltip
+    translate: "Apply overrides on this object."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  jsonFile: {fileID: 4900000, guid: fd51324995198ec46b11661c162264bf, type: 3}
+  poFile: {fileID: 9010515335742159986, guid: 790682e78ecb72e46b6e93244e8238e4, type: 3}

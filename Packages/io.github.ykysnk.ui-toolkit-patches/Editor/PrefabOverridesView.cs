@@ -550,12 +550,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                     new GUIContent("Revert Selected");
                 var applyContent = PrefabOverridesReflection.Field<GUIContent>(_content, "m_ApplySelectedContent") ??
                                    new GUIContent("Apply Selected");
-                _actionRow.Add(CreateActionButton(revertContent, GetButtonWidth(false), !invalidAssetOrMissing,
-                    () => OperateSelected("Revert"), primary: false));
+                var revertSelectedButton = CreateActionButton(revertContent, GetButtonWidth(false),
+                    !invalidAssetOrMissing, () => OperateSelected("Revert"), primary: false);
+                revertSelectedButton.tooltip = Localized("label.prefab_overrides.revert_selected:tooltip",
+                    "Revert selected overrides.");
+                _actionRow.Add(revertSelectedButton);
                 Button? applySelectedButton = null;
                 applySelectedButton = CreateActionButton(applyContent, GetButtonWidth(false),
                     !invalidAssetOrMissing && !immutable && !invalidInstance,
                     () => ShowApplyMenu(applySelectedButton, false), primary: true);
+                applySelectedButton.tooltip = Localized("label.prefab_overrides.apply_selected:tooltip",
+                    "Choose a target prefab and apply selected overrides.");
                 if (applySelectedButton.enabledSelf) applySelectedButton.text += " \u25BE";
                 _actionRow.Add(applySelectedButton);
             }
@@ -565,12 +570,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                     new GUIContent("Revert All");
                 var applyContent = PrefabOverridesReflection.Field<GUIContent>(_content, "m_ApplyAllContent") ??
                                    new GUIContent("Apply All");
-                _actionRow.Add(CreateActionButton(revertContent, GetButtonWidth(false), !invalidAssetOrMissing,
-                    RevertAll, primary: false));
+                var revertAllButton = CreateActionButton(revertContent, GetButtonWidth(false),
+                    !invalidAssetOrMissing, RevertAll, primary: false);
+                revertAllButton.tooltip = Localized("label.prefab_overrides.revert_all:tooltip",
+                    "Revert all overrides.");
+                _actionRow.Add(revertAllButton);
                 Button? applyAllButton = null;
                 applyAllButton = CreateActionButton(applyContent, GetButtonWidth(true),
                     !invalidAssetOrMissing && !immutable && !invalidInstance && hasApplicableOverrides,
                     () => ShowApplyMenu(applyAllButton, true), primary: true);
+                applyAllButton.tooltip = Localized("label.prefab_overrides.apply_all:tooltip",
+                    "Choose a target prefab and apply all overrides.");
                 if (applyAllButton.enabledSelf) applyAllButton.text += " \u25BE";
                 _actionRow.Add(applyAllButton);
             }
@@ -587,7 +597,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             bool primary)
         {
             var button = new Button(onClick) { text = content.text ?? string.Empty };
-            button.tooltip = content.tooltip ?? string.Empty;
             button.AddToClassList("uitk-patches-prefab-overrides__action-button");
             button.AddToClassList(primary
                 ? "uitk-patches-prefab-overrides__action-button--apply"

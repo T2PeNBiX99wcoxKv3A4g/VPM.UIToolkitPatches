@@ -15,5 +15,11 @@
   "label.language": "語言",
   "label.language:tooltip": "變更編輯器中的顯示語言。",
   "label.prefab_overrides.context_menu.select_in_scene": "在場景中選取",
-  "label.prefab_overrides.context_menu.ping_asset": "在專案中定位資源"
+  "label.prefab_overrides.context_menu.ping_asset": "在專案中定位資源",
+  "label.prefab_overrides.revert_all:tooltip": "還原所有覆寫。",
+  "label.prefab_overrides.apply_all:tooltip": "選擇目標 Prefab 並套用所有覆寫。",
+  "label.prefab_overrides.revert_selected:tooltip": "還原選取的覆寫。",
+  "label.prefab_overrides.apply_selected:tooltip": "選擇目標 Prefab 並套用選取的覆寫。",
+  "label.prefab_comparison.revert:tooltip": "還原此物件上的覆寫。",
+  "label.prefab_comparison.apply:tooltip": "套用此物件上的覆寫。"
 }

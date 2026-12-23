@@ -15,5 +15,11 @@
   "label.language": "言語",
   "label.language:tooltip": "エディターで表示言語を変更します。",
   "label.prefab_overrides.context_menu.select_in_scene": "シーンで選択",
-  "label.prefab_overrides.context_menu.ping_asset": "アセットを表示"
+  "label.prefab_overrides.context_menu.ping_asset": "アセットを表示",
+  "label.prefab_overrides.revert_all:tooltip": "すべてのオーバーライドを元に戻します。",
+  "label.prefab_overrides.apply_all:tooltip": "適用先の Prefab を選択し、すべてのオーバーライドを適用します。",
+  "label.prefab_overrides.revert_selected:tooltip": "選択したオーバーライドを元に戻します。",
+  "label.prefab_overrides.apply_selected:tooltip": "適用先の Prefab を選択し、選択したオーバーライドを適用します。",
+  "label.prefab_comparison.revert:tooltip": "このオブジェクトのオーバーライドを元に戻します。",
+  "label.prefab_comparison.apply:tooltip": "このオブジェクトのオーバーライドを適用します。"
 }
