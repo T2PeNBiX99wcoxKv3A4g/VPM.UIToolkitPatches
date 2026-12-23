@@ -200,24 +200,46 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 items.Count == 0)
                 return false;
 
-            var options = new string[items.Count];
-            var enabled = new bool[items.Count];
-            var separators = new bool[items.Count];
-            var selected = new List<int>();
+            var entries = new List<PrefabOverridesMenuWindow.Item>();
             for (var i = 0; i < items.Count; i++)
             {
                 var item = items[i];
                 if (item == null) continue;
                 var itemAccess = Reflect.For(item);
+                if (itemAccess.Field("separator").TryGet<bool>(out var separator) && separator)
+                {
+                    entries.Add(new PrefabOverridesMenuWindow.Item(string.Empty, false, true, null));
+                    continue;
+                }
+
                 itemAccess.Field("content").TryGet<GUIContent>(out var content);
-                options[i] = content?.text ?? string.Empty;
-                separators[i] = itemAccess.Field("separator").TryGet<bool>(out var separator) && separator;
-                var hasFunction = itemAccess.Field("func").TryGet<Delegate>(out var func) && func != null;
-                var hasFunctionWithData =
-                    itemAccess.Field("func2").TryGet<Delegate>(out var func2) && func2 != null;
-                enabled[i] = !separators[i] && (hasFunction || hasFunctionWithData);
-                if (itemAccess.Field("on").TryGet<bool>(out var on) && on) selected.Add(i);
+                var text = content?.text ?? string.Empty;
+                var action = itemAccess.Field("func")
+                    .TryGet<GenericMenu.MenuFunction>(out var menuFunction)
+                    ? menuFunction
+                    : null;
+                var actionWithData = itemAccess.Field("func2")
+                    .TryGet<GenericMenu.MenuFunction2>(out var menuFunction2)
+                    ? menuFunction2
+                    : null;
+                Action? invoke = null;
+                if (action != null)
+                {
+                    var captured = action;
+                    invoke = () => captured();
+                }
+                else if (actionWithData != null)
+                {
+                    itemAccess.Field("userData").TryGet<object>(out var userData);
+                    var captured = actionWithData;
+                    var data = userData;
+                    invoke = () => captured(data);
+                }
+
+                entries.Add(new PrefabOverridesMenuWindow.Item(text, invoke != null, false, invoke));
             }
+
+            if (entries.Count == 0) return false;
 
             var screenRect = localRect;
             if (window != null)
@@ -227,40 +249,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 screenRect.y += windowPosition.y;
             }
 
-            var displayMethod = GetDisplayCustomMenuMethod();
-            if (displayMethod != null)
-            {
-                try
-                {
-                    EditorUtility.SelectMenuItemFunction callback = (userData, menuOptions, index) =>
-                    {
-                        if (index < 0 || index >= items.Count) return;
-                        try
-                        {
-                            var catchMethod = GetCatchMenuMethod();
-                            catchMethod?.Invoke(menu, new object[] { userData, menuOptions, index });
-                        }
-                        catch (Exception e)
-                        {
-                            Utils.LogWarning(nameof(PrefabOverridesReflection),
-                                $"Failed to invoke prefab menu item: {e.InnerException?.Message ?? e.Message}");
-                        }
-                    };
-
-                    displayMethod.Invoke(null, new object[]
-                    {
-                        screenRect, options, enabled, separators, selected.ToArray(), callback, null, true,
-                        menu.allowDuplicateNames, false
-                    });
-                    ResetMouseDown();
-                    return true;
-                }
-                catch (Exception e)
-                {
-                    Utils.LogWarning(nameof(PrefabOverridesReflection),
-                        $"Failed to show standalone menu: {e.InnerException?.Message ?? e.Message}");
-                }
-            }
+            if (PrefabOverridesMenuWindow.Show(screenRect, entries)) return true;
 
             if (fallbackTarget == null) return false;
             var dropdown = BuildDropdownFromGenericMenu(menu);
@@ -268,32 +257,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             StyleDropdown(dropdown);
             dropdown.DropDown(localRect, fallbackTarget, false);
             return true;
-        }
-
-        private static MethodInfo? GetDisplayCustomMenuMethod()
-        {
-            return typeof(EditorUtility).GetMethod("Internal_DisplayCustomMenu",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-        }
-
-        private static MethodInfo? GetCatchMenuMethod()
-        {
-            return typeof(GenericMenu).GetMethod("CatchMenu",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        }
-
-        private static void ResetMouseDown()
-        {
-            try
-            {
-                typeof(EditorUtility).GetMethod("ResetMouseDown",
-                        BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-                    ?.Invoke(null, null);
-            }
-            catch (Exception)
-            {
-                // Only resets IMGUI mouse state after the native menu closes.
-            }
         }
 
         private static List<ApplyTarget> CollectApplyTargets(PrefabOverride modification)

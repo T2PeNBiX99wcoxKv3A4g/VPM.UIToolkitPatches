@@ -465,6 +465,81 @@
     background-color: rgba(0, 0, 0, 0.12);
 }
 
+/* Standalone UI Toolkit dropdown menu window used by the Prefab Overrides views. */
+.uitk-patches-prefab-menu-window {
+    flex-direction: column;
+    background-color: rgb(42, 44, 48);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.9);
+    padding: 4px;
+    overflow: hidden;
+    color: rgb(232, 234, 237);
+    font-size: 12px;
+    border-radius: 0;
+}
+
+.uitk-patches-prefab-menu-window__item {
+    height: 24px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 8px;
+    padding-right: 8px;
+    border-radius: 0;
+}
+
+.uitk-patches-prefab-menu-window__item:hover,
+.uitk-patches-prefab-menu-window__item--selected {
+    background-color: rgb(59, 115, 196);
+}
+
+.uitk-patches-prefab-menu-window__item--disabled {
+    opacity: 0.45;
+}
+
+.uitk-patches-prefab-menu-window__label {
+    color: rgb(232, 234, 237);
+    font-size: 12px;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+
+.uitk-patches-prefab-menu-window__item:hover .uitk-patches-prefab-menu-window__label,
+.uitk-patches-prefab-menu-window__item--selected .uitk-patches-prefab-menu-window__label {
+    color: rgb(255, 255, 255);
+}
+
+.uitk-patches-prefab-menu-window__separator {
+    height: 1px;
+    flex-shrink: 0;
+    margin: 3px 6px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.uitk-patches-prefab-menu-window--light {
+    background-color: rgb(248, 248, 248);
+    border-color: rgba(0, 0, 0, 0.35);
+    color: rgb(32, 32, 32);
+}
+
+.uitk-patches-prefab-menu-window--light .uitk-patches-prefab-menu-window__item:hover,
+.uitk-patches-prefab-menu-window--light .uitk-patches-prefab-menu-window__item--selected {
+    background-color: rgb(59, 115, 196);
+}
+
+.uitk-patches-prefab-menu-window--light .uitk-patches-prefab-menu-window__label {
+    color: rgb(32, 32, 32);
+}
+
+.uitk-patches-prefab-menu-window--light .uitk-patches-prefab-menu-window__item:hover .uitk-patches-prefab-menu-window__label,
+.uitk-patches-prefab-menu-window--light .uitk-patches-prefab-menu-window__item--selected .uitk-patches-prefab-menu-window__label {
+    color: rgb(255, 255, 255);
+}
+
+.uitk-patches-prefab-menu-window--light .uitk-patches-prefab-menu-window__separator {
+    background-color: rgba(0, 0, 0, 0.12);
+}
+
 /* UI Toolkit view of Unity's unused overrides popup. */
 .uitk-patches-unused-overrides {
     flex-direction: column;
