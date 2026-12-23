@@ -447,7 +447,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         internal static VisualElement CreatePopupBorder()
         {
             var color = EditorGUIUtility.isProSkin
-                ? new Color(0.66f, 0.66f, 0.66f, 0.75f)
+                ? new Color(1f, 1f, 1f, 0.9f)
                 : new Color(0.45f, 0.45f, 0.45f, 0.65f);
             var border = new VisualElement { name = "uitk-patches-popup-border", pickingMode = PickingMode.Ignore };
             border.AddToClassList("uitk-patches-popup-border");
