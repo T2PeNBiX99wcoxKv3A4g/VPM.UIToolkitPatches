@@ -950,7 +950,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var anchorRect = GetRowAnchorRect(originalId);
             _lastPreviewOriginalId = originalId;
-            PrefabOverridesReflection.ShowPopupWindowWithoutFocus(anchorRect, popup, "Right", "Left", "Below");
+            PrefabOverridesReflection.ShowPopupWindowWithoutFocus(anchorRect, popup, "Left", "Right", "Below");
         }
 
         private Rect GetRowAnchorRect(int originalId)
