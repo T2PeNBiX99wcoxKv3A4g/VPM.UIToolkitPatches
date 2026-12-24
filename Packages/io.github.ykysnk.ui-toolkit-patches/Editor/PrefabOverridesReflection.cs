@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
@@ -32,8 +33,40 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static readonly Type? WindowStylesType = ReflectionUtils.FindType(WindowStylesTypeName);
         internal static readonly Type? ComparisonViewStylesType = ReflectionUtils.FindType(ComparisonViewStylesTypeName);
+        private static readonly MethodInfo? IsObjectOverrideAllDefaultMethod =
+            typeof(PrefabUtility).GetMethod("IsObjectOverrideAllDefaultOverridesComparedToOriginalSource",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly MethodInfo? HasApplicableObjectOverridesForTargetMethod =
+            typeof(PrefabUtility).GetMethod("HasApplicableObjectOverridesForTarget",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly MethodInfo? L10nTrMethod = FindL10nTrMethod();
+        private static readonly Func<UnityEngine.Object, bool>? IsObjectOverrideAllDefault =
+            IsObjectOverrideAllDefaultMethod != null
+                ? Delegate.CreateDelegate(typeof(Func<UnityEngine.Object, bool>),
+                    IsObjectOverrideAllDefaultMethod) as Func<UnityEngine.Object, bool>
+                : null;
+        private static readonly Func<UnityEngine.Object, UnityEngine.Object, bool, bool>?
+            HasApplicableObjectOverridesForTarget =
+                HasApplicableObjectOverridesForTargetMethod != null
+                    ? Delegate.CreateDelegate(
+                        typeof(Func<UnityEngine.Object, UnityEngine.Object, bool, bool>),
+                        HasApplicableObjectOverridesForTargetMethod) as
+                        Func<UnityEngine.Object, UnityEngine.Object, bool, bool>
+                    : null;
+        private static readonly Func<string, string>? L10nTr =
+            L10nTrMethod != null
+                ? Delegate.CreateDelegate(typeof(Func<string, string>), L10nTrMethod) as Func<string, string>
+                : null;
         private static StyleSheet? _dropdownStyleSheet;
         private static bool _dropdownStyleWarningLogged;
+
+        private static MethodInfo? FindL10nTrMethod()
+        {
+            var type = ReflectionUtils.FindType("UnityEditor.L10n");
+            return type?.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+                .FirstOrDefault(m => m.Name == "Tr" && m.GetParameters().Length == 1 &&
+                                     m.GetParameters()[0].ParameterType == typeof(string));
+        }
 
         internal static GUIContent StyleContent(Type? stylesType, string fieldName, string fallback)
         {
@@ -190,15 +223,43 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        private readonly struct ApplyTargetFormats
+        {
+            internal readonly string ApplyTo;
+            internal readonly string ApplyAsOverride;
+
+            internal ApplyTargetFormats(string applyTo, string applyAsOverride)
+            {
+                ApplyTo = applyTo;
+                ApplyAsOverride = applyAsOverride;
+            }
+        }
+
+        private static string LocalizeNative(string text)
+        {
+            try
+            {
+                return L10nTr?.Invoke(text) ?? text;
+            }
+            catch (Exception)
+            {
+                return text;
+            }
+        }
+
         internal static List<ApplyTargetGroup> CollectApplyTargetGroups(
             IEnumerable<PrefabOverride> modifications)
         {
             var result = new List<ApplyTargetGroup>();
             var byPath = new Dictionary<string, ApplyTargetGroup>(StringComparer.OrdinalIgnoreCase);
+            var rootApplicabilityCache = new Dictionary<GameObject, bool>();
+            var formats = new ApplyTargetFormats(
+                LocalizeNative("Apply to Prefab '{0}'"),
+                LocalizeNative("Apply as Override in Prefab '{0}'"));
             foreach (var modification in modifications)
             {
                 if (modification == null) continue;
-                foreach (var target in CollectApplyTargets(modification))
+                foreach (var target in CollectApplyTargets(modification, formats, rootApplicabilityCache))
                 {
                     if (!byPath.TryGetValue(target.AssetPath, out var group))
                     {
@@ -281,8 +342,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return true;
         }
 
-        private static List<ApplyTarget> CollectApplyTargets(PrefabOverride modification)
+        private static List<ApplyTarget> CollectApplyTargets(PrefabOverride modification,
+            ApplyTargetFormats formats, Dictionary<GameObject, bool> rootApplicabilityCache)
         {
+            if (modification is ObjectOverride objectOverride &&
+                TryCollectObjectOverrideApplyTargets(objectOverride, formats, rootApplicabilityCache,
+                    out var objectTargets))
+                return objectTargets;
+
             var result = new List<ApplyTarget>();
             var menu = new GenericMenu();
             var callback = new GenericMenu.MenuFunction2(_ => { });
@@ -311,6 +378,93 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             return result;
+        }
+
+        // Fast path for ObjectOverride apply targets: the native implementation builds a GenericMenu and invokes
+        // callbacks for every selected override, which is noticeable for thousands of selected objects. This mirrors
+        // PrefabOverride.HandleApplyMenuItems's ObjectOverride branch without allocating intermediate menus.
+        private static bool TryCollectObjectOverrideApplyTargets(ObjectOverride modification,
+            ApplyTargetFormats formats, Dictionary<GameObject, bool> rootApplicabilityCache,
+            out List<ApplyTarget> result)
+        {
+            result = new List<ApplyTarget>();
+            if (modification == null || modification.instanceObject == null) return true;
+            if (IsObjectOverrideAllDefault == null ||
+                HasApplicableObjectOverridesForTarget == null)
+                return false;
+
+            var instanceObject = modification.instanceObject;
+            bool isAllDefault;
+            try
+            {
+                isAllDefault = IsObjectOverrideAllDefault(instanceObject);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            var source = PrefabUtility.GetCorrespondingObjectFromSource(instanceObject);
+            if (source == null) return true;
+
+            var targets = new List<UnityEngine.Object>();
+            var current = source;
+            while (current != null)
+            {
+                if (isAllDefault)
+                {
+                    var gameObject = current as GameObject ?? (current as Component)?.gameObject;
+                    if (gameObject != null && gameObject.transform.root == gameObject.transform) break;
+                }
+
+                targets.Add(current);
+                current = PrefabUtility.GetCorrespondingObjectFromSource(current);
+            }
+
+            if (targets.Count == 0) return true;
+            var instancePersistent = EditorUtility.IsPersistent(instanceObject);
+            for (var i = 0; i < targets.Count; i++)
+            {
+                var target = targets[i];
+                if (target == null) continue;
+                var assetPath = AssetDatabase.GetAssetPath(target);
+                var root = target is GameObject gameObject
+                    ? gameObject.transform.root.gameObject
+                    : target is Component component
+                        ? component.transform.root.gameObject
+                        : null;
+                if (root == null || string.IsNullOrEmpty(assetPath)) continue;
+                if (!IsPartOfPrefabApplicable(root, rootApplicabilityCache)) continue;
+                if (!instancePersistent)
+                {
+                    bool applicable;
+                    try
+                    {
+                        applicable = HasApplicableObjectOverridesForTarget(instanceObject, target, false);
+                    }
+                    catch (Exception)
+                    {
+                        return false;
+                    }
+
+                    if (!applicable) continue;
+                }
+
+                var format = i == targets.Count - 1 ? formats.ApplyTo : formats.ApplyAsOverride;
+                result.Add(new ApplyTarget(string.Format(format, root.name), assetPath));
+            }
+
+            return true;
+        }
+
+        private static bool IsPartOfPrefabApplicable(GameObject root,
+            Dictionary<GameObject, bool> rootApplicabilityCache)
+        {
+            if (root == null) return false;
+            if (rootApplicabilityCache.TryGetValue(root, out var cached)) return cached;
+            var applicable = PrefabUtility.IsPartOfPrefabThatCanBeAppliedTo(root);
+            rootApplicabilityCache[root] = applicable;
+            return applicable;
         }
 
         internal static void FilterApplyMenu(GenericMenu menu, PrefabOverride modification)
@@ -430,6 +584,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!PromptAndCheckoutPrefabIfNeeded(assetPath!)) return false;
             if (!UiToolkitPatchesPreferences.OverridePrefabOverridesWindow)
                 return ApplyOverridesToPathUnbatched(modifications, assetPath!);
+            if (!CanBatchModifications(modifications))
+                return ApplyOverridesToPathUnbatched(modifications, assetPath!);
 
             var applied = false;
             // Batch all override writes for this prefab so Unity imports the changed prefab chain once instead of
@@ -439,10 +595,58 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BeginDeferredPrefabSaves();
             try
             {
-                for (var i = 0; i < modifications.Count; i++)
+                // Removals use LoadPrefabContents, so run them after deferred property writes are flushed. Moving
+                // them after all other modifications keeps alternating object/removal selections to one property
+                // write and one removal write, and avoids stale pre-removal asset objects inside the editing scope.
+                var removalBatch = new List<PrefabOverride>();
+                var remaining = new List<PrefabOverride>(modifications.Count);
+                foreach (var modification in modifications)
                 {
-                    var modification = modifications[i];
                     if (modification == null) continue;
+                    if (IsBatchRemoval(modification)) removalBatch.Add(modification);
+                    else remaining.Add(modification);
+                }
+
+                var addedComponents = new Dictionary<Component, AddedComponent>();
+                foreach (var modification in remaining)
+                {
+                    if (modification is AddedComponent addedComponent &&
+                        addedComponent.instanceComponent != null)
+                        addedComponents[addedComponent.instanceComponent] = addedComponent;
+                }
+
+                var appliedAddedComponents = new HashSet<Component>();
+
+                void ApplyAddedComponentModification(AddedComponent addedComponent)
+                {
+                    var component = addedComponent.instanceComponent;
+                    if (component == null || appliedAddedComponents.Contains(component)) return;
+                    if (TryGetAddedComponentDependencies(component, out var dependencies))
+                    {
+                        foreach (var dependency in dependencies)
+                        {
+                            if (dependency == null || appliedAddedComponents.Contains(dependency)) continue;
+                            if (addedComponents.TryGetValue(dependency, out var dependencyModification))
+                                ApplyAddedComponentModification(dependencyModification);
+                        }
+                    }
+
+                    FlushDeferredPrefabSaves();
+                    try
+                    {
+                        addedComponent.Apply(assetPath!);
+                        applied = true;
+                        appliedAddedComponents.Add(component);
+                    }
+                    catch (Exception e)
+                    {
+                        LogApplyFailure(assetPath!, e);
+                    }
+                }
+
+                for (var i = 0; i < remaining.Count; i++)
+                {
+                    var modification = remaining[i];
 
                     if (modification is ObjectOverride)
                     {
@@ -459,17 +663,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         continue;
                     }
 
-                    if (IsBatchRemoval(modification))
+                    if (modification is AddedComponent addedComponent)
                     {
-                        FlushDeferredPrefabSaves();
-                        var end = i + 1;
-                        while (end < modifications.Count && IsBatchRemoval(modifications[end])) end++;
-                        var batch = new List<PrefabOverride>(end - i);
-                        for (var j = i; j < end; j++)
-                            if (modifications[j] != null) batch.Add(modifications[j]);
-                        if (ApplyRemovalBatch(batch, assetPath!)) applied = true;
-                        else ApplyModificationsIndividually(batch, assetPath!, ref applied);
-                        i = end - 1;
+                        ApplyAddedComponentModification(addedComponent);
                         continue;
                     }
 
@@ -482,8 +678,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         var end = i + 1;
                         if (parent != null)
                         {
-                            while (end < modifications.Count &&
-                                   modifications[end] is AddedGameObject next &&
+                            while (end < remaining.Count &&
+                                   remaining[end] is AddedGameObject next &&
                                    next.instanceGameObject != null &&
                                    next.instanceGameObject.transform.parent == parent)
                                 end++;
@@ -505,7 +701,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         {
                             var gameObjects = new GameObject[end - i];
                             for (var j = i; j < end; j++)
-                                gameObjects[j - i] = ((AddedGameObject)modifications[j]).instanceGameObject;
+                                gameObjects[j - i] = ((AddedGameObject)remaining[j]).instanceGameObject;
                             try
                             {
                                 PrefabUtility.ApplyAddedGameObjects(gameObjects, assetPath!,
@@ -532,6 +728,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     {
                         LogApplyFailure(assetPath!, e);
                     }
+                }
+
+                if (removalBatch.Count > 0)
+                {
+                    FlushDeferredPrefabSaves();
+                    if (ApplyRemovalBatch(removalBatch, assetPath!)) applied = true;
+                    else ApplyModificationsIndividually(removalBatch, assetPath!, ref applied);
                 }
             }
             finally

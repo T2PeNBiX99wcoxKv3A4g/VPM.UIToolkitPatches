@@ -37,6 +37,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             typeof(PrefabUtility).GetMethod("GetRemovedComponentDependencies",
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
+        private static readonly MethodInfo? GetAddedComponentDependenciesMethod =
+            typeof(PrefabUtility).GetMethod("GetAddedComponentDependencies",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+
         private static readonly MethodInfo? RemoveRemovedComponentOverrideMethod =
             typeof(PrefabUtility).GetMethod("RemoveRemovedComponentOverride",
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
@@ -63,6 +67,61 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static bool IsBatchRemoval(PrefabOverride? modification) =>
             modification is RemovedGameObject or RemovedComponent;
+
+        // AddedComponent dependencies must all be part of the selection; otherwise Unity's native selected-apply
+        // flow blocks the whole selection. Returning false lets that native flow show its dialog unchanged.
+        internal static bool CanBatchModifications(IReadOnlyList<PrefabOverride>? modifications)
+        {
+            if (modifications == null || modifications.Count == 0) return true;
+            HashSet<Component>? selectedAddedComponents = null;
+            foreach (var modification in modifications)
+            {
+                if (modification is AddedComponent { instanceComponent: not null } addedComponent)
+                {
+                    selectedAddedComponents ??= new HashSet<Component>();
+                    selectedAddedComponents.Add(addedComponent.instanceComponent);
+                }
+            }
+
+            if (selectedAddedComponents == null || selectedAddedComponents.Count == 0) return true;
+            foreach (var component in selectedAddedComponents)
+            {
+                if (!TryGetAddedComponentDependencies(component, out var dependencies)) continue;
+                foreach (var dependency in dependencies)
+                {
+                    if (dependency == null || selectedAddedComponents.Contains(dependency)) continue;
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool TryGetAddedComponentDependencies(Component component,
+            out List<Component> dependencies)
+        {
+            dependencies = new List<Component>();
+            if (GetAddedComponentDependenciesMethod == null || component == null) return false;
+            var operationType = ReflectionUtils.FindType("UnityEditor.PrefabUtility+OverrideOperation");
+            if (operationType == null) return false;
+            try
+            {
+                var operation = Enum.Parse(operationType, "Apply");
+                var result = GetAddedComponentDependenciesMethod.Invoke(null,
+                    new object[] { component, operation });
+                if (result is IEnumerable enumerable)
+                {
+                    foreach (var item in enumerable)
+                        if (item is Component dependency && dependency != null) dependencies.Add(dependency);
+                }
+
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
 
         // Removing many objects/components with the native one-by-one path loads, edits and saves the whole prefab
         // file once per removed item. Doing the whole contiguous removal batch inside one LoadPrefabContents scope
