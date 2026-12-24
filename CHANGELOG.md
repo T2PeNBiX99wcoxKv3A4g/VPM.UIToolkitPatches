@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.5.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.5.0..0.5.1) - 2026-12-24
+
+### 🐛 Bug Fixes
+
+- Batch prefab override apply and filter invalid remove targets - ([68b35df](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/68b35df3caf4c3340fec4936de7788877c9d4ffa))
+- Measure IMGUI comparison editor height without expanding - ([df8031f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/df8031f5a5878563e4e5331af6416295e0da7553))
+
+### ⚡ Performance
+
+- Optimize prefab override apply batching and apply menus - ([fd57988](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/fd579881dff9c5d5d65fc80268af3c0deab26998))
+- Batch added and removed prefab overrides - ([92bd066](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/92bd0669bd42649b5469b2529e94bf548c35138f))
+- Defer prefab saves when applying override batches - ([2292acd](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/2292acd5a85fb10b945db3721c7c6badaa46d0b5))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.5.1 - ([352c369](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/352c369e53529d4c0de7657a14727d1764d044e6))
+- Update YKY Toolkit dependency to 1.10.0 - ([15dfe4b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/15dfe4bc7e3f8f87d876fbdd0425132d1bb7ebdb))
+- Update project dependency versions - ([002da58](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/002da581c62f4a506cb8d757d89942b599060640))
+
+### Action
+
+- Update `CHANGELOG.md` - ([19381a7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/19381a7de3de46c866f49fc593108ff7701ea8e2))
+
+
 ## [0.5.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.4.0..0.5.0) - 2026-12-23
 
 ### 🎨 Styling
