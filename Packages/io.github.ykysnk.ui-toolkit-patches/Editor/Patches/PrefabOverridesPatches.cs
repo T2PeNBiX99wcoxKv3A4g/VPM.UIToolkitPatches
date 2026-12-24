@@ -214,5 +214,26 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 }
             }
         }
+
+        private class PrefabUtilitySaveChangesToPrefabFile : PatchMethod<PrefabUtilitySaveChangesToPrefabFile>
+        {
+            private static readonly MethodInfo? Target = FindMethod(
+                typeof(PrefabUtility), "SaveChangesToPrefabFileIfPersistent");
+
+            public override MethodInfo? TargetMethod => Target;
+            public override bool Enabled => true;
+
+            private static bool Prefix(SerializedObject __0)
+            {
+                try
+                {
+                    return PrefabOverridesReflection.ShouldSavePrefabImmediately(__0);
+                }
+                catch (Exception)
+                {
+                    return true;
+                }
+            }
+        }
     }
 }

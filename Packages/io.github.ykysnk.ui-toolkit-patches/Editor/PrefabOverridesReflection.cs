@@ -351,6 +351,66 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        private static readonly HashSet<GameObject> DeferredPrefabSaveRoots = new();
+        private static readonly List<GameObject> DeferredPrefabSaveOrder = new();
+        private static int _deferredPrefabSaveDepth;
+
+        internal static void BeginDeferredPrefabSaves()
+        {
+            if (_deferredPrefabSaveDepth++ == 0)
+            {
+                DeferredPrefabSaveRoots.Clear();
+                DeferredPrefabSaveOrder.Clear();
+            }
+        }
+
+        // While batching property overrides, keep each modified prefab asset in memory and write it once at the end.
+        // Returning false skips PrefabUtility.SaveChangesToPrefabFileIfPersistent until the batch is flushed.
+        internal static bool ShouldSavePrefabImmediately(SerializedObject? serializedObject)
+        {
+            if (_deferredPrefabSaveDepth <= 0) return true;
+            var targetObject = serializedObject?.targetObject;
+            if (targetObject == null || !EditorUtility.IsPersistent(targetObject)) return false;
+
+            var gameObject = targetObject as GameObject ?? (targetObject as Component)?.gameObject;
+            if (gameObject != null)
+            {
+                var root = gameObject.transform.root.gameObject;
+                if (root != null && DeferredPrefabSaveRoots.Add(root))
+                    DeferredPrefabSaveOrder.Add(root);
+            }
+
+            return false;
+        }
+
+        internal static void FlushDeferredPrefabSaves()
+        {
+            if (DeferredPrefabSaveOrder.Count == 0) return;
+            var roots = DeferredPrefabSaveOrder.ToArray();
+            DeferredPrefabSaveOrder.Clear();
+            DeferredPrefabSaveRoots.Clear();
+            foreach (var root in roots)
+            {
+                if (root == null) continue;
+                try
+                {
+                    PrefabUtility.SavePrefabAsset(root);
+                }
+                catch (Exception e)
+                {
+                    Utils.LogWarning(nameof(PrefabOverridesReflection),
+                        $"Failed to save prefab asset '{root.name}': {e.Message}");
+                }
+            }
+        }
+
+        internal static void EndDeferredPrefabSaves()
+        {
+            if (_deferredPrefabSaveDepth <= 0) return;
+            _deferredPrefabSaveDepth--;
+            if (_deferredPrefabSaveDepth == 0) FlushDeferredPrefabSaves();
+        }
+
         internal static bool ApplyOverridesToPath(IReadOnlyList<PrefabOverride> modifications, string? assetPath)
         {
             if (modifications.Count == 0 || string.IsNullOrEmpty(assetPath)) return false;
@@ -358,13 +418,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var applied = false;
             // Batch all override writes for this prefab so Unity imports the changed prefab chain once instead of
-            // propagating every containing prefab after each individual override.
+            // propagating every containing prefab after each individual override. Property overrides also defer
+            // SavePrefabAsset until the end so a large selection of objects writes the prefab file only once.
             AssetDatabase.StartAssetEditing();
+            BeginDeferredPrefabSaves();
             try
             {
                 foreach (var modification in modifications)
                 {
                     if (modification == null) continue;
+                    if (modification is not ObjectOverride) FlushDeferredPrefabSaves();
                     try
                     {
                         modification.Apply(assetPath!);
@@ -379,7 +442,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             finally
             {
-                AssetDatabase.StopAssetEditing();
+                try
+                {
+                    EndDeferredPrefabSaves();
+                }
+                finally
+                {
+                    AssetDatabase.StopAssetEditing();
+                }
             }
 
             if (applied) ForceRebuildInspectors();

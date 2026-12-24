@@ -679,6 +679,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ApplySelectedToTarget(IReadOnlyList<PrefabOverride> modifications, string assetPath)
         {
+            var allObjectOverrides = true;
+            foreach (var modification in modifications)
+            {
+                if (modification == null || modification is ObjectOverride) continue;
+                allObjectOverrides = false;
+                break;
+            }
+
+            if (allObjectOverrides)
+            {
+                if (PrefabOverridesReflection.ApplyOverridesToPath(modifications, assetPath))
+                    ScheduleOriginalRefresh();
+                return;
+            }
+
             if (string.Equals(assetPath, GetDefaultApplyPath(), StringComparison.OrdinalIgnoreCase) &&
                 CanUseNativeSelectedOperations())
             {
