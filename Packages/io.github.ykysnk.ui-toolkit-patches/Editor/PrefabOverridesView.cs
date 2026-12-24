@@ -679,15 +679,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ApplySelectedToTarget(IReadOnlyList<PrefabOverride> modifications, string assetPath)
         {
-            var allObjectOverrides = true;
+            var canBatch = true;
             foreach (var modification in modifications)
             {
-                if (modification == null || modification is ObjectOverride) continue;
-                allObjectOverrides = false;
+                if (modification == null ||
+                    modification is ObjectOverride or AddedGameObject or RemovedGameObject or RemovedComponent)
+                    continue;
+                canBatch = false;
                 break;
             }
 
-            if (allObjectOverrides)
+            if (canBatch)
             {
                 if (PrefabOverridesReflection.ApplyOverridesToPath(modifications, assetPath))
                     ScheduleOriginalRefresh();

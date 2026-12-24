@@ -16,7 +16,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     ///     Reflection glue for Unity's internal Prefab Overrides windows. The UI Toolkit views mirror the internal data
     ///     of these Unity windows instead of recreating the override rules, so they stay in sync with the editor.
     /// </summary>
-    internal static class PrefabOverridesReflection
+    internal static partial class PrefabOverridesReflection
     {
         internal const string PrefabOverridesWindowTypeName = "UnityEditor.PrefabOverridesWindow";
         internal const string PrefabOverridesTreeViewTypeName = "UnityEditor.PrefabOverridesTreeView";
@@ -331,6 +331,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        internal static UnityEngine.Object? ResolveApplyTargetAssetObject(PrefabOverride modification, string? assetPath)
+        {
+            if (modification == null || string.IsNullOrEmpty(assetPath)) return null;
+            try
+            {
+                return Reflect.For(modification).Method("FindApplyTargetAssetObject", assetPath)
+                    .TryInvoke<UnityEngine.Object>(out var target)
+                    ? target
+                    : null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         // Removing a nested prefab root can be applied to the prefab that contains it, but a Prefab Variant source
         // chain also produces the nested prefab's own asset root as a target. Applying the removal there always fails
         // because a prefab root cannot be removed from itself, so drop those entries instead of offering them.
@@ -339,10 +355,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (modification is not RemovedGameObject || string.IsNullOrEmpty(assetPath)) return false;
             try
             {
-                if (!Reflect.For(modification).Method("FindApplyTargetAssetObject", assetPath)
-                        .TryInvoke<UnityEngine.Object>(out var target) || target == null)
-                    return false;
-                return target is GameObject gameObject &&
+                return ResolveApplyTargetAssetObject(modification, assetPath) is GameObject gameObject &&
                        gameObject.transform.root == gameObject.transform;
             }
             catch (Exception)
@@ -415,6 +428,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (modifications.Count == 0 || string.IsNullOrEmpty(assetPath)) return false;
             if (!PromptAndCheckoutPrefabIfNeeded(assetPath!)) return false;
+            if (!UiToolkitPatchesPreferences.OverridePrefabOverridesWindow)
+                return ApplyOverridesToPathUnbatched(modifications, assetPath!);
 
             var applied = false;
             // Batch all override writes for this prefab so Unity imports the changed prefab chain once instead of
@@ -424,10 +439,90 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BeginDeferredPrefabSaves();
             try
             {
-                foreach (var modification in modifications)
+                for (var i = 0; i < modifications.Count; i++)
                 {
+                    var modification = modifications[i];
                     if (modification == null) continue;
-                    if (modification is not ObjectOverride) FlushDeferredPrefabSaves();
+
+                    if (modification is ObjectOverride)
+                    {
+                        try
+                        {
+                            modification.Apply(assetPath!);
+                            applied = true;
+                        }
+                        catch (Exception e)
+                        {
+                            LogApplyFailure(assetPath!, e);
+                        }
+
+                        continue;
+                    }
+
+                    if (IsBatchRemoval(modification))
+                    {
+                        FlushDeferredPrefabSaves();
+                        var end = i + 1;
+                        while (end < modifications.Count && IsBatchRemoval(modifications[end])) end++;
+                        var batch = new List<PrefabOverride>(end - i);
+                        for (var j = i; j < end; j++)
+                            if (modifications[j] != null) batch.Add(modifications[j]);
+                        if (ApplyRemovalBatch(batch, assetPath!)) applied = true;
+                        else ApplyModificationsIndividually(batch, assetPath!, ref applied);
+                        i = end - 1;
+                        continue;
+                    }
+
+                    if (modification is AddedGameObject addedGameObject)
+                    {
+                        FlushDeferredPrefabSaves();
+                        var parent = addedGameObject.instanceGameObject != null
+                            ? addedGameObject.instanceGameObject.transform.parent
+                            : null;
+                        var end = i + 1;
+                        if (parent != null)
+                        {
+                            while (end < modifications.Count &&
+                                   modifications[end] is AddedGameObject next &&
+                                   next.instanceGameObject != null &&
+                                   next.instanceGameObject.transform.parent == parent)
+                                end++;
+                        }
+
+                        if (end == i + 1)
+                        {
+                            try
+                            {
+                                modification.Apply(assetPath!);
+                                applied = true;
+                            }
+                            catch (Exception e)
+                            {
+                                LogApplyFailure(assetPath!, e);
+                            }
+                        }
+                        else
+                        {
+                            var gameObjects = new GameObject[end - i];
+                            for (var j = i; j < end; j++)
+                                gameObjects[j - i] = ((AddedGameObject)modifications[j]).instanceGameObject;
+                            try
+                            {
+                                PrefabUtility.ApplyAddedGameObjects(gameObjects, assetPath!,
+                                    InteractionMode.UserAction);
+                                applied = true;
+                            }
+                            catch (Exception e)
+                            {
+                                LogApplyFailure(assetPath!, e);
+                            }
+                        }
+
+                        i = end - 1;
+                        continue;
+                    }
+
+                    FlushDeferredPrefabSaves();
                     try
                     {
                         modification.Apply(assetPath!);
@@ -435,8 +530,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     }
                     catch (Exception e)
                     {
-                        Utils.LogWarning(nameof(PrefabOverridesReflection),
-                            $"Failed to apply prefab override to '{assetPath}': {e.Message}");
+                        LogApplyFailure(assetPath!, e);
                     }
                 }
             }
@@ -454,6 +548,39 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (applied) ForceRebuildInspectors();
             return applied;
+        }
+
+        private static bool ApplyOverridesToPathUnbatched(
+            IReadOnlyList<PrefabOverride> modifications, string assetPath)
+        {
+            var applied = false;
+            ApplyModificationsIndividually(modifications, assetPath, ref applied);
+            if (applied) ForceRebuildInspectors();
+            return applied;
+        }
+
+        private static void ApplyModificationsIndividually(
+            IReadOnlyList<PrefabOverride> modifications, string assetPath, ref bool applied)
+        {
+            foreach (var modification in modifications)
+            {
+                if (modification == null) continue;
+                try
+                {
+                    modification.Apply(assetPath);
+                    applied = true;
+                }
+                catch (Exception e)
+                {
+                    LogApplyFailure(assetPath, e);
+                }
+            }
+        }
+
+        private static void LogApplyFailure(string assetPath, Exception e)
+        {
+            Utils.LogWarning(nameof(PrefabOverridesReflection),
+                $"Failed to apply prefab override to '{assetPath}': {e.Message}");
         }
 
         internal static bool RevertOverrides(IReadOnlyList<PrefabOverride> modifications)
