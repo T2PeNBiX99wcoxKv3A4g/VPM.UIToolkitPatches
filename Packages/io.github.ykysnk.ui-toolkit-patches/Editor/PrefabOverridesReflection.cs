@@ -289,6 +289,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!Reflect.For(modification).Method("HandleApplyMenuItems", menu, callback).TryInvoke(out _))
                 return result;
 
+            FilterApplyMenu(menu, modification);
             if (!Reflect.For(menu).Property("menuItems").TryGet<IList>(out var items) || items == null)
                 return result;
 
@@ -305,10 +306,49 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     string.IsNullOrEmpty(assetPath))
                     continue;
 
+                if (IsInvalidRemovedObjectApplyTarget(modification, assetPath)) continue;
                 result.Add(new ApplyTarget(content.text ?? assetPath, assetPath));
             }
 
             return result;
+        }
+
+        internal static void FilterApplyMenu(GenericMenu menu, PrefabOverride modification)
+        {
+            if (menu == null || modification is not RemovedGameObject) return;
+            if (!Reflect.For(menu).Property("menuItems").TryGet<IList>(out var items) || items == null) return;
+
+            for (var i = items.Count - 1; i >= 0; i--)
+            {
+                var item = items[i];
+                if (item == null) continue;
+                var itemAccess = Reflect.For(item);
+                if (itemAccess.Field("separator").TryGet<bool>(out var isSeparator) && isSeparator) continue;
+                if (!itemAccess.Field("userData").TryGet<object>(out var userData) ||
+                    userData is not string assetPath || string.IsNullOrEmpty(assetPath))
+                    continue;
+                if (IsInvalidRemovedObjectApplyTarget(modification, assetPath)) items.RemoveAt(i);
+            }
+        }
+
+        // Removing a nested prefab root can be applied to the prefab that contains it, but a Prefab Variant source
+        // chain also produces the nested prefab's own asset root as a target. Applying the removal there always fails
+        // because a prefab root cannot be removed from itself, so drop those entries instead of offering them.
+        private static bool IsInvalidRemovedObjectApplyTarget(PrefabOverride modification, string assetPath)
+        {
+            if (modification is not RemovedGameObject || string.IsNullOrEmpty(assetPath)) return false;
+            try
+            {
+                if (!Reflect.For(modification).Method("FindApplyTargetAssetObject", assetPath)
+                        .TryInvoke<UnityEngine.Object>(out var target) || target == null)
+                    return false;
+                return target is GameObject gameObject &&
+                       gameObject.transform.root == gameObject.transform;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         internal static bool ApplyOverridesToPath(IReadOnlyList<PrefabOverride> modifications, string? assetPath)
@@ -317,19 +357,29 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!PromptAndCheckoutPrefabIfNeeded(assetPath!)) return false;
 
             var applied = false;
-            foreach (var modification in modifications)
+            // Batch all override writes for this prefab so Unity imports the changed prefab chain once instead of
+            // propagating every containing prefab after each individual override.
+            AssetDatabase.StartAssetEditing();
+            try
             {
-                if (modification == null) continue;
-                try
+                foreach (var modification in modifications)
                 {
-                    modification.Apply(assetPath!);
-                    applied = true;
+                    if (modification == null) continue;
+                    try
+                    {
+                        modification.Apply(assetPath!);
+                        applied = true;
+                    }
+                    catch (Exception e)
+                    {
+                        Utils.LogWarning(nameof(PrefabOverridesReflection),
+                            $"Failed to apply prefab override to '{assetPath}': {e.Message}");
+                    }
                 }
-                catch (Exception e)
-                {
-                    Utils.LogWarning(nameof(PrefabOverridesReflection),
-                        $"Failed to apply prefab override to '{assetPath}': {e.Message}");
-                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
             }
 
             if (applied) ForceRebuildInspectors();

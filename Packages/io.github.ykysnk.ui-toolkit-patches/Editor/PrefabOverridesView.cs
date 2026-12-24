@@ -870,7 +870,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (operationType == null) return;
             var operation = Enum.Parse(operationType, operationName);
             SyncOriginalTreeSelection();
-            if (!InvokeWindowBool("OperateSelectedOverrides", operation)) return;
+
+            // Native selected-override apply writes each override separately. Keep the asset database in editing
+            // mode around the whole call so Unity imports the changed prefab chain only once.
+            var batchApply = string.Equals(operationName, "Apply", StringComparison.Ordinal);
+            if (batchApply) AssetDatabase.StartAssetEditing();
+            bool succeeded;
+            try
+            {
+                succeeded = InvokeWindowBool("OperateSelectedOverrides", operation);
+            }
+            finally
+            {
+                if (batchApply) AssetDatabase.StopAssetEditing();
+            }
+
+            if (!succeeded) return;
             ScheduleOriginalRefresh();
         }
 

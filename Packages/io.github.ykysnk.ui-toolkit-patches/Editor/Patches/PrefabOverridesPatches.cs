@@ -5,6 +5,7 @@ using HarmonyLib;
 using io.github.ykysnk.utils.Editor.Patches;
 using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
@@ -19,6 +20,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         private static bool _windowFallbackLogged;
         private static bool _comparisonFallbackLogged;
         private static bool _unusedOverridesFallbackLogged;
+        private static bool _applyMenuFilterWarningLogged;
 
         protected override void Execute(Harmony harmony)
         {
@@ -186,6 +188,30 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             {
                 if (__instance == null) return;
                 UnusedOverridesViewRegistry.Remove(__instance)?.Dispose();
+            }
+        }
+
+        private class PrefabOverrideHandleApplyMenuItems : PatchMethod<PrefabOverrideHandleApplyMenuItems>
+        {
+            private static readonly MethodInfo? Target = FindMethod(
+                ReflectionUtils.FindType("UnityEditor.SceneManagement.PrefabOverride"), "HandleApplyMenuItems");
+
+            public override MethodInfo? TargetMethod => Target;
+            public override bool Enabled => true;
+
+            private static void Postfix(PrefabOverride __instance, GenericMenu __0)
+            {
+                if (!UiToolkitPatchesPreferences.OverridePrefabOverridesWindow) return;
+                if (__instance == null || __0 == null) return;
+                try
+                {
+                    PrefabOverridesReflection.FilterApplyMenu(__0, __instance);
+                }
+                catch (Exception e)
+                {
+                    PrefabOverridesReflection.LogWarningOnce(ref _applyMenuFilterWarningLogged,
+                        $"Failed to filter prefab apply menu: {e.Message}");
+                }
             }
         }
     }

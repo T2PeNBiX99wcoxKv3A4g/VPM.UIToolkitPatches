@@ -307,6 +307,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var menu = new GenericMenu();
             var callback = new GenericMenu.MenuFunction2(assetPathObject => ApplyToAsset(assetPathObject));
             if (!Reflect.For(modification).Method("HandleApplyMenuItems", menu, callback).TryInvoke(out _)) return;
+            PrefabOverridesReflection.FilterApplyMenu(menu, modification);
             PrefabOverridesReflection.ShowGenericMenu(menu, _content.editorWindow, anchor.worldBound, anchor);
         }
 
