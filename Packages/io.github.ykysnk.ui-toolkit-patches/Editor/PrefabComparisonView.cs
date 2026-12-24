@@ -487,7 +487,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             SetComparisonViewMode(state.ComparisonModeName);
             SetLeftMarginCoord(1f);
 
-            GUILayout.BeginArea(new Rect(1f, 0f, Mathf.Max(width - 1f, 1f), 100000f));
+            // During layout the area has no height so an inspector control that expands to the available height (the
+            // blend shape list patched by Editor Patcher) measures its real content instead of filling a placeholder
+            // area. Drawing uses the measured height, the same height the native comparison popup gives its area.
+            var areaHeight = Event.current != null && Event.current.type == EventType.Layout
+                ? 0f
+                : Mathf.Max(state.MeasuredHeight, 0f);
+            GUILayout.BeginArea(new Rect(1f, 0f, Mathf.Max(width - 1f, 1f), areaHeight));
             var rect = EditorGUILayout.BeginVertical();
             var editor = state.Editor;
             using (new EditorGUI.DisabledScope(state.Disabled))
