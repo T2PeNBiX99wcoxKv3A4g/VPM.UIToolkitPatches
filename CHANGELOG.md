@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.5.1..0.6.0) - 2026-12-25
+
+### ⛰️  Features
+
+- Replace native Unity dialogs with custom modal dialog - ([d38d69e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/d38d69e93c0f56ae32fc36c7d419359ac0e984a5))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.6.0 - ([0d69ace](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/0d69ace3f8e6eb8f75f63b46487cba3b6fc93426))
+- Update project manifest for Utils 1.13.0 - ([ce7cb68](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ce7cb6857e664589a6f4142ac0bb202a0a795899))
+
+### Action
+
+- Update `CHANGELOG.md` - ([0b43770](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/0b4377013b4950eaa056e6b80bd446a8eb73acb9))
+
+
 ## [0.5.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.5.0..0.5.1) - 2026-12-24
 
 ### 🐛 Bug Fixes
