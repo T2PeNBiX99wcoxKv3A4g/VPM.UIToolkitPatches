@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.6.0..0.6.1) - 2026-12-25
+
+### ⚙️ Miscellaneous Tasks
+
+- Update project manifests - ([04c7f39](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/04c7f39125eb7b09a7bfd24084be4bd28b390662))
+- Bump package version to 0.6.1 and require Utils 1.14.0 - ([f3492c8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f3492c8315fbb98b0dc30d6735072e8be6b46ca7))
+
+### Action
+
+- Update `CHANGELOG.md` - ([b370d3b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b370d3b724b7e17ec0281437e12bcd7e35cc46f2))
+
+
 ## [0.6.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.5.1..0.6.0) - 2026-12-25
 
 ### ⛰️  Features
