@@ -27,6 +27,11 @@ MonoBehaviour:
       Prefab Overrides \u7A97\u53E3\u548C\u6BD4\u8F83\u89C6\u56FE\u3002\u5173\u95ED\u540E\u5C06\u663E\u793A\u539F\u751F\u7A97\u53E3\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.preferences.override_native_dialogs
+    translate: "\u8986\u76D6 Unity \u539F\u751F\u5BF9\u8BDD\u6846"
+    tooltip: "\u4F7F\u7528\u963B\u585E\u5F0F\u81EA\u5B9A\u4E49 UI Toolkit \u5BF9\u8BDD\u6846\u66FF\u4EE3 Unity \u539F\u751F EditorUtility \u5BF9\u8BDD\u6846\u3002\u5173\u95ED\u540E\u5C06\u663E\u793A\u539F\u751F\u5BF9\u8BDD\u6846\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: "\u8BED\u8A00"
     tooltip: "\u66F4\u6539\u7F16\u8F91\u5668\u4E2D\u7684\u663E\u793A\u8BED\u8A00\u3002"

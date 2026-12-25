@@ -3,6 +3,8 @@
   "label.preferences.override_state_machine_inspector:tooltip": "Unity 標準の Animator ステートマシンインスペクターの代わりに UI Toolkit ビューを表示します。オフにすると標準のインスペクターに戻ります。",
   "label.preferences.override_prefab_overrides_window": "Prefab Overrides ウィンドウを上書き",
   "label.preferences.override_prefab_overrides_window:tooltip": "Unity 標準の Prefab Overrides ウィンドウと比較ビューを UI Toolkit ビューに置き換えます。オフにすると標準のウィンドウに戻ります。",
+  "label.preferences.override_native_dialogs": "Unity 標準ダイアログを置き換え",
+  "label.preferences.override_native_dialogs:tooltip": "Unity 標準の EditorUtility ダイアログをブロック式のカスタム UI Toolkit ダイアログに置き換えます。オフにすると標準ダイアログに戻ります。",
   "label.language": "言語",
   "label.language:tooltip": "エディターで表示言語を変更します。",
   "label.prefab_overrides.context_menu.select_in_scene": "シーンで選択",

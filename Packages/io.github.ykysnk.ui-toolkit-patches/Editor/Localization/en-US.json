@@ -3,6 +3,8 @@
   "label.preferences.override_state_machine_inspector:tooltip": "Replace Unity's native Animator state machine inspector with the UI Toolkit view. Turn this off to show the native inspector.",
   "label.preferences.override_prefab_overrides_window": "Override Prefab Overrides Window",
   "label.preferences.override_prefab_overrides_window:tooltip": "Replace Unity's native Prefab Overrides window and comparison view with UI Toolkit views. Turn this off to show the native windows.",
+  "label.preferences.override_native_dialogs": "Override Native Unity Dialogs",
+  "label.preferences.override_native_dialogs:tooltip": "Replace Unity's native EditorUtility dialogs with the blocking custom UI Toolkit dialog. Turn this off to show the native dialogs.",
   "label.language": "Language",
   "label.language:tooltip": "Change your target language in the editor.",
   "label.prefab_overrides.context_menu.select_in_scene": "Select in Scene",

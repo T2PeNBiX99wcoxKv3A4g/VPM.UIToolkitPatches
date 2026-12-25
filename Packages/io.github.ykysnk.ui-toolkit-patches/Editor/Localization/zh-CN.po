@@ -18,6 +18,12 @@ msgstr "覆盖 Prefab Overrides 窗口"
 msgid "label.preferences.override_prefab_overrides_window:tooltip"
 msgstr "使用 UI Toolkit 视图替代 Unity 原生的 Prefab Overrides 窗口和比较视图。关闭后将显示原生窗口。"
 
+msgid "label.preferences.override_native_dialogs"
+msgstr "覆盖 Unity 原生对话框"
+
+msgid "label.preferences.override_native_dialogs:tooltip"
+msgstr "使用阻塞式自定义 UI Toolkit 对话框替代 Unity 原生 EditorUtility 对话框。关闭后将显示原生对话框。"
+
 msgid "label.language"
 msgstr "语言"
 

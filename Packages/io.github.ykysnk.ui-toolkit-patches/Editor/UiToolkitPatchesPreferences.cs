@@ -12,6 +12,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string OverridePrefabOverridesWindowKey =
             "io.github.ykysnk.ui-toolkit-patches.override-prefab-overrides-window";
 
+        private const string OverrideNativeDialogsKey =
+            "io.github.ykysnk.ui-toolkit-patches.override-native-dialogs";
+
         internal static bool OverrideStateMachineInspector
         {
             get => EditorPrefs.GetBool(OverrideStateMachineInspectorKey, true);
@@ -22,6 +25,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             get => EditorPrefs.GetBool(OverridePrefabOverridesWindowKey, true);
             set => EditorPrefs.SetBool(OverridePrefabOverridesWindowKey, value);
+        }
+
+        internal static bool OverrideNativeDialogs
+        {
+            get => EditorPrefs.GetBool(OverrideNativeDialogsKey, false);
+            set => EditorPrefs.SetBool(OverrideNativeDialogsKey, value);
         }
 
         [SettingsProvider]
@@ -47,12 +56,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         OverridePrefabOverridesWindow);
                     if (EditorGUI.EndChangeCheck()) OverridePrefabOverridesWindow = overridesValue;
 
+                    var dialogsLabel = "label.preferences.override_native_dialogs".S();
+                    var dialogsTooltip = "label.preferences.override_native_dialogs:tooltip".S();
+                    EditorGUI.BeginChangeCheck();
+                    var dialogsValue = EditorGUILayout.ToggleLeft(new GUIContent(dialogsLabel, dialogsTooltip),
+                        OverrideNativeDialogs);
+                    if (EditorGUI.EndChangeCheck()) OverrideNativeDialogs = dialogsValue;
+
                     var localization = LocalizationHelper.For(typeof(UiToolkitPatchesPreferences));
                     if (localization.Languages.Count > 0) localization.SelectLanguageGUI();
                 },
                 keywords = new[]
                 {
-                    "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override"
+                    "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
+                    "Dialog", "Popup"
                 }
             };
         }

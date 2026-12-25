@@ -27,6 +27,11 @@ MonoBehaviour:
       UI Toolkit views. Turn this off to show the native windows.
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.preferences.override_native_dialogs
+    translate: Override Native Unity Dialogs
+    tooltip: Replace Unity's native EditorUtility dialogs with the blocking custom UI Toolkit dialog. Turn this off to show the native dialogs.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: Language
     tooltip: Change your target language in the editor.
