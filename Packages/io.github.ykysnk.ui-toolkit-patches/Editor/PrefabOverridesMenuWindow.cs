@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -68,10 +68,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var size = CalculateSize(items);
             if (size.x <= 0f || size.y <= 0f) return false;
 
-            var method = GetShowAsDropDownMethod();
             var locationType = ReflectionUtils.FindType(PrefabOverridesReflection.PopupLocationTypeName);
             var showModeType = ReflectionUtils.FindType("UnityEditor.ShowMode");
-            if (method == null || locationType == null || showModeType == null) return false;
+            if (locationType == null || showModeType == null) return false;
             if (!EnsureTemplates()) return false;
 
             var window = CreateInstance<PrefabOverridesMenuWindow>();
@@ -89,7 +88,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 locations.SetValue(Enum.Parse(locationType, "AboveAlignLeft"), 2);
                 locations.SetValue(Enum.Parse(locationType, "AboveAlignRight"), 3);
                 var mode = Enum.Parse(showModeType, "PopupMenu");
-                method.Invoke(window, new object[] { screenRect, size, locations, mode, true });
+                if (!Reflect.For(window).Method("ShowAsDropDown", screenRect, size, locations, mode, true)
+                        .TryInvoke(out _))
+                {
+                    Utils.LogWarning(nameof(PrefabOverridesMenuWindow),
+                        "Failed to show UI Toolkit dropdown window: EditorWindow.ShowAsDropDown was not found.");
+                    if (_active == window) _active = null;
+                    DestroyImmediate(window);
+                    return false;
+                }
+
                 return true;
             }
             catch (Exception e)
@@ -133,19 +141,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             return new Vector2(Mathf.Ceil(Mathf.Min(width, MaxWidth)), Mathf.Ceil(height));
-        }
-
-        private static MethodInfo? GetShowAsDropDownMethod()
-        {
-            foreach (var method in typeof(EditorWindow).GetMethods(
-                         BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-            {
-                if (method.Name != "ShowAsDropDown") continue;
-                var parameters = method.GetParameters();
-                if (parameters.Length == 5) return method;
-            }
-
-            return null;
         }
 
         private void Build(IReadOnlyList<Item> items)

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
@@ -185,7 +184,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var typeName = SessionState.GetString(ClipboardTypeKey, string.Empty);
             if (string.IsNullOrEmpty(typeName)) return null;
 
-            var type = Type.GetType(typeName, false);
+            var type = ReflectionUtils.FindType(typeName);
             return type != null && typeof(StateMachineBehaviour).IsAssignableFrom(type) && !type.IsAbstract
                 ? type
                 : null;

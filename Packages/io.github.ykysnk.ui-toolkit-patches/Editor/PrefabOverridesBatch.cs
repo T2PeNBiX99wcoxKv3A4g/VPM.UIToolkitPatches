@@ -1,9 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,45 +13,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 {
     internal static partial class PrefabOverridesReflection
     {
-        private static readonly MethodInfo? GetFileIdHintMethod =
-            typeof(Unsupported).GetMethod("GetFileIDHint",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        private delegate bool ReadFileContentBinaryDelegate(string path, out byte[]? content, out string? error);
 
-        private static readonly MethodInfo? GetOrGenerateFileIdHintMethod =
-            typeof(Unsupported).GetMethod("GetOrGenerateFileIDHint",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly ReadFileContentBinaryDelegate? ReadFileContentBinaryFunc =
+            CreateReadFileContentBinaryDelegate();
 
-        private static readonly MethodInfo? ReadFileContentBinaryMethod =
-            typeof(FileUtil).GetMethod("ReadFileContentBinary",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-
-        private static readonly MethodInfo? RegisterFileChangeUndoMethod =
-            typeof(Undo).GetMethod("RegisterFileChangeUndo",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-
-        private static readonly MethodInfo? GetCoupledComponentMethod =
-            typeof(Component).GetMethod("GetCoupledComponent",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-
-        private static readonly MethodInfo? GetRemovedComponentDependenciesMethod =
-            typeof(PrefabUtility).GetMethod("GetRemovedComponentDependencies",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-
-        private static readonly MethodInfo? GetAddedComponentDependenciesMethod =
-            typeof(PrefabUtility).GetMethod("GetAddedComponentDependencies",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-
-        private static readonly MethodInfo? RemoveRemovedComponentOverrideMethod =
-            typeof(PrefabUtility).GetMethod("RemoveRemovedComponentOverride",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-
-        private static readonly MethodInfo? RemoveRemovedComponentOverridesWhichAreInvalidMethod =
-            typeof(PrefabUtility).GetMethod("RemoveRemovedComponentOverridesWhichAreInvalid",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-
-        private static readonly MethodInfo? RemoveRemovedGameObjectOverridesWhichAreNullMethod =
-            typeof(PrefabUtility).GetMethod("RemoveRemovedGameObjectOverridesWhichAreNull",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        private static ReadFileContentBinaryDelegate? CreateReadFileContentBinaryDelegate()
+        {
+            try
+            {
+                return ReflectionWrapper.GetDelegate<ReadFileContentBinaryDelegate>(typeof(FileUtil),
+                    "ReadFileContentBinary", typeof(string), typeof(byte[]).MakeByRefType(),
+                    typeof(string).MakeByRefType());
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
 
         private sealed class RemovalBatchItem
         {
@@ -101,15 +80,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             out List<Component> dependencies)
         {
             dependencies = new List<Component>();
-            if (GetAddedComponentDependenciesMethod == null || component == null) return false;
+            if (component == null) return false;
             var operationType = ReflectionUtils.FindType("UnityEditor.PrefabUtility+OverrideOperation");
             if (operationType == null) return false;
             try
             {
                 var operation = Enum.Parse(operationType, "Apply");
-                var result = GetAddedComponentDependenciesMethod.Invoke(null,
-                    new object[] { component, operation });
-                if (result is IEnumerable enumerable)
+                var method = Reflect.For(typeof(PrefabUtility))
+                    .Method("GetAddedComponentDependencies", component, operation);
+                if (!method.Exists) return false;
+                if (method.Invoke() is IEnumerable enumerable)
                 {
                     foreach (var item in enumerable)
                         if (item is Component dependency && dependency != null) dependencies.Add(dependency);
@@ -295,9 +275,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             foreach (var handle in cleanedGameObjectHandles)
-                InvokeCleanup(RemoveRemovedGameObjectOverridesWhichAreNullMethod, handle);
+                InvokeCleanup("RemoveRemovedGameObjectOverridesWhichAreNull", handle);
             foreach (var handle in cleanedComponentHandles)
-                InvokeCleanup(RemoveRemovedComponentOverridesWhichAreInvalidMethod, handle);
+                InvokeCleanup("RemoveRemovedComponentOverridesWhichAreInvalid", handle);
 
             return true;
         }
@@ -306,7 +286,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             try
             {
-                return GetFileIdHintMethod?.Invoke(null, new object[] { obj }) is ulong hint ? hint : 0UL;
+                return Reflect.For(typeof(Unsupported)).Method("GetFileIDHint", obj)
+                    .TryInvoke<ulong>(out var hint) ? hint : 0UL;
             }
             catch (Exception)
             {
@@ -318,7 +299,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             try
             {
-                return GetOrGenerateFileIdHintMethod?.Invoke(null, new object[] { obj }) is ulong hint ? hint : 0UL;
+                return Reflect.For(typeof(Unsupported)).Method("GetOrGenerateFileIDHint", obj)
+                    .TryInvoke<ulong>(out var hint) ? hint : 0UL;
             }
             catch (Exception)
             {
@@ -348,7 +330,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             try
             {
-                return GetCoupledComponentMethod?.Invoke(component, null) as Component;
+                return Reflect.For(component).Method("GetCoupledComponent").TryInvoke<Component>(out var coupled)
+                    ? coupled
+                    : null;
             }
             catch (Exception)
             {
@@ -360,17 +344,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             GameObject instanceGameObject, out List<Component> dependencies)
         {
             dependencies = new List<Component>();
-            if (GetRemovedComponentDependenciesMethod == null || assetComponent == null ||
-                instanceGameObject == null)
-                return false;
+            if (assetComponent == null || instanceGameObject == null) return false;
             var operationType = ReflectionUtils.FindType("UnityEditor.PrefabUtility+OverrideOperation");
             if (operationType == null) return false;
             try
             {
                 var operation = Enum.Parse(operationType, "Apply");
-                var result = GetRemovedComponentDependenciesMethod.Invoke(null,
-                    new object[] { assetComponent, instanceGameObject, operation });
-                if (result is IEnumerable enumerable)
+                var method = Reflect.For(typeof(PrefabUtility))
+                    .Method("GetRemovedComponentDependencies", assetComponent, instanceGameObject, operation);
+                if (!method.Exists) return false;
+                if (method.Invoke() is IEnumerable enumerable)
                 {
                     foreach (var item in enumerable)
                         if (item is Component dependency && dependency != null) dependencies.Add(dependency);
@@ -386,13 +369,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static byte[]? ReadFileContentBinary(string assetPath)
         {
-            if (ReadFileContentBinaryMethod == null || string.IsNullOrEmpty(assetPath)) return null;
+            if (ReadFileContentBinaryFunc == null || string.IsNullOrEmpty(assetPath)) return null;
             try
             {
-                var arguments = new object?[] { assetPath, null, null };
-                return ReadFileContentBinaryMethod.Invoke(null, arguments) is bool ok && ok
-                    ? arguments[1] as byte[]
-                    : null;
+                return ReadFileContentBinaryFunc(assetPath, out var content, out _) ? content : null;
             }
             catch (Exception)
             {
@@ -402,13 +382,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static void RegisterFileChangeUndo(string assetPath, byte[]? before)
         {
-            if (before == null || RegisterFileChangeUndoMethod == null) return;
+            if (before == null) return;
             var after = ReadFileContentBinary(assetPath);
             if (after == null) return;
             try
             {
                 var guid = AssetDatabase.GUIDFromAssetPath(assetPath);
-                RegisterFileChangeUndoMethod.Invoke(null, new object[] { guid, before, after });
+                Reflect.For(typeof(Undo)).Method("RegisterFileChangeUndo", guid, before, after)
+                    .TryInvoke(out _);
             }
             catch (Exception)
             {
@@ -421,7 +402,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             try
             {
-                RemoveRemovedComponentOverrideMethod?.Invoke(null, new object[] { instanceGameObject, assetComponent });
+                Reflect.For(typeof(PrefabUtility))
+                    .Method("RemoveRemovedComponentOverride", instanceGameObject, assetComponent)
+                    .TryInvoke(out _);
             }
             catch (Exception)
             {
@@ -429,12 +412,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private static void InvokeCleanup(MethodInfo? method, Object handle)
+        private static void InvokeCleanup(string methodName, Object handle)
         {
-            if (method == null || handle == null) return;
+            if (string.IsNullOrEmpty(methodName) || handle == null) return;
             try
             {
-                method.Invoke(null, new object[] { handle });
+                Reflect.For(typeof(PrefabUtility)).Method(methodName, handle).TryInvoke(out _);
             }
             catch (Exception)
             {

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using io.github.ykysnk.utils;
@@ -40,11 +39,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         [UsedImplicitly]
         private sealed class DisplayDialog : PatchMethod<DisplayDialog>
         {
-            private static readonly MethodInfo? Target =
-                ReflectionUtils.GetDeclaredMethods(typeof(EditorUtility))
-                    .FirstOrDefault(method => method.IsPublic &&
-                                              method.Name == nameof(EditorUtility.DisplayDialog) &&
-                                              method.GetParameters().Length == 4);
+            private static readonly MethodInfo? Target = FindTarget();
+
+            private static MethodInfo? FindTarget()
+            {
+                try
+                {
+                    return ReflectionWrapper.GetMethod(typeof(EditorUtility),
+                        nameof(EditorUtility.DisplayDialog), typeof(string), typeof(string), typeof(string),
+                        typeof(string));
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            }
 
             public override string QualifiedName => $"{EditorUtilityPatches.Instance.QualifiedName}.display-dialog";
             public override MethodInfo? TargetMethod => Target;
@@ -103,11 +112,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         [UsedImplicitly]
         private sealed class DisplayDialogComplex : PatchMethod<DisplayDialogComplex>
         {
-            private static readonly MethodInfo? Target =
-                ReflectionUtils.GetDeclaredMethods(typeof(EditorUtility))
-                    .FirstOrDefault(method => method.IsPublic &&
-                                              method.Name == nameof(EditorUtility.DisplayDialogComplex) &&
-                                              method.GetParameters().Length == 5);
+            private static readonly MethodInfo? Target = FindTarget();
+
+            private static MethodInfo? FindTarget()
+            {
+                try
+                {
+                    return ReflectionWrapper.GetMethod(typeof(EditorUtility),
+                        nameof(EditorUtility.DisplayDialogComplex), typeof(string), typeof(string), typeof(string),
+                        typeof(string), typeof(string));
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            }
 
             public override string QualifiedName =>
                 $"{EditorUtilityPatches.Instance.QualifiedName}.display-dialog-complex";

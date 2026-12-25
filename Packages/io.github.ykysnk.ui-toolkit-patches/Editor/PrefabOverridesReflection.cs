@@ -1,8 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
@@ -33,39 +31,36 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static readonly Type? WindowStylesType = ReflectionUtils.FindType(WindowStylesTypeName);
         internal static readonly Type? ComparisonViewStylesType = ReflectionUtils.FindType(ComparisonViewStylesTypeName);
-        private static readonly MethodInfo? IsObjectOverrideAllDefaultMethod =
-            typeof(PrefabUtility).GetMethod("IsObjectOverrideAllDefaultOverridesComparedToOriginalSource",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-        private static readonly MethodInfo? HasApplicableObjectOverridesForTargetMethod =
-            typeof(PrefabUtility).GetMethod("HasApplicableObjectOverridesForTarget",
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-        private static readonly MethodInfo? L10nTrMethod = FindL10nTrMethod();
         private static readonly Func<UnityEngine.Object, bool>? IsObjectOverrideAllDefault =
-            IsObjectOverrideAllDefaultMethod != null
-                ? Delegate.CreateDelegate(typeof(Func<UnityEngine.Object, bool>),
-                    IsObjectOverrideAllDefaultMethod) as Func<UnityEngine.Object, bool>
-                : null;
+            CreateDelegate<Func<UnityEngine.Object, bool>>(typeof(PrefabUtility),
+                "IsObjectOverrideAllDefaultOverridesComparedToOriginalSource", typeof(UnityEngine.Object));
         private static readonly Func<UnityEngine.Object, UnityEngine.Object, bool, bool>?
             HasApplicableObjectOverridesForTarget =
-                HasApplicableObjectOverridesForTargetMethod != null
-                    ? Delegate.CreateDelegate(
-                        typeof(Func<UnityEngine.Object, UnityEngine.Object, bool, bool>),
-                        HasApplicableObjectOverridesForTargetMethod) as
-                        Func<UnityEngine.Object, UnityEngine.Object, bool, bool>
-                    : null;
-        private static readonly Func<string, string>? L10nTr =
-            L10nTrMethod != null
-                ? Delegate.CreateDelegate(typeof(Func<string, string>), L10nTrMethod) as Func<string, string>
-                : null;
+                CreateDelegate<Func<UnityEngine.Object, UnityEngine.Object, bool, bool>>(typeof(PrefabUtility),
+                    "HasApplicableObjectOverridesForTarget", typeof(UnityEngine.Object), typeof(UnityEngine.Object),
+                    typeof(bool));
+        private static readonly Func<string, string>? L10nTr = CreateL10nTrDelegate();
         private static StyleSheet? _dropdownStyleSheet;
         private static bool _dropdownStyleWarningLogged;
 
-        private static MethodInfo? FindL10nTrMethod()
+        private static TDelegate? CreateDelegate<TDelegate>(Type? type, string methodName,
+            params Type[] parameterTypes) where TDelegate : Delegate
+        {
+            if (type == null) return null;
+            try
+            {
+                return ReflectionWrapper.GetDelegate<TDelegate>(type, methodName, parameterTypes);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private static Func<string, string>? CreateL10nTrDelegate()
         {
             var type = ReflectionUtils.FindType("UnityEditor.L10n");
-            return type?.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-                .FirstOrDefault(m => m.Name == "Tr" && m.GetParameters().Length == 1 &&
-                                     m.GetParameters()[0].ParameterType == typeof(string));
+            return CreateDelegate<Func<string, string>>(type, "Tr", typeof(string));
         }
 
         internal static GUIContent StyleContent(Type? stylesType, string fieldName, string fallback)
@@ -95,12 +90,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static bool TryCreatePopup(Type? type, out PopupWindowContent? popup, params object?[] args)
         {
+            if (ReflectionUtils.TryInstantiate<PopupWindowContent>(type, args, out var created) &&
+                created != null)
+            {
+                popup = created;
+                return true;
+            }
+
             popup = null;
-            if (type == null) return false;
-            popup = Activator.CreateInstance(type,
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public |
-                System.Reflection.BindingFlags.NonPublic, null, args, null) as PopupWindowContent;
-            return popup != null;
+            return false;
         }
 
         internal static bool IsPopupWindowWithoutFocusVisible()
@@ -813,26 +811,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (string.IsNullOrEmpty(assetPath)) return false;
             try
             {
-                MethodInfo? method = null;
-                var saveVerbType = typeof(PrefabUtility).GetNestedType("SaveVerb",
-                    BindingFlags.Public | BindingFlags.NonPublic);
+                var saveVerbType = ReflectionUtils.FindType("UnityEditor.PrefabUtility+SaveVerb");
                 if (saveVerbType == null) return true;
-                foreach (var candidate in typeof(PrefabUtility).GetMethods(
-                             BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
-                {
-                    if (candidate.Name != "PromptAndCheckoutPrefabIfNeeded") continue;
-                    var parameters = candidate.GetParameters();
-                    if (parameters.Length != 2 ||
-                        parameters[0].ParameterType != typeof(string) ||
-                        parameters[1].ParameterType != saveVerbType)
-                        continue;
-                    method = candidate;
-                    break;
-                }
-
-                if (method == null) return true;
                 var saveVerb = Enum.Parse(saveVerbType, "Apply");
-                return method.Invoke(null, new object[] { assetPath, saveVerb }) is bool result && result;
+                var method = Reflect.For(typeof(PrefabUtility))
+                    .Method("PromptAndCheckoutPrefabIfNeeded", assetPath, saveVerb);
+                if (!method.Exists) return true;
+                return method.TryInvoke<bool>(out var result) && result;
             }
             catch (Exception e)
             {
