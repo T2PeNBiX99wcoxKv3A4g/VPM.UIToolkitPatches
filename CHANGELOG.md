@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.7.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.6.1..0.7.0) - 2026-12-25
+
+### 🚜 Refactor
+
+- Route prefab overrides reflection through utils - ([ab25540](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ab25540475767344c8cb16c3f6367e1616afd69a))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.7.0 - ([8bc3214](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8bc3214e3841f10de1ab2a907524412cfe60c375))
+- Require utils 1.16 and sync patches with preferences - ([3d9ec59](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/3d9ec59ec09ad76b927f37fe55f3de2eb482bf99))
+
+### Action
+
+- Update `CHANGELOG.md` - ([6e18c81](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/6e18c812452f825a07ae02e249f5056cba1161c5))
+
+
 ## [0.6.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.6.0..0.6.1) - 2026-12-25
 
 ### ⚙️ Miscellaneous Tasks
