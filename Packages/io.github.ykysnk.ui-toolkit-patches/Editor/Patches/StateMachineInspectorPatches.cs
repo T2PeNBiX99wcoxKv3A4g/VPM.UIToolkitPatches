@@ -16,6 +16,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
     /// </summary>
     internal class StateMachineInspectorPatches : Patch<StateMachineInspectorPatches>
     {
+        public override bool Enabled => UiToolkitPatchesPreferences.OverrideStateMachineInspector;
+
         protected override void Execute(Harmony harmony)
         {
         }

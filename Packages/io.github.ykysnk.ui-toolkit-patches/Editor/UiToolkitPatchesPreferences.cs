@@ -1,4 +1,5 @@
 using io.github.ykysnk.Localization.Editor;
+using io.github.ykysnk.UIToolkitPatches.Editor.Patches;
 using UnityEditor;
 using UnityEngine;
 
@@ -18,19 +19,34 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         internal static bool OverrideStateMachineInspector
         {
             get => EditorPrefs.GetBool(OverrideStateMachineInspectorKey, true);
-            set => EditorPrefs.SetBool(OverrideStateMachineInspectorKey, value);
+            set
+            {
+                if (EditorPrefs.GetBool(OverrideStateMachineInspectorKey, true) == value) return;
+                EditorPrefs.SetBool(OverrideStateMachineInspectorKey, value);
+                Loader.SyncPatches();
+            }
         }
 
         internal static bool OverridePrefabOverridesWindow
         {
             get => EditorPrefs.GetBool(OverridePrefabOverridesWindowKey, true);
-            set => EditorPrefs.SetBool(OverridePrefabOverridesWindowKey, value);
+            set
+            {
+                if (EditorPrefs.GetBool(OverridePrefabOverridesWindowKey, true) == value) return;
+                EditorPrefs.SetBool(OverridePrefabOverridesWindowKey, value);
+                Loader.SyncPatches();
+            }
         }
 
         internal static bool OverrideNativeDialogs
         {
             get => EditorPrefs.GetBool(OverrideNativeDialogsKey, false);
-            set => EditorPrefs.SetBool(OverrideNativeDialogsKey, value);
+            set
+            {
+                if (EditorPrefs.GetBool(OverrideNativeDialogsKey, false) == value) return;
+                EditorPrefs.SetBool(OverrideNativeDialogsKey, value);
+                Loader.SyncPatches();
+            }
         }
 
         [SettingsProvider]

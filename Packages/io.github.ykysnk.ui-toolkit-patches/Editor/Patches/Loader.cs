@@ -8,14 +8,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
 {
     public class Loader : PatchLoader<Loader>
     {
+        private static Loader? _active;
+
         public override string QualifiedName => "io.github.ykysnk.ui-toolkit-patches.patches";
         public override string DisplayName => "UI Toolkit Patches";
 
         public override void Load(Harmony harmony)
         {
+            _active = this;
             Run(StateMachineInspectorPatches.Instance);
             Run(PrefabOverridesPatches.Instance);
             Run(EditorUtilityPatches.Instance);
         }
+
+        public override void Unload(Harmony harmony)
+        {
+            if (ReferenceEquals(_active, this)) _active = null;
+        }
+
+        internal static void SyncPatches() => _active?.Sync();
     }
 }

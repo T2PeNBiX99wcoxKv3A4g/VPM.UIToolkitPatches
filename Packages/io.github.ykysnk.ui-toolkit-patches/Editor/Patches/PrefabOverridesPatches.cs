@@ -22,6 +22,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         private static bool _unusedOverridesFallbackLogged;
         private static bool _applyMenuFilterWarningLogged;
 
+        public override bool Enabled => UiToolkitPatchesPreferences.OverridePrefabOverridesWindow;
+
         protected override void Execute(Harmony harmony)
         {
         }

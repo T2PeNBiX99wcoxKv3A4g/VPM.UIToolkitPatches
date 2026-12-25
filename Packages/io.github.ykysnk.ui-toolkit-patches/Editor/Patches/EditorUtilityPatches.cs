@@ -23,6 +23,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
 
         public override string QualifiedName => "io.github.ykysnk.ui-toolkit-patches.editor-utility-dialogs";
         public override string DisplayName => "UI Toolkit Patches / Native Unity dialogs";
+        public override bool Enabled => UiToolkitPatchesPreferences.OverrideNativeDialogs;
 
         protected override void Execute(Harmony harmony)
         {
