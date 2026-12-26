@@ -63,17 +63,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 var targetSeconds = 1.0 / UiToolkitPatchesPreferences.EditorUpdateRateLimitHz;
                 var elapsedSeconds = (now - _lastTickTimestamp) / (double)Stopwatch.Frequency;
-                var remainingTicks = (long)((targetSeconds - elapsedSeconds) * Stopwatch.Frequency);
-                if (remainingTicks > 0)
-                {
-                    var targetTimestamp = now + remainingTicks;
-                    while (Stopwatch.GetTimestamp() < targetTimestamp)
-                    {
-                        if (ShouldSkip()) break;
-                        // Thread.Sleep(1) yields the CPU; the loop stops as soon as the target is reached.
-                        Thread.Sleep(1);
-                    }
-                }
+                var remainingMs = (targetSeconds - elapsedSeconds) * 1000.0;
+                // One coarse sleep per frame instead of a 1 ms sleep loop: with timeBeginPeriod(1) Sleep(ms)
+                // lands within a millisecond and avoids ~1000 main-thread wakeups per second.
+                var sleepMs = (int)remainingMs;
+                if (sleepMs > 0) Thread.Sleep(sleepMs);
             }
 
             _lastTickTimestamp = Stopwatch.GetTimestamp();
