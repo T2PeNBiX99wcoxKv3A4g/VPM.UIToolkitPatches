@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.7.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.7.0..0.7.1) - 2026-12-26
+
+### 🐛 Bug Fixes
+
+- Keep IMGUI comparison area height stable across passes - ([20d38e5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/20d38e52e809613e65e90afc5964b8d93094be64))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.7.1 - ([2b8f3d5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/2b8f3d59f0bb2a733e7952ee17aa8134d0b0f5a3))
+- Update project manifest dependencies - ([41334dc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/41334dc787ac8bcc7004f4e6e23d5a3cd81de5e5))
+
+### Action
+
+- Update `CHANGELOG.md` - ([69ab708](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/69ab7089f5f8d70ce290fd735ce9cd9e1ca89396))
+
+
 ## [0.7.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.6.1..0.7.0) - 2026-12-25
 
 ### 🚜 Refactor
