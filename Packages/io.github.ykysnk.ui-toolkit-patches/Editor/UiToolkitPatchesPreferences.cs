@@ -37,6 +37,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string ThrottleModularAvatarArmatureLockKey =
             "io.github.ykysnk.ui-toolkit-patches.throttle-modular-avatar-armature-lock";
 
+        private const string ThrottleNdmfPropertyMonitorKey =
+            "io.github.ykysnk.ui-toolkit-patches.throttle-ndmf-property-monitor";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         private const int MinAutoCleanupIntervalSeconds = 15;
         private const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -54,6 +57,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _limitEditorUpdateRate;
         private static int _editorUpdateRateLimitHz;
         private static bool _throttleModularAvatarArmatureLock;
+        private static bool _throttleNdmfPropertyMonitor;
 
         static UiToolkitPatchesPreferences()
         {
@@ -76,6 +80,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 MinEditorUpdateRateLimitHz, MaxEditorUpdateRateLimitHz);
             _throttleModularAvatarArmatureLock =
                 EditorPrefs.GetBool(ThrottleModularAvatarArmatureLockKey, false);
+            _throttleNdmfPropertyMonitor =
+                EditorPrefs.GetBool(ThrottleNdmfPropertyMonitorKey, false);
         }
 
         internal static bool OverrideStateMachineInspector
@@ -196,6 +202,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        internal static bool ThrottleNdmfPropertyMonitor
+        {
+            get => _throttleNdmfPropertyMonitor;
+            set
+            {
+                if (_throttleNdmfPropertyMonitor == value) return;
+                _throttleNdmfPropertyMonitor = value;
+                EditorPrefs.SetBool(ThrottleNdmfPropertyMonitorKey, value);
+                Loader.SyncPatches();
+            }
+        }
+
         [SettingsProvider]
         internal static SettingsProvider CreateSettingsProvider()
         {
@@ -276,6 +294,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         ThrottleModularAvatarArmatureLock);
                     if (EditorGUI.EndChangeCheck()) ThrottleModularAvatarArmatureLock = armatureLockValue;
 
+                    var propertyMonitorLabel = "label.preferences.throttle_ndmf_property_monitor".S();
+                    var propertyMonitorTooltip = "label.preferences.throttle_ndmf_property_monitor:tooltip".S();
+                    EditorGUI.BeginChangeCheck();
+                    var propertyMonitorValue = EditorGUILayout.ToggleLeft(
+                        new GUIContent(propertyMonitorLabel, propertyMonitorTooltip), ThrottleNdmfPropertyMonitor);
+                    if (EditorGUI.EndChangeCheck()) ThrottleNdmfPropertyMonitor = propertyMonitorValue;
+
                     var rateLimitLabel = "label.preferences.limit_editor_update_rate".S();
                     var rateLimitTooltip = "label.preferences.limit_editor_update_rate:tooltip".S();
                     EditorGUI.BeginChangeCheck();
@@ -301,7 +326,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 keywords = new[]
                 {
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
-                    "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Armature Lock", "Update Loop"
+                    "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Armature Lock", "NDMF",
+                    "Property Monitor", "Update Loop"
                 }
             };
         }

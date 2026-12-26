@@ -34,7 +34,7 @@ msgid "label.preferences.auto_cleanup_interval"
 msgstr "クリーンアップ間隔（秒）"
 
 msgid "label.preferences.auto_cleanup_interval:tooltip"
-msgstr "未使用アセットの自動クリーンアップ間隔（秒、15〜3600）。"
+msgstr "未使用アセットの自動クリーンアップ間隔（秒、15〜3600）。クリーンアップで解放されたメモリが 16 MB 未満の場合、自動間隔は最大 4 倍（上限 3600 秒）まで延長されます。大規模プロジェクトでは UnloadUnusedAssetsImmediate のメインスレッド走査に 300〜500 ms かかるためです。手動クリーンアップまたは十分なメモリ解放でリセットされます。"
 
 msgid "label.preferences.cleanup_unused_assets_now"
 msgstr "今すぐエディターメモリをクリーンアップ"
@@ -71,6 +71,12 @@ msgstr "Modular Avatar アーマチュアロックを制限"
 
 msgid "label.preferences.throttle_modular_avatar_armature_lock:tooltip"
 msgstr "Modular Avatar のアーマチュアロック更新を毎エディター更新ではなく 1 秒に最大 30 回に制限します。マージされたアーマチュアが多いアバターでの毎フレーム CPU と Burst ジョブの負荷を減らします。編集中はロックされたプレビューの変形が最大 33 ms 遅れる場合があります。"
+
+msgid "label.preferences.throttle_ndmf_property_monitor"
+msgstr "NDMF プロパティモニターを制限"
+
+msgid "label.preferences.throttle_ndmf_property_monitor:tooltip"
+msgstr "NDMF の PropertyMonitor によるオブジェクト再チェックを、毎エディター更新ではなく 1 秒に最大 30 回に制限します。NDMF プレビュー有効時、このモニターは毎フレーム多数のオブジェクトを走査します（Kipfel で約 2 ms/フレーム）。CPU 負荷を減らしますが、プレビューへのプロパティ変更反映が最大 33 ms 遅れる場合があります。"
 
 msgid "label.language"
 msgstr "言語"

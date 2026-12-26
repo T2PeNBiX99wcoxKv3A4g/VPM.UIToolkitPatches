@@ -18,6 +18,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const double PressureCheckIntervalSeconds = 5.0;
         private const double PressureCooldownSeconds = 30.0;
         private const long PressureGrowthBytes = 256L * 1048576L;
+        private const long LowYieldThresholdBytes = 16L * 1048576L;
+        private const int MaxLowYieldBackoffShift = 2;
+        private const int MaxEffectiveIntervalSeconds = 3600;
 
         private static double _nextCleanupAt;
         private static double _nextPressureCheckAt;
@@ -25,6 +28,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static long _lastAllocatedAfterCleanup = -1;
         private static bool _trimFailureLogged;
         private static bool _subscribed;
+        private static int _lowYieldCleanupCount;
 
         static EditorMemoryMaintenance()
         {
@@ -59,7 +63,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             _nextCleanupAt = 0;
             _nextPressureCheckAt = 0;
+            _lowYieldCleanupCount = 0;
             _lastAllocatedAfterCleanup = Profiler.GetTotalAllocatedMemoryLong();
+        }
+
+        private static int GetEffectiveIntervalSeconds()
+        {
+            var interval = UiToolkitPatchesPreferences.AutoCleanupIntervalSeconds;
+            if (_lowYieldCleanupCount <= 0) return interval;
+            var factor = 1 << Mathf.Min(_lowYieldCleanupCount, MaxLowYieldBackoffShift);
+            return Mathf.Min(interval * factor, MaxEffectiveIntervalSeconds);
         }
 
         private static void OnEditorUpdate()
@@ -73,7 +86,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var now = EditorApplication.timeSinceStartup;
             if (_nextCleanupAt <= 0)
-                _nextCleanupAt = now + UiToolkitPatchesPreferences.AutoCleanupIntervalSeconds;
+                _nextCleanupAt = now + GetEffectiveIntervalSeconds();
             if (_nextPressureCheckAt <= 0)
                 _nextPressureCheckAt = now;
 
@@ -86,7 +99,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (allocated >= thresholdBytes && allocated - _lastAllocatedAfterCleanup >= PressureGrowthBytes &&
                     now - _lastCleanupAt >= PressureCooldownSeconds && !IsBusy())
                 {
-                    _nextCleanupAt = now + UiToolkitPatchesPreferences.AutoCleanupIntervalSeconds;
+                    _nextCleanupAt = now + GetEffectiveIntervalSeconds();
                     CleanupNow(false);
                     return;
                 }
@@ -100,7 +113,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            _nextCleanupAt = now + UiToolkitPatchesPreferences.AutoCleanupIntervalSeconds;
+            _nextCleanupAt = now + GetEffectiveIntervalSeconds();
             CleanupNow(false);
         }
 
@@ -142,6 +155,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             _lastCleanupAt = EditorApplication.timeSinceStartup;
             _lastAllocatedAfterCleanup = Profiler.GetTotalAllocatedMemoryLong();
+
+            // UnloadUnusedAssetsImmediate scans the whole loaded object set on the main thread (~350 ms in Kipfel
+            // even when it releases almost nothing), so automatic cleanup backs off when it frees little memory.
+            if (log || allocatedBefore - _lastAllocatedAfterCleanup >= LowYieldThresholdBytes)
+            {
+                _lowYieldCleanupCount = 0;
+            }
+            else if (_lowYieldCleanupCount < MaxLowYieldBackoffShift)
+            {
+                _lowYieldCleanupCount++;
+            }
 
             if (!log) return;
 

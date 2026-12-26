@@ -34,7 +34,7 @@ msgid "label.preferences.auto_cleanup_interval"
 msgstr "清理間隔（秒）"
 
 msgid "label.preferences.auto_cleanup_interval:tooltip"
-msgstr "自動清理未使用資源的間隔秒數（15-3600）。"
+msgstr "自動清理未使用資源的間隔秒數（15-3600）。若一次清理釋放少於 16 MB，自動間隔最多延長至 4 倍（上限 3600 秒），因為在大專案中 UnloadUnusedAssetsImmediate 的主執行緒掃描仍需 300-500 毫秒；手動清理或釋放足夠記憶體後會重設。"
 
 msgid "label.preferences.cleanup_unused_assets_now"
 msgstr "立即清理編輯器記憶體"
@@ -71,6 +71,12 @@ msgstr "限制 Modular Avatar 骨架鎖定"
 
 msgid "label.preferences.throttle_modular_avatar_armature_lock:tooltip"
 msgstr "將 Modular Avatar 的骨架鎖定更新限制為每秒最多 30 次，而不是每個編輯器更新都執行。可減少包含大量合併骨架的 Avatar 的每影格 CPU 與 Burst 作業開銷；編輯時鎖定預覽變換可能延遲最多 33 毫秒。"
+
+msgid "label.preferences.throttle_ndmf_property_monitor"
+msgstr "限制 NDMF 屬性監視器"
+
+msgid "label.preferences.throttle_ndmf_property_monitor:tooltip"
+msgstr "將 NDMF 的 PropertyMonitor 物件複查限制為每秒最多 30 次，而不是每個編輯器更新都執行。啟用 NDMF 預覽時，該監視器每影格都會走訪數百個物件（在 Kipfel 中約 2 毫秒/影格）；限制頻率可降低 CPU 佔用，但預覽屬性變更可能延遲最多 33 毫秒。"
 
 msgid "label.language"
 msgstr "語言"

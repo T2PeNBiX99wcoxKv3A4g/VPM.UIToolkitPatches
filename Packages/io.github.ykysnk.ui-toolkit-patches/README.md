@@ -21,7 +21,7 @@ or newer.
 | Prefab Overrides Window | A UI Toolkit view in place of Unity's Prefab Overrides window |
 | Prefab Comparison | Source and override columns, Revert and Apply in the override comparison popup |
 | Preferences | Switches for overrides, memory cleanup options and the language selector |
-| Memory maintenance | Periodic and manual unused-asset cleanup for large projects |
+| Memory maintenance | Periodic and manual unused-asset cleanup, armature-lock and NDMF preview throttles |
 
 ### Animator State Machine Inspector
 
@@ -55,15 +55,21 @@ Performance and memory options (all disabled by default):
 
 - **Auto Unload Unused Assets** (default off, interval default 120 seconds): when enabled, periodically calls
   `EditorUtility.UnloadUnusedAssetsImmediate(true)` while the editor is idle, skipped while compiling, importing,
-  playing or building. A memory-pressure check every 5 seconds also runs cleanup when allocated memory is above the
-  threshold (default 2048 MB) and has grown by at least 256 MB since the last cleanup, with a 30 second cooldown.
-  A **Clean Up Editor Memory Now** button (and `Tools > UI Toolkit Patches > Clean Up Editor Memory` menu) is always
-  available and runs a full managed garbage collection on demand.
+  playing or building. When a cleanup frees less than 16 MB, the automatic interval backs off up to 4x (capped at
+  3600 seconds), because on a large project each call still scans the loaded objects for ~350 ms on the main thread
+  even when it releases almost nothing. A memory-pressure check every 5 seconds also runs cleanup when allocated
+  memory is above the threshold (default 2048 MB) and has grown by at least 256 MB since the last cleanup, with a
+  30 second cooldown. A **Clean Up Editor Memory Now** button (and `Tools > UI Toolkit Patches > Clean Up Editor
+  Memory` menu) is always available and runs a full managed garbage collection on demand.
 - **Trim Working Set After Cleanup (Windows)** (default off): calls `SetProcessWorkingSetSize(-1, -1)` after
   cleanup to page out unused working-set pages; lowers reported memory but can briefly reload pages from disk.
 - **Throttle Modular Avatar Armature Lock** (default off): runs Modular Avatar's armature-lock editor update at
   30 Hz instead of every editor tick, reducing per-frame CPU and Burst job scheduling on avatars with many merged
   armatures (measured ~0.44 ms/frame in Kipfel; preview transforms may lag up to 33 ms).
+- **Throttle NDMF Property Monitor** (default off): runs NDMF's `PropertyMonitor.CheckAllObjects` recheck at 30 Hz
+  instead of every editor update. While an NDMF preview is active this monitor walks every registered object
+  (~385 in Kipfel) and fires its listeners on each focused frame (measured ~2 ms/frame); throttling saves that CPU
+  while preview property changes may lag up to 33 ms.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped

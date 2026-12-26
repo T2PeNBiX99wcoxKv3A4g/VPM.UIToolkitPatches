@@ -20,6 +20,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             Run(PrefabOverridesPatches.Instance);
             Run(EditorUtilityPatches.Instance);
             Run(ArmatureLockThrottlePatches.Instance);
+            Run(NdmfPropertyMonitorThrottlePatches.Instance);
         }
 
         public override void Unload(Harmony harmony)
