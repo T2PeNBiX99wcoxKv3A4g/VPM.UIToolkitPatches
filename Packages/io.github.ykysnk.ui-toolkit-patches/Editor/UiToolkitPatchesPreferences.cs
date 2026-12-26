@@ -28,9 +28,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string TrimWorkingSetAfterCleanupKey =
             "io.github.ykysnk.ui-toolkit-patches.trim-working-set-after-cleanup";
 
-        private const string ThrottleYgdrAnimatorPollingKey =
-            "io.github.ykysnk.ui-toolkit-patches.throttle-ygdr-animator-polling";
-
         private const string ThrottleIconGeneratorTickKey =
             "io.github.ykysnk.ui-toolkit-patches.throttle-icon-generator-tick";
 
@@ -85,10 +82,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static bool AutoCleanupUnusedAssets
         {
-            get => EditorPrefs.GetBool(AutoCleanupUnusedAssetsKey, true);
+            get => EditorPrefs.GetBool(AutoCleanupUnusedAssetsKey, false);
             set
             {
-                if (EditorPrefs.GetBool(AutoCleanupUnusedAssetsKey, true) == value) return;
+                if (EditorPrefs.GetBool(AutoCleanupUnusedAssetsKey, false) == value) return;
                 EditorPrefs.SetBool(AutoCleanupUnusedAssetsKey, value);
                 EditorMemoryMaintenance.ResetTimer();
             }
@@ -132,23 +129,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        internal static bool ThrottleYgdrAnimatorPolling
-        {
-            get => EditorPrefs.GetBool(ThrottleYgdrAnimatorPollingKey, true);
-            set
-            {
-                if (EditorPrefs.GetBool(ThrottleYgdrAnimatorPollingKey, true) == value) return;
-                EditorPrefs.SetBool(ThrottleYgdrAnimatorPollingKey, value);
-                Loader.SyncPatches();
-            }
-        }
-
         internal static bool ThrottleIconGeneratorTick
         {
-            get => EditorPrefs.GetBool(ThrottleIconGeneratorTickKey, true);
+            get => EditorPrefs.GetBool(ThrottleIconGeneratorTickKey, false);
             set
             {
-                if (EditorPrefs.GetBool(ThrottleIconGeneratorTickKey, true) == value) return;
+                if (EditorPrefs.GetBool(ThrottleIconGeneratorTickKey, false) == value) return;
                 EditorPrefs.SetBool(ThrottleIconGeneratorTickKey, value);
                 Loader.SyncPatches();
             }
@@ -156,10 +142,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static bool LimitEditorUpdateRate
         {
-            get => EditorPrefs.GetBool(LimitEditorUpdateRateKey, true);
+            get => EditorPrefs.GetBool(LimitEditorUpdateRateKey, false);
             set
             {
-                if (EditorPrefs.GetBool(LimitEditorUpdateRateKey, true) == value) return;
+                if (EditorPrefs.GetBool(LimitEditorUpdateRateKey, false) == value) return;
                 EditorPrefs.SetBool(LimitEditorUpdateRateKey, value);
                 EditorUpdateRateLimiter.Reset();
             }
@@ -252,13 +238,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                     EditorGUILayout.Space();
 
-                    var ygdrLabel = "label.preferences.throttle_ygdr_animator_polling".S();
-                    var ygdrTooltip = "label.preferences.throttle_ygdr_animator_polling:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var ygdrValue = EditorGUILayout.ToggleLeft(new GUIContent(ygdrLabel, ygdrTooltip),
-                        ThrottleYgdrAnimatorPolling);
-                    if (EditorGUI.EndChangeCheck()) ThrottleYgdrAnimatorPolling = ygdrValue;
-
                     var iconTickLabel = "label.preferences.throttle_icon_generator_tick".S();
                     var iconTickTooltip = "label.preferences.throttle_icon_generator_tick:tooltip".S();
                     EditorGUI.BeginChangeCheck();
@@ -291,7 +270,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 keywords = new[]
                 {
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
-                    "Dialog", "Popup", "Performance", "Memory", "Cleanup", "YGDR", "Icon Generator",
+                    "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Icon Generator",
                     "Update Loop"
                 }
             };

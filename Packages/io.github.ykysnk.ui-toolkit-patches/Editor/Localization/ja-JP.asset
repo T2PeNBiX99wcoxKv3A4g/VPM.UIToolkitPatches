@@ -82,16 +82,6 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.preferences.throttle_ygdr_animator_polling
-    translate: "YGDR Animator Editor \u306E\u30DD\u30FC\u30EA\u30F3\u30B0\u3092\u5236\u9650"
-    tooltip:
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.preferences.throttle_ygdr_animator_polling:tooltip
-    translate: "YGDR Animator Editor \u306E\u6BCE\u30D5\u30EC\u30FC\u30E0\u306E PollAnimatorWindow \u78BA\u8A8D\u3092 1 \u79D2\u306B\u6700\u5927 4 \u56DE\u306B\u5236\u9650\u3057\u307E\u3059\u3002\u3053\u306E\u30DD\u30FC\u30EA\u30F3\u30B0\u306F\u30A6\u30A3\u30F3\u30C9\u30A6\u304C\u975E\u30D5\u30A9\u30FC\u30AB\u30B9\u3067\u3082\u6BCE\u30D5\u30EC\u30FC\u30E0\u53CD\u5C04\u3068\u30A2\u30BB\u30C3\u30C8\u691C\u7D22\u3092\u884C\u3046\u305F\u3081\u3001\u5236\u9650\u306B\u3088\u308A\u30A2\u30A4\u30C9\u30EB\u6642\u306E CPU \u6D88\u8CBB\u3092\u5927\u5E45\u306B\u6E1B\u3089\u305B\u307E\u3059\u3002"
-    tooltip:
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.preferences.throttle_icon_generator_tick
     translate: "\u30A2\u30A4\u30B3\u30F3\u30B8\u30A7\u30CD\u30EC\u30FC\u30BF\u30FC\u306E Tick \u3092\u5236\u9650"
     tooltip:

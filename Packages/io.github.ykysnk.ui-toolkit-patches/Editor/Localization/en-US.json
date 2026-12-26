@@ -15,8 +15,6 @@
   "label.preferences.auto_cleanup_threshold:tooltip": "Run an extra unused-asset cleanup when total allocated memory is above this many megabytes and has grown by at least 256 MB since the last cleanup (checked every 5 seconds, at most once every 30 seconds).",
   "label.preferences.trim_working_set": "Trim Working Set After Cleanup (Windows)",
   "label.preferences.trim_working_set:tooltip": "Call the Windows working-set trim API after memory cleanup to return unused pages to the OS. Lowers reported process memory but the next access may briefly reload pages from disk.",
-  "label.preferences.throttle_ygdr_animator_polling": "Throttle YGDR Animator Editor Polling",
-  "label.preferences.throttle_ygdr_animator_polling:tooltip": "Only run YGDR Animator Editor's per-frame PollAnimatorWindow check at most 4 times per second. That poll performs reflection and asset lookups every editor frame even when the window is unfocused; throttling removes most of its idle CPU cost.",
   "label.preferences.throttle_icon_generator_tick": "Throttle Icon Generator Tick",
   "label.preferences.throttle_icon_generator_tick:tooltip": "Run Modular Avatar Extensions' icon-generator check at most 10 times per second instead of every editor frame. Icon refresh intervals are seconds, so the tiny delay is not noticeable.",
   "label.preferences.limit_editor_update_rate": "Limit Editor Update Rate",

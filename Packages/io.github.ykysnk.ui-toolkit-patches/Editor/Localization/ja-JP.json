@@ -15,8 +15,6 @@
   "label.preferences.auto_cleanup_threshold:tooltip": "割り当て済みメモリがこの MB を超え、前回のクリーンアップから 256 MB 以上増加したときに、未使用アセットの追加クリーンアップを実行します（5 秒ごとに確認、最大 30 秒に 1 回）。",
   "label.preferences.trim_working_set": "クリーンアップ後にワーキングセットを縮小（Windows）",
   "label.preferences.trim_working_set:tooltip": "メモリクリーンアップ後に Windows のワーキングセット縮小 API を呼び出し、未使用ページを OS に返します。表示されるプロセスメモリは下がりますが、次回アクセス時にディスクから一時的に読み直す場合があります。",
-  "label.preferences.throttle_ygdr_animator_polling": "YGDR Animator Editor のポーリングを制限",
-  "label.preferences.throttle_ygdr_animator_polling:tooltip": "YGDR Animator Editor の毎フレームの PollAnimatorWindow 確認を 1 秒に最大 4 回に制限します。このポーリングはウィンドウが非フォーカスでも毎フレーム反射とアセット検索を行うため、制限によりアイドル時の CPU 消費を大幅に減らせます。",
   "label.preferences.throttle_icon_generator_tick": "アイコンジェネレーターの Tick を制限",
   "label.preferences.throttle_icon_generator_tick:tooltip": "Modular Avatar Extensions のアイコンジェネレーター確認を毎フレームではなく 1 秒に最大 10 回に制限します。アイコン更新間隔は秒単位なので、わずかな遅延は目立ちません。",
   "label.preferences.limit_editor_update_rate": "Editor 更新レートを制限",

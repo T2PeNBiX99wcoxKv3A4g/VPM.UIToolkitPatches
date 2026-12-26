@@ -18,24 +18,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     {
         private static long _lastTickTimestamp;
         private static bool _subscribed;
+        private static bool _highResolutionTimer;
 
         [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
         private static extern uint TimeBeginPeriod(uint periodMilliseconds);
 
+        [DllImport("winmm.dll", EntryPoint = "timeEndPeriod")]
+        private static extern uint TimeEndPeriod(uint periodMilliseconds);
+
         static EditorUpdateRateLimiter()
         {
-            if (Application.platform == RuntimePlatform.WindowsEditor)
-            {
-                try
-                {
-                    TimeBeginPeriod(1);
-                }
-                catch (System.Exception)
-                {
-                    // Precision sleeps are optional; Thread.Sleep(1) still limits the rate at the default resolution.
-                }
-            }
-
             EnsureSubscribed();
         }
 
@@ -59,9 +51,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (ShouldSkip())
             {
+                SetHighResolutionTimer(false);
                 _lastTickTimestamp = 0;
                 return;
             }
+
+            SetHighResolutionTimer(true);
 
             var now = Stopwatch.GetTimestamp();
             if (_lastTickTimestamp != 0)
@@ -82,6 +77,31 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             _lastTickTimestamp = Stopwatch.GetTimestamp();
+        }
+
+        private static void SetHighResolutionTimer(bool enabled)
+        {
+            if (enabled == _highResolutionTimer) return;
+            if (Application.platform != RuntimePlatform.WindowsEditor) return;
+
+            try
+            {
+                if (enabled)
+                {
+                    TimeBeginPeriod(1);
+                    _highResolutionTimer = true;
+                }
+                else
+                {
+                    TimeEndPeriod(1);
+                    _highResolutionTimer = false;
+                }
+            }
+            catch (System.Exception)
+            {
+                // Precision sleeps are optional; Thread.Sleep(1) still limits the rate at the default resolution.
+                _highResolutionTimer = enabled;
+            }
         }
     }
 }

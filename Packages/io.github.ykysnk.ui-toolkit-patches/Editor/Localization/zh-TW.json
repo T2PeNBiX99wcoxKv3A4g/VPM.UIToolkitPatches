@@ -15,8 +15,6 @@
   "label.preferences.auto_cleanup_threshold:tooltip": "當配置的總記憶體高於此 MB 數，且自上次清理以來至少成長 256 MB 時，額外執行未使用資源清理（每 5 秒檢查一次，最多每 30 秒執行一次）。",
   "label.preferences.trim_working_set": "清理後裁剪工作集（Windows）",
   "label.preferences.trim_working_set:tooltip": "記憶體清理後呼叫 Windows 工作集裁剪 API，將未使用分頁還給系統。可降低回報的行程記憶體，但下次存取時可能需要短暫從磁碟重新載入。",
-  "label.preferences.throttle_ygdr_animator_polling": "限制 YGDR Animator Editor 輪詢頻率",
-  "label.preferences.throttle_ygdr_animator_polling:tooltip": "YGDR Animator Editor 的 PollAnimatorWindow 會每個編輯器影格執行反射與資源查詢，即使視窗未取得焦點也一樣；限制為每秒最多執行 4 次以減少閒置 CPU 消耗。",
   "label.preferences.throttle_icon_generator_tick": "限制圖示產生器 Tick 頻率",
   "label.preferences.throttle_icon_generator_tick:tooltip": "將 Modular Avatar Extensions 圖示產生器檢查限制為每秒最多 10 次，而非每個編輯器影格執行。圖示更新間隔以秒計，這點延遲不會有明顯影響。",
   "label.preferences.limit_editor_update_rate": "限制編輯器更新頻率",

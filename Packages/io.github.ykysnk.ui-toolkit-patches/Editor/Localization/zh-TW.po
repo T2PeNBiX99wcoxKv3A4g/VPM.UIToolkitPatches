@@ -54,12 +54,6 @@ msgstr "清理後裁剪工作集（Windows）"
 msgid "label.preferences.trim_working_set:tooltip"
 msgstr "記憶體清理後呼叫 Windows 工作集裁剪 API，將未使用分頁還給系統。可降低回報的行程記憶體，但下次存取時可能需要短暫從磁碟重新載入。"
 
-msgid "label.preferences.throttle_ygdr_animator_polling"
-msgstr "限制 YGDR Animator Editor 輪詢頻率"
-
-msgid "label.preferences.throttle_ygdr_animator_polling:tooltip"
-msgstr "YGDR Animator Editor 的 PollAnimatorWindow 會每個編輯器影格執行反射與資源查詢，即使視窗未取得焦點也一樣；限制為每秒最多執行 4 次以減少閒置 CPU 消耗。"
-
 msgid "label.preferences.throttle_icon_generator_tick"
 msgstr "限制圖示產生器 Tick 頻率"
 

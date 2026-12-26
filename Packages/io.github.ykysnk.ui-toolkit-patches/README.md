@@ -51,25 +51,22 @@ width is remembered across popups. Added-only and removed-only previews open at 
 Prefab Overrides window override. Both are enabled by default; disabling one returns Unity's native IMGUI view. It
 also includes the language selector (English, Japanese, Simplified Chinese, Traditional Chinese).
 
-Performance and memory options:
+Performance and memory options (all disabled by default):
 
-- **Auto Unload Unused Assets** (enabled by default, interval default 120 seconds): periodically calls
+- **Auto Unload Unused Assets** (default off, interval default 120 seconds): when enabled, periodically calls
   `EditorUtility.UnloadUnusedAssetsImmediate(true)` while the editor is idle, skipped while compiling, importing,
   playing or building. A memory-pressure check every 5 seconds also runs cleanup when allocated memory is above the
   threshold (default 2048 MB) and has grown by at least 256 MB since the last cleanup, with a 30 second cooldown.
-  A **Clean Up Editor Memory Now** button (and `Tools > UI Toolkit Patches > Clean Up Editor Memory` menu) also runs
-  a full managed garbage collection on demand.
-- **Trim Working Set After Cleanup (Windows)** (off by default): calls `SetProcessWorkingSetSize(-1, -1)` after
+  A **Clean Up Editor Memory Now** button (and `Tools > UI Toolkit Patches > Clean Up Editor Memory` menu) is always
+  available and runs a full managed garbage collection on demand.
+- **Trim Working Set After Cleanup (Windows)** (default off): calls `SetProcessWorkingSetSize(-1, -1)` after
   cleanup to page out unused working-set pages; lowers reported memory but can briefly reload pages from disk.
-- **Throttle YGDR Animator Editor Polling** (enabled by default): caps `AnimationEditorWindow.PollAnimatorWindow`
-  at 4 Hz; the original did reflection and AssetDatabase lookups on every editor update (about 10 ms per frame was
-  measured in a large avatar project).
-- **Throttle Icon Generator Tick** (enabled by default): caps Modular Avatar Extensions'
-  `IconGeneratorEditorLogic.Tick` at 10 Hz (about 3 ms per frame saved).
-- **Limit Editor Update Rate** (enabled by default, 120 Hz default): throttling the heavy callbacks makes Unity
-  spin `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and
-  other per-frame work. The limiter sleeps the main thread to the configured rate while editing (skipped while
-  compiling, importing, playing or building).
+- **Throttle Icon Generator Tick** (default off): caps Modular Avatar Extensions'
+  `IconGeneratorEditorLogic.Tick` at 10 Hz (about 3 ms per frame saved when enabled).
+- **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
+  `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
+  per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped
+  while compiling, importing, playing or building).
 
 ## Links to the other packages
 
