@@ -28,17 +28,33 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         static EditorUpdateRateLimiter()
         {
-            EnsureSubscribed();
+            ApplyPreference();
+        }
+
+        internal static void ApplyPreference()
+        {
+            var shouldSubscribe = UiToolkitPatchesPreferences.LimitEditorUpdateRate;
+            if (shouldSubscribe == _subscribed)
+            {
+                Reset();
+                return;
+            }
+
+            _subscribed = shouldSubscribe;
+            if (shouldSubscribe)
+            {
+                Reset();
+                EditorApplication.update += OnEditorUpdate;
+            }
+            else
+            {
+                EditorApplication.update -= OnEditorUpdate;
+                Reset();
+                SetHighResolutionTimer(false);
+            }
         }
 
         internal static void Reset() => _lastTickTimestamp = 0;
-
-        private static void EnsureSubscribed()
-        {
-            if (_subscribed) return;
-            _subscribed = true;
-            EditorApplication.update += OnEditorUpdate;
-        }
 
         private static bool ShouldSkip()
         {

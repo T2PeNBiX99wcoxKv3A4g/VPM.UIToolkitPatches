@@ -34,6 +34,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string EditorUpdateRateLimitHzKey =
             "io.github.ykysnk.ui-toolkit-patches.editor-update-rate-limit-hz";
 
+        private const string ThrottleModularAvatarArmatureLockKey =
+            "io.github.ykysnk.ui-toolkit-patches.throttle-modular-avatar-armature-lock";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         private const int MinAutoCleanupIntervalSeconds = 15;
         private const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -43,6 +46,37 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const int DefaultEditorUpdateRateLimitHz = 120;
         private const int MinEditorUpdateRateLimitHz = 15;
         private const int MaxEditorUpdateRateLimitHz = 240;
+
+        private static bool _autoCleanupUnusedAssets;
+        private static int _autoCleanupIntervalSeconds;
+        private static int _autoCleanupMemoryThresholdMB;
+        private static bool _trimWorkingSetAfterCleanup;
+        private static bool _limitEditorUpdateRate;
+        private static int _editorUpdateRateLimitHz;
+        private static bool _throttleModularAvatarArmatureLock;
+
+        static UiToolkitPatchesPreferences()
+        {
+            ReloadHotPreferences();
+        }
+
+        internal static void ReloadHotPreferences()
+        {
+            _autoCleanupUnusedAssets = EditorPrefs.GetBool(AutoCleanupUnusedAssetsKey, false);
+            _autoCleanupIntervalSeconds = Mathf.Clamp(
+                EditorPrefs.GetInt(AutoCleanupIntervalSecondsKey, DefaultAutoCleanupIntervalSeconds),
+                MinAutoCleanupIntervalSeconds, MaxAutoCleanupIntervalSeconds);
+            _autoCleanupMemoryThresholdMB = Mathf.Clamp(
+                EditorPrefs.GetInt(AutoCleanupMemoryThresholdMBKey, DefaultAutoCleanupMemoryThresholdMB),
+                MinAutoCleanupMemoryThresholdMB, MaxAutoCleanupMemoryThresholdMB);
+            _trimWorkingSetAfterCleanup = EditorPrefs.GetBool(TrimWorkingSetAfterCleanupKey, false);
+            _limitEditorUpdateRate = EditorPrefs.GetBool(LimitEditorUpdateRateKey, false);
+            _editorUpdateRateLimitHz = Mathf.Clamp(
+                EditorPrefs.GetInt(EditorUpdateRateLimitHzKey, DefaultEditorUpdateRateLimitHz),
+                MinEditorUpdateRateLimitHz, MaxEditorUpdateRateLimitHz);
+            _throttleModularAvatarArmatureLock =
+                EditorPrefs.GetBool(ThrottleModularAvatarArmatureLockKey, false);
+        }
 
         internal static bool OverrideStateMachineInspector
         {
@@ -79,24 +113,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static bool AutoCleanupUnusedAssets
         {
-            get => EditorPrefs.GetBool(AutoCleanupUnusedAssetsKey, false);
+            get => _autoCleanupUnusedAssets;
             set
             {
-                if (EditorPrefs.GetBool(AutoCleanupUnusedAssetsKey, false) == value) return;
+                if (_autoCleanupUnusedAssets == value) return;
+                _autoCleanupUnusedAssets = value;
                 EditorPrefs.SetBool(AutoCleanupUnusedAssetsKey, value);
-                EditorMemoryMaintenance.ResetTimer();
+                EditorMemoryMaintenance.ApplyPreference();
             }
         }
 
         internal static int AutoCleanupIntervalSeconds
         {
-            get => Mathf.Clamp(EditorPrefs.GetInt(AutoCleanupIntervalSecondsKey, DefaultAutoCleanupIntervalSeconds),
-                MinAutoCleanupIntervalSeconds, MaxAutoCleanupIntervalSeconds);
+            get => _autoCleanupIntervalSeconds;
             set
             {
                 value = Mathf.Clamp(value, MinAutoCleanupIntervalSeconds, MaxAutoCleanupIntervalSeconds);
-                if (EditorPrefs.GetInt(AutoCleanupIntervalSecondsKey, DefaultAutoCleanupIntervalSeconds) == value)
-                    return;
+                if (_autoCleanupIntervalSeconds == value) return;
+                _autoCleanupIntervalSeconds = value;
                 EditorPrefs.SetInt(AutoCleanupIntervalSecondsKey, value);
                 EditorMemoryMaintenance.ResetTimer();
             }
@@ -104,50 +138,61 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static int AutoCleanupMemoryThresholdMB
         {
-            get => Mathf.Clamp(
-                EditorPrefs.GetInt(AutoCleanupMemoryThresholdMBKey, DefaultAutoCleanupMemoryThresholdMB),
-                MinAutoCleanupMemoryThresholdMB, MaxAutoCleanupMemoryThresholdMB);
+            get => _autoCleanupMemoryThresholdMB;
             set
             {
                 value = Mathf.Clamp(value, MinAutoCleanupMemoryThresholdMB, MaxAutoCleanupMemoryThresholdMB);
-                if (EditorPrefs.GetInt(AutoCleanupMemoryThresholdMBKey, DefaultAutoCleanupMemoryThresholdMB) == value)
-                    return;
+                if (_autoCleanupMemoryThresholdMB == value) return;
+                _autoCleanupMemoryThresholdMB = value;
                 EditorPrefs.SetInt(AutoCleanupMemoryThresholdMBKey, value);
             }
         }
 
         internal static bool TrimWorkingSetAfterCleanup
         {
-            get => EditorPrefs.GetBool(TrimWorkingSetAfterCleanupKey, false);
+            get => _trimWorkingSetAfterCleanup;
             set
             {
-                if (EditorPrefs.GetBool(TrimWorkingSetAfterCleanupKey, false) == value) return;
+                if (_trimWorkingSetAfterCleanup == value) return;
+                _trimWorkingSetAfterCleanup = value;
                 EditorPrefs.SetBool(TrimWorkingSetAfterCleanupKey, value);
             }
         }
 
         internal static bool LimitEditorUpdateRate
         {
-            get => EditorPrefs.GetBool(LimitEditorUpdateRateKey, false);
+            get => _limitEditorUpdateRate;
             set
             {
-                if (EditorPrefs.GetBool(LimitEditorUpdateRateKey, false) == value) return;
+                if (_limitEditorUpdateRate == value) return;
+                _limitEditorUpdateRate = value;
                 EditorPrefs.SetBool(LimitEditorUpdateRateKey, value);
-                EditorUpdateRateLimiter.Reset();
+                EditorUpdateRateLimiter.ApplyPreference();
             }
         }
 
         internal static int EditorUpdateRateLimitHz
         {
-            get => Mathf.Clamp(EditorPrefs.GetInt(EditorUpdateRateLimitHzKey, DefaultEditorUpdateRateLimitHz),
-                MinEditorUpdateRateLimitHz, MaxEditorUpdateRateLimitHz);
+            get => _editorUpdateRateLimitHz;
             set
             {
                 value = Mathf.Clamp(value, MinEditorUpdateRateLimitHz, MaxEditorUpdateRateLimitHz);
-                if (EditorPrefs.GetInt(EditorUpdateRateLimitHzKey, DefaultEditorUpdateRateLimitHz) == value)
-                    return;
+                if (_editorUpdateRateLimitHz == value) return;
+                _editorUpdateRateLimitHz = value;
                 EditorPrefs.SetInt(EditorUpdateRateLimitHzKey, value);
                 EditorUpdateRateLimiter.Reset();
+            }
+        }
+
+        internal static bool ThrottleModularAvatarArmatureLock
+        {
+            get => _throttleModularAvatarArmatureLock;
+            set
+            {
+                if (_throttleModularAvatarArmatureLock == value) return;
+                _throttleModularAvatarArmatureLock = value;
+                EditorPrefs.SetBool(ThrottleModularAvatarArmatureLockKey, value);
+                Loader.SyncPatches();
             }
         }
 
@@ -224,6 +269,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                     EditorGUILayout.Space();
 
+                    var armatureLockLabel = "label.preferences.throttle_modular_avatar_armature_lock".S();
+                    var armatureLockTooltip = "label.preferences.throttle_modular_avatar_armature_lock:tooltip".S();
+                    EditorGUI.BeginChangeCheck();
+                    var armatureLockValue = EditorGUILayout.ToggleLeft(new GUIContent(armatureLockLabel, armatureLockTooltip),
+                        ThrottleModularAvatarArmatureLock);
+                    if (EditorGUI.EndChangeCheck()) ThrottleModularAvatarArmatureLock = armatureLockValue;
+
                     var rateLimitLabel = "label.preferences.limit_editor_update_rate".S();
                     var rateLimitTooltip = "label.preferences.limit_editor_update_rate:tooltip".S();
                     EditorGUI.BeginChangeCheck();
@@ -249,7 +301,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 keywords = new[]
                 {
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
-                    "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Update Loop"
+                    "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Armature Lock", "Update Loop"
                 }
             };
         }

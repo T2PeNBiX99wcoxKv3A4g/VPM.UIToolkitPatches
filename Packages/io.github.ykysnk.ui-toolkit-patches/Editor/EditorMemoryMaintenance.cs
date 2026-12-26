@@ -24,11 +24,35 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static double _lastCleanupAt = -1000.0;
         private static long _lastAllocatedAfterCleanup = -1;
         private static bool _trimFailureLogged;
+        private static bool _subscribed;
 
         static EditorMemoryMaintenance()
         {
             _lastAllocatedAfterCleanup = Profiler.GetTotalAllocatedMemoryLong();
-            EditorApplication.update += OnEditorUpdate;
+            ApplyPreference();
+        }
+
+        internal static void ApplyPreference()
+        {
+            var shouldSubscribe = UiToolkitPatchesPreferences.AutoCleanupUnusedAssets;
+            if (shouldSubscribe == _subscribed)
+            {
+                ResetTimer();
+                return;
+            }
+
+            _subscribed = shouldSubscribe;
+            if (shouldSubscribe)
+            {
+                ResetTimer();
+                EditorApplication.update += OnEditorUpdate;
+            }
+            else
+            {
+                EditorApplication.update -= OnEditorUpdate;
+                _nextCleanupAt = 0;
+                _nextPressureCheckAt = 0;
+            }
         }
 
         internal static void ResetTimer()

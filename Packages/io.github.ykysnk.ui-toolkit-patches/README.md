@@ -61,10 +61,16 @@ Performance and memory options (all disabled by default):
   available and runs a full managed garbage collection on demand.
 - **Trim Working Set After Cleanup (Windows)** (default off): calls `SetProcessWorkingSetSize(-1, -1)` after
   cleanup to page out unused working-set pages; lowers reported memory but can briefly reload pages from disk.
+- **Throttle Modular Avatar Armature Lock** (default off): runs Modular Avatar's armature-lock editor update at
+  30 Hz instead of every editor tick, reducing per-frame CPU and Burst job scheduling on avatars with many merged
+  armatures (measured ~0.44 ms/frame in Kipfel; preview transforms may lag up to 33 ms).
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped
   while compiling, importing, playing or building).
+
+When all options are off, the package removes its maintenance/limiter update subscribers entirely and caches the
+hot preference values, so it adds no per-frame EditorPrefs or update callback overhead.
 
 ## Links to the other packages
 

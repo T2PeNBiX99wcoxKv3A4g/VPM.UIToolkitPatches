@@ -66,6 +66,12 @@ msgstr "Editor 更新レート上限（Hz）"
 msgid "label.preferences.editor_update_rate_limit_hz:tooltip"
 msgstr "編集中の EditorApplication.update の最大実行回数／秒（15〜240、既定 120）。"
 
+msgid "label.preferences.throttle_modular_avatar_armature_lock"
+msgstr "Modular Avatar アーマチュアロックを制限"
+
+msgid "label.preferences.throttle_modular_avatar_armature_lock:tooltip"
+msgstr "Modular Avatar のアーマチュアロック更新を毎エディター更新ではなく 1 秒に最大 30 回に制限します。マージされたアーマチュアが多いアバターでの毎フレーム CPU と Burst ジョブの負荷を減らします。編集中はロックされたプレビューの変形が最大 33 ms 遅れる場合があります。"
+
 msgid "label.language"
 msgstr "言語"
 

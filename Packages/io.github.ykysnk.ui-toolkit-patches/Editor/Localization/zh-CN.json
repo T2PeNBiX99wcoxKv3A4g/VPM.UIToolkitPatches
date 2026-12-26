@@ -19,6 +19,8 @@
   "label.preferences.limit_editor_update_rate:tooltip": "将编辑模式下的 EditorApplication.update 限制为指定频率。抑制开销大的每帧回调后，Unity 可能让编辑器更新循环每秒运行数千次，导致骨架锁定 Burst 作业等其他每帧工作被过度驱动。编译、导入、播放或构建时会跳过。",
   "label.preferences.editor_update_rate_limit_hz": "编辑器更新频率上限（Hz）",
   "label.preferences.editor_update_rate_limit_hz:tooltip": "编辑模式下 EditorApplication.update 每秒最大执行次数（15-240，默认 120）。",
+  "label.preferences.throttle_modular_avatar_armature_lock": "限制 Modular Avatar 骨架锁定",
+  "label.preferences.throttle_modular_avatar_armature_lock:tooltip": "将 Modular Avatar 的骨架锁定更新限制为每秒最多 30 次，而不是每个编辑器更新都执行。可减少包含大量合并骨架的 Avatar 的每帧 CPU 与 Burst 作业开销；编辑时锁定预览变换可能延迟最多 33 毫秒。",
   "label.language": "语言",
   "label.language:tooltip": "更改编辑器中的显示语言。",
   "label.prefab_overrides.context_menu.select_in_scene": "在场景中选择",

@@ -102,6 +102,16 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_modular_avatar_armature_lock
+    translate: "\u9650\u5236 Modular Avatar \u9AA8\u67B6\u9396\u5B9A"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_modular_avatar_armature_lock:tooltip
+    translate: "\u5C07 Modular Avatar \u7684\u9AA8\u67B6\u9396\u5B9A\u66F4\u65B0\u9650\u5236\u70BA\u6BCF\u79D2\u6700\u591A 30 \u6B21\uFF0C\u800C\u4E0D\u662F\u6BCF\u500B\u7DE8\u8F2F\u5668\u66F4\u65B0\u90FD\u57F7\u884C\u3002\u53EF\u6E1B\u5C11\u5305\u542B\u5927\u91CF\u5408\u4F75\u9AA8\u67B6\u7684 Avatar \u7684\u6BCF\u5F71\u683C CPU \u8207 Burst \u4F5C\u696D\u958B\u92B7\uFF1B\u7DE8\u8F2F\u6642\u9396\u5B9A\u9810\u89BD\u8B8A\u63DB\u53EF\u80FD\u5EF6\u9072\u6700\u591A 33 \u6BEB\u79D2\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: "\u8A9E\u8A00"
     tooltip: "\u8B8A\u66F4\u7DE8\u8F2F\u5668\u4E2D\u7684\u986F\u793A\u8A9E\u8A00\u3002"

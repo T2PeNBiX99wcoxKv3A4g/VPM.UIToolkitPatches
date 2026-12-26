@@ -66,6 +66,12 @@ msgstr "编辑器更新频率上限（Hz）"
 msgid "label.preferences.editor_update_rate_limit_hz:tooltip"
 msgstr "编辑模式下 EditorApplication.update 每秒最大执行次数（15-240，默认 120）。"
 
+msgid "label.preferences.throttle_modular_avatar_armature_lock"
+msgstr "限制 Modular Avatar 骨架锁定"
+
+msgid "label.preferences.throttle_modular_avatar_armature_lock:tooltip"
+msgstr "将 Modular Avatar 的骨架锁定更新限制为每秒最多 30 次，而不是每个编辑器更新都执行。可减少包含大量合并骨架的 Avatar 的每帧 CPU 与 Burst 作业开销；编辑时锁定预览变换可能延迟最多 33 毫秒。"
+
 msgid "label.language"
 msgstr "语言"
 
