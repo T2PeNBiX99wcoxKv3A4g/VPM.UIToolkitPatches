@@ -54,12 +54,6 @@ msgstr "清理后裁剪工作集（Windows）"
 msgid "label.preferences.trim_working_set:tooltip"
 msgstr "内存清理后调用 Windows 工作集裁剪 API，将未使用分页还给系统。可降低报告的进程内存，但下次访问时可能需要短暂从磁盘重新加载。"
 
-msgid "label.preferences.throttle_icon_generator_tick"
-msgstr "限制图标生成器 Tick 频率"
-
-msgid "label.preferences.throttle_icon_generator_tick:tooltip"
-msgstr "将 Modular Avatar Extensions 图标生成器检查限制为每秒最多 10 次，而不是每个编辑器帧执行。图标刷新间隔以秒计，这点延迟不会有明显影响。"
-
 msgid "label.preferences.limit_editor_update_rate"
 msgstr "限制编辑器更新频率"
 

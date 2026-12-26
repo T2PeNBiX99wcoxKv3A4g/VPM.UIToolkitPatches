@@ -19,7 +19,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             Run(StateMachineInspectorPatches.Instance);
             Run(PrefabOverridesPatches.Instance);
             Run(EditorUtilityPatches.Instance);
-            Run(EditorHotPathPatches.Instance);
         }
 
         public override void Unload(Harmony harmony)

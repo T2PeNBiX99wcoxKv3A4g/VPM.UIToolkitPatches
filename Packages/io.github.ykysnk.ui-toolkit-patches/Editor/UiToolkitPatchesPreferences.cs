@@ -28,9 +28,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string TrimWorkingSetAfterCleanupKey =
             "io.github.ykysnk.ui-toolkit-patches.trim-working-set-after-cleanup";
 
-        private const string ThrottleIconGeneratorTickKey =
-            "io.github.ykysnk.ui-toolkit-patches.throttle-icon-generator-tick";
-
         private const string LimitEditorUpdateRateKey =
             "io.github.ykysnk.ui-toolkit-patches.limit-editor-update-rate";
 
@@ -126,17 +123,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if (EditorPrefs.GetBool(TrimWorkingSetAfterCleanupKey, false) == value) return;
                 EditorPrefs.SetBool(TrimWorkingSetAfterCleanupKey, value);
-            }
-        }
-
-        internal static bool ThrottleIconGeneratorTick
-        {
-            get => EditorPrefs.GetBool(ThrottleIconGeneratorTickKey, false);
-            set
-            {
-                if (EditorPrefs.GetBool(ThrottleIconGeneratorTickKey, false) == value) return;
-                EditorPrefs.SetBool(ThrottleIconGeneratorTickKey, value);
-                Loader.SyncPatches();
             }
         }
 
@@ -238,13 +224,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                     EditorGUILayout.Space();
 
-                    var iconTickLabel = "label.preferences.throttle_icon_generator_tick".S();
-                    var iconTickTooltip = "label.preferences.throttle_icon_generator_tick:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var iconTickValue = EditorGUILayout.ToggleLeft(new GUIContent(iconTickLabel, iconTickTooltip),
-                        ThrottleIconGeneratorTick);
-                    if (EditorGUI.EndChangeCheck()) ThrottleIconGeneratorTick = iconTickValue;
-
                     var rateLimitLabel = "label.preferences.limit_editor_update_rate".S();
                     var rateLimitTooltip = "label.preferences.limit_editor_update_rate:tooltip".S();
                     EditorGUI.BeginChangeCheck();
@@ -270,8 +249,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 keywords = new[]
                 {
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
-                    "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Icon Generator",
-                    "Update Loop"
+                    "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Update Loop"
                 }
             };
         }

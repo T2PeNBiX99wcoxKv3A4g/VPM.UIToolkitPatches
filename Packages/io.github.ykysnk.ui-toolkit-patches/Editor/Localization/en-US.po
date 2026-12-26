@@ -54,12 +54,6 @@ msgstr "Trim Working Set After Cleanup (Windows)"
 msgid "label.preferences.trim_working_set:tooltip"
 msgstr "Call the Windows working-set trim API after memory cleanup to return unused pages to the OS. Lowers reported process memory but the next access may briefly reload pages from disk."
 
-msgid "label.preferences.throttle_icon_generator_tick"
-msgstr "Throttle Icon Generator Tick"
-
-msgid "label.preferences.throttle_icon_generator_tick:tooltip"
-msgstr "Run Modular Avatar Extensions' icon-generator check at most 10 times per second instead of every editor frame. Icon refresh intervals are seconds, so the tiny delay is not noticeable."
-
 msgid "label.preferences.limit_editor_update_rate"
 msgstr "Limit Editor Update Rate"
 

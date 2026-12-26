@@ -82,16 +82,6 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.preferences.throttle_icon_generator_tick
-    translate: "\u9650\u5236\u56FE\u6807\u751F\u6210\u5668 Tick \u9891\u7387"
-    tooltip:
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.preferences.throttle_icon_generator_tick:tooltip
-    translate: "\u5C06 Modular Avatar Extensions \u56FE\u6807\u751F\u6210\u5668\u68C0\u67E5\u9650\u5236\u4E3A\u6BCF\u79D2\u6700\u591A 10 \u6B21\uFF0C\u800C\u4E0D\u662F\u6BCF\u4E2A\u7F16\u8F91\u5668\u5E27\u6267\u884C\u3002\u56FE\u6807\u5237\u65B0\u95F4\u9694\u4EE5\u79D2\u8BA1\uFF0C\u8FD9\u70B9\u5EF6\u8FDF\u4E0D\u4F1A\u6709\u660E\u663E\u5F71\u54CD\u3002"
-    tooltip:
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.preferences.limit_editor_update_rate
     translate: "\u9650\u5236\u7F16\u8F91\u5668\u66F4\u65B0\u9891\u7387"
     tooltip:
