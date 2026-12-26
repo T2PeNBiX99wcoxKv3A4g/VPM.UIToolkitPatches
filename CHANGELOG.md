@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.8.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.7.1..0.8.0) - 2026-12-26
+
+### ⛰️  Features
+
+- Rebuild preferences page with UI Toolkit - ([5532aee](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/5532aee6a3cd48232adfd55b22c3790bf11dcaf4))
+- Add editor memory cleanup options - ([1fcb1c1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/1fcb1c1f62a45b61cbc9e1bf7cb8bba5eefd7dbc))
+
+### 🚜 Refactor
+
+- Move icon generator tick throttling into MAEX - ([7102d0a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7102d0af77b6aa7cfe4a73376dd86515d94070a0))
+- Disable new performance options by default and remove YGDR patch - ([35859a0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/35859a01806c861890649f95b6a147dad86ee8f8))
+
+### ⚡ Performance
+
+- Skip unindexed provider in advanced object picker - ([0f20863](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/0f208631e3a8b0558783fcbcc7dbc1f120ebc04e))
+- Throttle NDMF property monitor and back off idle cleanups - ([7810ee2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7810ee21aa99dbd4e0f27d7086b00dc1fec6a2c1))
+- Throttle armature lock and cache hot preferences - ([a811c28](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a811c282c3b4f2ec95856d99ee9ad13f9c2d6f59))
+- Use single sleep per frame in update rate limiter - ([269dd8d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/269dd8d595461648470fe5245cc5a2a09d63ec7c))
+- Throttle hot editor loops and cap update rate - ([50fc312](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/50fc3121407b8f6b7ffd47ea5f78fc673e89abe3))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.8.0 - ([08331e8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/08331e863413be1fcc46c07af89db18b57325a2b))
+
+### Action
+
+- Update `CHANGELOG.md` - ([28bef7d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/28bef7d6ccda779dcaccdd3f1a5c0a41a0d58ec3))
+
+
 ## [0.7.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.7.0..0.7.1) - 2026-12-26
 
 ### 🐛 Bug Fixes
