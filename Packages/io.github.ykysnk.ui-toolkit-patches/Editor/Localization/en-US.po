@@ -42,6 +42,42 @@ msgstr "Clean Up Editor Memory Now"
 msgid "label.preferences.cleanup_unused_assets_now:tooltip"
 msgstr "Unload unused assets and run garbage collection now."
 
+msgid "label.preferences.auto_cleanup_threshold"
+msgstr "Memory Pressure Threshold (MB)"
+
+msgid "label.preferences.auto_cleanup_threshold:tooltip"
+msgstr "Run an extra unused-asset cleanup when total allocated memory is above this many megabytes and has grown by at least 256 MB since the last cleanup (checked every 5 seconds, at most once every 30 seconds)."
+
+msgid "label.preferences.trim_working_set"
+msgstr "Trim Working Set After Cleanup (Windows)"
+
+msgid "label.preferences.trim_working_set:tooltip"
+msgstr "Call the Windows working-set trim API after memory cleanup to return unused pages to the OS. Lowers reported process memory but the next access may briefly reload pages from disk."
+
+msgid "label.preferences.throttle_ygdr_animator_polling"
+msgstr "Throttle YGDR Animator Editor Polling"
+
+msgid "label.preferences.throttle_ygdr_animator_polling:tooltip"
+msgstr "Only run YGDR Animator Editor's per-frame PollAnimatorWindow check at most 4 times per second. That poll performs reflection and asset lookups every editor frame even when the window is unfocused; throttling removes most of its idle CPU cost."
+
+msgid "label.preferences.throttle_icon_generator_tick"
+msgstr "Throttle Icon Generator Tick"
+
+msgid "label.preferences.throttle_icon_generator_tick:tooltip"
+msgstr "Run Modular Avatar Extensions' icon-generator check at most 10 times per second instead of every editor frame. Icon refresh intervals are seconds, so the tiny delay is not noticeable."
+
+msgid "label.preferences.limit_editor_update_rate"
+msgstr "Limit Editor Update Rate"
+
+msgid "label.preferences.limit_editor_update_rate:tooltip"
+msgstr "Cap EditorApplication.update to the configured rate while editing. When heavy per-frame callbacks are throttled, Unity otherwise spins the editor update loop thousands of times per second, driving other per-frame work such as armature-lock Burst jobs much harder than needed. Skipped while compiling, importing, playing or building."
+
+msgid "label.preferences.editor_update_rate_limit_hz"
+msgstr "Editor Update Rate Limit (Hz)"
+
+msgid "label.preferences.editor_update_rate_limit_hz:tooltip"
+msgstr "Maximum EditorApplication.update ticks per second while editing (15-240, default 120)."
+
 msgid "label.language"
 msgstr "Language"
 

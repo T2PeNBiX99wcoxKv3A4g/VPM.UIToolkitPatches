@@ -42,6 +42,42 @@ msgstr "立即清理编辑器内存"
 msgid "label.preferences.cleanup_unused_assets_now:tooltip"
 msgstr "立即卸载未使用的资源并执行垃圾回收。"
 
+msgid "label.preferences.auto_cleanup_threshold"
+msgstr "内存压力阈值（MB）"
+
+msgid "label.preferences.auto_cleanup_threshold:tooltip"
+msgstr "当分配的总内存高于此 MB 数，且自上次清理以来至少增长 256 MB 时，额外执行未使用资源清理（每 5 秒检查一次，最多每 30 秒执行一次）。"
+
+msgid "label.preferences.trim_working_set"
+msgstr "清理后裁剪工作集（Windows）"
+
+msgid "label.preferences.trim_working_set:tooltip"
+msgstr "内存清理后调用 Windows 工作集裁剪 API，将未使用分页还给系统。可降低报告的进程内存，但下次访问时可能需要短暂从磁盘重新加载。"
+
+msgid "label.preferences.throttle_ygdr_animator_polling"
+msgstr "限制 YGDR Animator Editor 轮询频率"
+
+msgid "label.preferences.throttle_ygdr_animator_polling:tooltip"
+msgstr "YGDR Animator Editor 的 PollAnimatorWindow 会每个编辑器帧执行反射与资源查询，即使窗口未获得焦点也一样；限制为每秒最多执行 4 次以减少闲置 CPU 消耗。"
+
+msgid "label.preferences.throttle_icon_generator_tick"
+msgstr "限制图标生成器 Tick 频率"
+
+msgid "label.preferences.throttle_icon_generator_tick:tooltip"
+msgstr "将 Modular Avatar Extensions 图标生成器检查限制为每秒最多 10 次，而不是每个编辑器帧执行。图标刷新间隔以秒计，这点延迟不会有明显影响。"
+
+msgid "label.preferences.limit_editor_update_rate"
+msgstr "限制编辑器更新频率"
+
+msgid "label.preferences.limit_editor_update_rate:tooltip"
+msgstr "将编辑模式下的 EditorApplication.update 限制为指定频率。抑制开销大的每帧回调后，Unity 可能让编辑器更新循环每秒运行数千次，导致骨架锁定 Burst 作业等其他每帧工作被过度驱动。编译、导入、播放或构建时会跳过。"
+
+msgid "label.preferences.editor_update_rate_limit_hz"
+msgstr "编辑器更新频率上限（Hz）"
+
+msgid "label.preferences.editor_update_rate_limit_hz:tooltip"
+msgstr "编辑模式下 EditorApplication.update 每秒最大执行次数（15-240，默认 120）。"
+
 msgid "label.language"
 msgstr "语言"
 

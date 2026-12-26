@@ -62,6 +62,66 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.auto_cleanup_threshold
+    translate: "Memory Pressure Threshold (MB)"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.auto_cleanup_threshold:tooltip
+    translate: "Run an extra unused-asset cleanup when total allocated memory is above this many megabytes and has grown by at least 256 MB since the last cleanup (checked every 5 seconds, at most once every 30 seconds)."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.trim_working_set
+    translate: "Trim Working Set After Cleanup (Windows)"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.trim_working_set:tooltip
+    translate: "Call the Windows working-set trim API after memory cleanup to return unused pages to the OS. Lowers reported process memory but the next access may briefly reload pages from disk."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_ygdr_animator_polling
+    translate: "Throttle YGDR Animator Editor Polling"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_ygdr_animator_polling:tooltip
+    translate: "Only run YGDR Animator Editor's per-frame PollAnimatorWindow check at most 4 times per second. That poll performs reflection and asset lookups every editor frame even when the window is unfocused; throttling removes most of its idle CPU cost."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_icon_generator_tick
+    translate: "Throttle Icon Generator Tick"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_icon_generator_tick:tooltip
+    translate: "Run Modular Avatar Extensions' icon-generator check at most 10 times per second instead of every editor frame. Icon refresh intervals are seconds, so the tiny delay is not noticeable."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.limit_editor_update_rate
+    translate: "Limit Editor Update Rate"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.limit_editor_update_rate:tooltip
+    translate: "Cap EditorApplication.update to the configured rate while editing. When heavy per-frame callbacks are throttled, Unity otherwise spins the editor update loop thousands of times per second, driving other per-frame work such as armature-lock Burst jobs much harder than needed. Skipped while compiling, importing, playing or building."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.editor_update_rate_limit_hz
+    translate: "Editor Update Rate Limit (Hz)"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.editor_update_rate_limit_hz:tooltip
+    translate: "Maximum EditorApplication.update ticks per second while editing (15-240, default 120)."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: Language
     tooltip: Change your target language in the editor.

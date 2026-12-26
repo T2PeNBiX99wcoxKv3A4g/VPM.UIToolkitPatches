@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
@@ -14,28 +15,57 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     [InitializeOnLoad]
     internal static class EditorMemoryMaintenance
     {
+        private const double PressureCheckIntervalSeconds = 5.0;
+        private const double PressureCooldownSeconds = 30.0;
+        private const long PressureGrowthBytes = 256L * 1048576L;
+
         private static double _nextCleanupAt;
+        private static double _nextPressureCheckAt;
+        private static double _lastCleanupAt = -1000.0;
+        private static long _lastAllocatedAfterCleanup = -1;
+        private static bool _trimFailureLogged;
 
         static EditorMemoryMaintenance()
         {
+            _lastAllocatedAfterCleanup = Profiler.GetTotalAllocatedMemoryLong();
             EditorApplication.update += OnEditorUpdate;
         }
 
-        internal static void ResetTimer() => _nextCleanupAt = 0;
+        internal static void ResetTimer()
+        {
+            _nextCleanupAt = 0;
+            _nextPressureCheckAt = 0;
+            _lastAllocatedAfterCleanup = Profiler.GetTotalAllocatedMemoryLong();
+        }
 
         private static void OnEditorUpdate()
         {
             if (!UiToolkitPatchesPreferences.AutoCleanupUnusedAssets)
             {
                 _nextCleanupAt = 0;
+                _nextPressureCheckAt = 0;
                 return;
             }
 
             var now = EditorApplication.timeSinceStartup;
             if (_nextCleanupAt <= 0)
-            {
                 _nextCleanupAt = now + UiToolkitPatchesPreferences.AutoCleanupIntervalSeconds;
-                return;
+            if (_nextPressureCheckAt <= 0)
+                _nextPressureCheckAt = now;
+
+            if (now >= _nextPressureCheckAt)
+            {
+                _nextPressureCheckAt = now + PressureCheckIntervalSeconds;
+                var thresholdBytes = (long)UiToolkitPatchesPreferences.AutoCleanupMemoryThresholdMB * 1048576L;
+                var allocated = Profiler.GetTotalAllocatedMemoryLong();
+                if (_lastAllocatedAfterCleanup < 0) _lastAllocatedAfterCleanup = allocated;
+                if (allocated >= thresholdBytes && allocated - _lastAllocatedAfterCleanup >= PressureGrowthBytes &&
+                    now - _lastCleanupAt >= PressureCooldownSeconds && !IsBusy())
+                {
+                    _nextCleanupAt = now + UiToolkitPatchesPreferences.AutoCleanupIntervalSeconds;
+                    CleanupNow(false);
+                    return;
+                }
             }
 
             if (now < _nextCleanupAt) return;
@@ -70,6 +100,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var allocatedBefore = Profiler.GetTotalAllocatedMemoryLong();
             var reservedBefore = Profiler.GetTotalReservedMemoryLong();
             var managedBefore = Profiler.GetMonoUsedSizeLong();
+            var workingSetBefore = GetWorkingSetBytes();
 
             // UnloadUnusedAssetsImmediate already releases unreferenced native assets; a full managed GC is
             // reserved for the explicit menu/preferences action because it can stall a large editor for ~1s.
@@ -82,15 +113,58 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             EditorUtility.UnloadUnusedAssetsImmediate(true);
 
+            if (UiToolkitPatchesPreferences.TrimWorkingSetAfterCleanup)
+                TrimWorkingSet(log);
+
+            _lastCleanupAt = EditorApplication.timeSinceStartup;
+            _lastAllocatedAfterCleanup = Profiler.GetTotalAllocatedMemoryLong();
+
             if (!log) return;
 
             var allocatedAfter = Profiler.GetTotalAllocatedMemoryLong();
             var reservedAfter = Profiler.GetTotalReservedMemoryLong();
             var managedAfter = Profiler.GetMonoUsedSizeLong();
+            var workingSetAfter = GetWorkingSetBytes();
             Utils.Log(nameof(EditorMemoryMaintenance),
                 $"Editor memory cleanup: allocated {ToMB(allocatedBefore)} -> {ToMB(allocatedAfter)}, " +
                 $"reserved {ToMB(reservedBefore)} -> {ToMB(reservedAfter)}, " +
-                $"managed {ToMB(managedBefore)} -> {ToMB(managedAfter)}.");
+                $"managed {ToMB(managedBefore)} -> {ToMB(managedAfter)}, " +
+                $"working set {ToMB(workingSetBefore)} -> {ToMB(workingSetAfter)}.");
+        }
+
+        private static long GetWorkingSetBytes()
+        {
+            try
+            {
+                return System.Diagnostics.Process.GetCurrentProcess().WorkingSet64;
+            }
+            catch (Exception)
+            {
+                return 0;
+            }
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetProcessWorkingSetSize(IntPtr hProcess, IntPtr minWorkingSetSize,
+            IntPtr maxWorkingSetSize);
+
+        private static void TrimWorkingSet(bool log)
+        {
+            if (Application.platform != RuntimePlatform.WindowsEditor) return;
+
+            try
+            {
+                SetProcessWorkingSetSize(new IntPtr(-1), new IntPtr(-1), new IntPtr(-1));
+            }
+            catch (Exception exception)
+            {
+                if (!_trimFailureLogged)
+                {
+                    _trimFailureLogged = true;
+                    Utils.LogWarning(nameof(EditorMemoryMaintenance),
+                        $"Could not trim the editor working set: {exception.Message}");
+                }
+            }
         }
 
         private static string ToMB(long bytes) => $"{bytes / 1048576L} MB";

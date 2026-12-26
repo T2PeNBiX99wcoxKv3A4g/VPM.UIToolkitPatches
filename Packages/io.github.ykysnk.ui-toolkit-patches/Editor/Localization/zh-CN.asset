@@ -62,6 +62,66 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.auto_cleanup_threshold
+    translate: "\u5185\u5B58\u538B\u529B\u9608\u503C\uFF08MB\uFF09"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.auto_cleanup_threshold:tooltip
+    translate: "\u5F53\u5206\u914D\u7684\u603B\u5185\u5B58\u9AD8\u4E8E\u6B64 MB \u6570\uFF0C\u4E14\u81EA\u4E0A\u6B21\u6E05\u7406\u4EE5\u6765\u81F3\u5C11\u589E\u957F 256 MB \u65F6\uFF0C\u989D\u5916\u6267\u884C\u672A\u4F7F\u7528\u8D44\u6E90\u6E05\u7406\uFF08\u6BCF 5 \u79D2\u68C0\u67E5\u4E00\u6B21\uFF0C\u6700\u591A\u6BCF 30 \u79D2\u6267\u884C\u4E00\u6B21\uFF09\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.trim_working_set
+    translate: "\u6E05\u7406\u540E\u88C1\u526A\u5DE5\u4F5C\u96C6\uFF08Windows\uFF09"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.trim_working_set:tooltip
+    translate: "\u5185\u5B58\u6E05\u7406\u540E\u8C03\u7528 Windows \u5DE5\u4F5C\u96C6\u88C1\u526A API\uFF0C\u5C06\u672A\u4F7F\u7528\u5206\u9875\u8FD8\u7ED9\u7CFB\u7EDF\u3002\u53EF\u964D\u4F4E\u62A5\u544A\u7684\u8FDB\u7A0B\u5185\u5B58\uFF0C\u4F46\u4E0B\u6B21\u8BBF\u95EE\u65F6\u53EF\u80FD\u9700\u8981\u77ED\u6682\u4ECE\u78C1\u76D8\u91CD\u65B0\u52A0\u8F7D\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_ygdr_animator_polling
+    translate: "\u9650\u5236 YGDR Animator Editor \u8F6E\u8BE2\u9891\u7387"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_ygdr_animator_polling:tooltip
+    translate: "YGDR Animator Editor \u7684 PollAnimatorWindow \u4F1A\u6BCF\u4E2A\u7F16\u8F91\u5668\u5E27\u6267\u884C\u53CD\u5C04\u4E0E\u8D44\u6E90\u67E5\u8BE2\uFF0C\u5373\u4F7F\u7A97\u53E3\u672A\u83B7\u5F97\u7126\u70B9\u4E5F\u4E00\u6837\uFF1B\u9650\u5236\u4E3A\u6BCF\u79D2\u6700\u591A\u6267\u884C 4 \u6B21\u4EE5\u51CF\u5C11\u95F2\u7F6E CPU \u6D88\u8017\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_icon_generator_tick
+    translate: "\u9650\u5236\u56FE\u6807\u751F\u6210\u5668 Tick \u9891\u7387"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.throttle_icon_generator_tick:tooltip
+    translate: "\u5C06 Modular Avatar Extensions \u56FE\u6807\u751F\u6210\u5668\u68C0\u67E5\u9650\u5236\u4E3A\u6BCF\u79D2\u6700\u591A 10 \u6B21\uFF0C\u800C\u4E0D\u662F\u6BCF\u4E2A\u7F16\u8F91\u5668\u5E27\u6267\u884C\u3002\u56FE\u6807\u5237\u65B0\u95F4\u9694\u4EE5\u79D2\u8BA1\uFF0C\u8FD9\u70B9\u5EF6\u8FDF\u4E0D\u4F1A\u6709\u660E\u663E\u5F71\u54CD\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.limit_editor_update_rate
+    translate: "\u9650\u5236\u7F16\u8F91\u5668\u66F4\u65B0\u9891\u7387"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.limit_editor_update_rate:tooltip
+    translate: "\u5C06\u7F16\u8F91\u6A21\u5F0F\u4E0B\u7684 EditorApplication.update \u9650\u5236\u4E3A\u6307\u5B9A\u9891\u7387\u3002\u6291\u5236\u5F00\u9500\u5927\u7684\u6BCF\u5E27\u56DE\u8C03\u540E\uFF0CUnity \u53EF\u80FD\u8BA9\u7F16\u8F91\u5668\u66F4\u65B0\u5FAA\u73AF\u6BCF\u79D2\u8FD0\u884C\u6570\u5343\u6B21\uFF0C\u5BFC\u81F4\u9AA8\u67B6\u9501\u5B9A Burst \u4F5C\u4E1A\u7B49\u5176\u4ED6\u6BCF\u5E27\u5DE5\u4F5C\u88AB\u8FC7\u5EA6\u9A71\u52A8\u3002\u7F16\u8BD1\u3001\u5BFC\u5165\u3001\u64AD\u653E\u6216\u6784\u5EFA\u65F6\u4F1A\u8DF3\u8FC7\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.editor_update_rate_limit_hz
+    translate: "\u7F16\u8F91\u5668\u66F4\u65B0\u9891\u7387\u4E0A\u9650\uFF08Hz\uFF09"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.editor_update_rate_limit_hz:tooltip
+    translate: "\u7F16\u8F91\u6A21\u5F0F\u4E0B EditorApplication.update \u6BCF\u79D2\u6700\u5927\u6267\u884C\u6B21\u6570\uFF0815-240\uFF0C\u9ED8\u8BA4 120\uFF09\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: "\u8BED\u8A00"
     tooltip: "\u66F4\u6539\u7F16\u8F91\u5668\u4E2D\u7684\u663E\u793A\u8BED\u8A00\u3002"
