@@ -1,4 +1,3 @@
-using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.UIToolkitPatches.Editor.Patches;
 using UnityEditor;
 using UnityEngine;
@@ -41,14 +40,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             "io.github.ykysnk.ui-toolkit-patches.throttle-ndmf-property-monitor";
 
         private const int DefaultAutoCleanupIntervalSeconds = 120;
-        private const int MinAutoCleanupIntervalSeconds = 15;
-        private const int MaxAutoCleanupIntervalSeconds = 3600;
+        internal const int MinAutoCleanupIntervalSeconds = 15;
+        internal const int MaxAutoCleanupIntervalSeconds = 3600;
         private const int DefaultAutoCleanupMemoryThresholdMB = 2048;
-        private const int MinAutoCleanupMemoryThresholdMB = 256;
-        private const int MaxAutoCleanupMemoryThresholdMB = 16384;
+        internal const int MinAutoCleanupMemoryThresholdMB = 256;
+        internal const int MaxAutoCleanupMemoryThresholdMB = 16384;
         private const int DefaultEditorUpdateRateLimitHz = 120;
-        private const int MinEditorUpdateRateLimitHz = 15;
-        private const int MaxEditorUpdateRateLimitHz = 240;
+        internal const int MinEditorUpdateRateLimitHz = 15;
+        internal const int MaxEditorUpdateRateLimitHz = 240;
 
         private static bool _autoCleanupUnusedAssets;
         private static int _autoCleanupIntervalSeconds;
@@ -220,109 +219,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return new SettingsProvider("Preferences/UI Toolkit Patches", SettingsScope.User)
             {
                 label = "UI Toolkit Patches",
-                guiHandler = _ =>
-                {
-                    EditorGUILayout.Space();
-                    var label = "label.preferences.override_state_machine_inspector".S();
-                    var tooltip = "label.preferences.override_state_machine_inspector:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var value = EditorGUILayout.ToggleLeft(new GUIContent(label, tooltip),
-                        OverrideStateMachineInspector);
-                    if (EditorGUI.EndChangeCheck()) OverrideStateMachineInspector = value;
-
-                    var overridesLabel = "label.preferences.override_prefab_overrides_window".S();
-                    var overridesTooltip = "label.preferences.override_prefab_overrides_window:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var overridesValue = EditorGUILayout.ToggleLeft(new GUIContent(overridesLabel, overridesTooltip),
-                        OverridePrefabOverridesWindow);
-                    if (EditorGUI.EndChangeCheck()) OverridePrefabOverridesWindow = overridesValue;
-
-                    var dialogsLabel = "label.preferences.override_native_dialogs".S();
-                    var dialogsTooltip = "label.preferences.override_native_dialogs:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var dialogsValue = EditorGUILayout.ToggleLeft(new GUIContent(dialogsLabel, dialogsTooltip),
-                        OverrideNativeDialogs);
-                    if (EditorGUI.EndChangeCheck()) OverrideNativeDialogs = dialogsValue;
-
-                    EditorGUILayout.Space();
-
-                    var cleanupLabel = "label.preferences.auto_cleanup_unused_assets".S();
-                    var cleanupTooltip = "label.preferences.auto_cleanup_unused_assets:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var cleanupValue = EditorGUILayout.ToggleLeft(new GUIContent(cleanupLabel, cleanupTooltip),
-                        AutoCleanupUnusedAssets);
-                    if (EditorGUI.EndChangeCheck()) AutoCleanupUnusedAssets = cleanupValue;
-
-                    using (new EditorGUI.DisabledScope(!AutoCleanupUnusedAssets))
-                    {
-                        EditorGUI.indentLevel++;
-                        EditorGUI.BeginChangeCheck();
-                        var intervalLabel = "label.preferences.auto_cleanup_interval".S();
-                        var intervalTooltip = "label.preferences.auto_cleanup_interval:tooltip".S();
-                        var intervalValue = EditorGUILayout.IntSlider(new GUIContent(intervalLabel, intervalTooltip),
-                            AutoCleanupIntervalSeconds, MinAutoCleanupIntervalSeconds, MaxAutoCleanupIntervalSeconds);
-                        if (EditorGUI.EndChangeCheck()) AutoCleanupIntervalSeconds = intervalValue;
-
-                        EditorGUI.BeginChangeCheck();
-                        var thresholdLabel = "label.preferences.auto_cleanup_threshold".S();
-                        var thresholdTooltip = "label.preferences.auto_cleanup_threshold:tooltip".S();
-                        var thresholdValue = EditorGUILayout.IntSlider(new GUIContent(thresholdLabel, thresholdTooltip),
-                            AutoCleanupMemoryThresholdMB, MinAutoCleanupMemoryThresholdMB,
-                            MaxAutoCleanupMemoryThresholdMB);
-                        if (EditorGUI.EndChangeCheck()) AutoCleanupMemoryThresholdMB = thresholdValue;
-                        EditorGUI.indentLevel--;
-                    }
-
-                    var trimLabel = "label.preferences.trim_working_set".S();
-                    var trimTooltip = "label.preferences.trim_working_set:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var trimValue = EditorGUILayout.ToggleLeft(new GUIContent(trimLabel, trimTooltip),
-                        TrimWorkingSetAfterCleanup);
-                    if (EditorGUI.EndChangeCheck()) TrimWorkingSetAfterCleanup = trimValue;
-
-                    var cleanupNowLabel = "label.preferences.cleanup_unused_assets_now".S();
-                    var cleanupNowTooltip = "label.preferences.cleanup_unused_assets_now:tooltip".S();
-                    if (GUILayout.Button(new GUIContent(cleanupNowLabel, cleanupNowTooltip)))
-                        EditorMemoryMaintenance.CleanupNow(true, true);
-
-                    EditorGUILayout.Space();
-
-                    var armatureLockLabel = "label.preferences.throttle_modular_avatar_armature_lock".S();
-                    var armatureLockTooltip = "label.preferences.throttle_modular_avatar_armature_lock:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var armatureLockValue = EditorGUILayout.ToggleLeft(new GUIContent(armatureLockLabel, armatureLockTooltip),
-                        ThrottleModularAvatarArmatureLock);
-                    if (EditorGUI.EndChangeCheck()) ThrottleModularAvatarArmatureLock = armatureLockValue;
-
-                    var propertyMonitorLabel = "label.preferences.throttle_ndmf_property_monitor".S();
-                    var propertyMonitorTooltip = "label.preferences.throttle_ndmf_property_monitor:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var propertyMonitorValue = EditorGUILayout.ToggleLeft(
-                        new GUIContent(propertyMonitorLabel, propertyMonitorTooltip), ThrottleNdmfPropertyMonitor);
-                    if (EditorGUI.EndChangeCheck()) ThrottleNdmfPropertyMonitor = propertyMonitorValue;
-
-                    var rateLimitLabel = "label.preferences.limit_editor_update_rate".S();
-                    var rateLimitTooltip = "label.preferences.limit_editor_update_rate:tooltip".S();
-                    EditorGUI.BeginChangeCheck();
-                    var rateLimitValue = EditorGUILayout.ToggleLeft(new GUIContent(rateLimitLabel, rateLimitTooltip),
-                        LimitEditorUpdateRate);
-                    if (EditorGUI.EndChangeCheck()) LimitEditorUpdateRate = rateLimitValue;
-
-                    using (new EditorGUI.DisabledScope(!LimitEditorUpdateRate))
-                    {
-                        EditorGUI.indentLevel++;
-                        EditorGUI.BeginChangeCheck();
-                        var rateHzLabel = "label.preferences.editor_update_rate_limit_hz".S();
-                        var rateHzTooltip = "label.preferences.editor_update_rate_limit_hz:tooltip".S();
-                        var rateHzValue = EditorGUILayout.IntSlider(new GUIContent(rateHzLabel, rateHzTooltip),
-                            EditorUpdateRateLimitHz, MinEditorUpdateRateLimitHz, MaxEditorUpdateRateLimitHz);
-                        if (EditorGUI.EndChangeCheck()) EditorUpdateRateLimitHz = rateHzValue;
-                        EditorGUI.indentLevel--;
-                    }
-
-                    var localization = LocalizationHelper.For(typeof(UiToolkitPatchesPreferences));
-                    if (localization.Languages.Count > 0) localization.SelectLanguageGUI();
-                },
+                activateHandler = (_, root) => PreferencesView.Build(root),
                 keywords = new[]
                 {
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",

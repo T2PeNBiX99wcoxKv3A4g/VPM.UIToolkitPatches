@@ -1,0 +1,149 @@
+using System;
+using io.github.ykysnk.Localization.Editor;
+using io.github.ykysnk.utils.Editor;
+using UnityEditor;
+using UnityEngine.UIElements;
+
+namespace io.github.ykysnk.UIToolkitPatches.Editor
+{
+    /// <summary>
+    ///     UI Toolkit Preferences page for UI Toolkit Patches. The tree lives in Preferences.uxml, labels and tooltips
+    ///     are localized through LocalizationHelper, and controls write straight to the cached preferences.
+    /// </summary>
+    internal static class PreferencesView
+    {
+        private const string UxmlPath =
+            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/UXML/Preferences.uxml";
+
+        private const string StylePath =
+            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/Preferences.uss";
+
+        internal static void Build(VisualElement root)
+        {
+            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
+            if (uxml == null)
+            {
+                root.Add(BasicEditor.CreateUxmlImportErrorUI());
+                return;
+            }
+
+            var tree = uxml.CloneTree();
+            tree.style.flexGrow = 1f;
+            root.Add(tree);
+
+            var styleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StylePath);
+            if (styleSheet != null) tree.styleSheets.Add(styleSheet);
+
+            tree.UILocalize(false);
+
+            var languageSlot = tree.Q<VisualElement>("languageSlot");
+            if (languageSlot != null)
+            {
+                var helper = LocalizationHelper.For(typeof(PreferencesView));
+                languageSlot.Add(helper.CreateLanguagePicker());
+            }
+
+            BindControls(tree);
+        }
+
+        private static void BindControls(VisualElement tree)
+        {
+            BindToggle(tree, "overrideStateMachineInspector",
+                UiToolkitPatchesPreferences.OverrideStateMachineInspector,
+                value => UiToolkitPatchesPreferences.OverrideStateMachineInspector = value);
+            BindToggle(tree, "overridePrefabOverridesWindow",
+                UiToolkitPatchesPreferences.OverridePrefabOverridesWindow,
+                value => UiToolkitPatchesPreferences.OverridePrefabOverridesWindow = value);
+            BindToggle(tree, "overrideNativeDialogs",
+                UiToolkitPatchesPreferences.OverrideNativeDialogs,
+                value => UiToolkitPatchesPreferences.OverrideNativeDialogs = value);
+
+            var cleanupToggle = tree.Q<Toggle>("autoCleanupUnusedAssets")!;
+            var cleanupOptions = tree.Q<VisualElement>("cleanupOptions")!;
+            void SyncCleanupOptions()
+            {
+                var enabled = cleanupToggle.value;
+                cleanupOptions.SetEnabled(enabled);
+                cleanupOptions.EnableInClassList("utkp-subcard--disabled", !enabled);
+            }
+
+            cleanupToggle.SetValueWithoutNotify(UiToolkitPatchesPreferences.AutoCleanupUnusedAssets);
+            SyncCleanupOptions();
+            cleanupToggle.RegisterValueChangedCallback(evt =>
+            {
+                UiToolkitPatchesPreferences.AutoCleanupUnusedAssets = evt.newValue;
+                SyncCleanupOptions();
+            });
+
+            BindIntSlider(tree, "autoCleanupInterval",
+                UiToolkitPatchesPreferences.MinAutoCleanupIntervalSeconds,
+                UiToolkitPatchesPreferences.MaxAutoCleanupIntervalSeconds,
+                UiToolkitPatchesPreferences.AutoCleanupIntervalSeconds,
+                value => UiToolkitPatchesPreferences.AutoCleanupIntervalSeconds = value);
+            BindIntSlider(tree, "autoCleanupThreshold",
+                UiToolkitPatchesPreferences.MinAutoCleanupMemoryThresholdMB,
+                UiToolkitPatchesPreferences.MaxAutoCleanupMemoryThresholdMB,
+                UiToolkitPatchesPreferences.AutoCleanupMemoryThresholdMB,
+                value => UiToolkitPatchesPreferences.AutoCleanupMemoryThresholdMB = value);
+
+            BindToggle(tree, "trimWorkingSetAfterCleanup",
+                UiToolkitPatchesPreferences.TrimWorkingSetAfterCleanup,
+                value => UiToolkitPatchesPreferences.TrimWorkingSetAfterCleanup = value);
+
+            var cleanupNowButton = tree.Q<Button>("cleanupNowButton");
+            if (cleanupNowButton != null)
+                cleanupNowButton.clicked += () => EditorMemoryMaintenance.CleanupNow(true, true);
+
+            BindToggle(tree, "throttleModularAvatarArmatureLock",
+                UiToolkitPatchesPreferences.ThrottleModularAvatarArmatureLock,
+                value => UiToolkitPatchesPreferences.ThrottleModularAvatarArmatureLock = value);
+            BindToggle(tree, "throttleNdmfPropertyMonitor",
+                UiToolkitPatchesPreferences.ThrottleNdmfPropertyMonitor,
+                value => UiToolkitPatchesPreferences.ThrottleNdmfPropertyMonitor = value);
+
+            var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
+            var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;
+            void SyncRateLimitOptions()
+            {
+                var enabled = rateLimitToggle.value;
+                rateLimitOptions.SetEnabled(enabled);
+                rateLimitOptions.EnableInClassList("utkp-subcard--disabled", !enabled);
+            }
+
+            rateLimitToggle.SetValueWithoutNotify(UiToolkitPatchesPreferences.LimitEditorUpdateRate);
+            SyncRateLimitOptions();
+            rateLimitToggle.RegisterValueChangedCallback(evt =>
+            {
+                UiToolkitPatchesPreferences.LimitEditorUpdateRate = evt.newValue;
+                SyncRateLimitOptions();
+            });
+
+            BindIntSlider(tree, "editorUpdateRateLimitHz",
+                UiToolkitPatchesPreferences.MinEditorUpdateRateLimitHz,
+                UiToolkitPatchesPreferences.MaxEditorUpdateRateLimitHz,
+                UiToolkitPatchesPreferences.EditorUpdateRateLimitHz,
+                value => UiToolkitPatchesPreferences.EditorUpdateRateLimitHz = value);
+        }
+
+        private static void BindToggle(VisualElement tree, string name, bool initialValue, Action<bool> setter)
+        {
+            var toggle = tree.Q<Toggle>(name);
+            if (toggle == null) return;
+
+            toggle.SetValueWithoutNotify(initialValue);
+            toggle.RegisterValueChangedCallback(evt => setter(evt.newValue));
+        }
+
+        private static void BindIntSlider(VisualElement tree, string name, int lowValue, int highValue,
+            int initialValue, Action<int> setter)
+        {
+            var slider = tree.Q<SliderInt>(name);
+            if (slider == null) return;
+
+            slider.lowValue = lowValue;
+            slider.highValue = highValue;
+            slider.SetValueWithoutNotify(initialValue);
+            slider.RegisterValueChangedCallback(evt => setter(evt.newValue));
+        }
+    }
+}

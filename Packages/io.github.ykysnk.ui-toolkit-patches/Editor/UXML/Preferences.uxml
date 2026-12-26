@@ -1,0 +1,77 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:ScrollView class="utkp-prefs">
+        <ui:VisualElement class="utkp-prefs__content">
+            <ui:VisualElement class="utkp-prefs__header">
+                <ui:VisualElement class="utkp-prefs__heading">
+                    <ui:Label text="UI Toolkit Patches" class="utkp-prefs__title"/>
+                    <ui:Label text="label.preferences.header_subtitle" class="utkp-prefs__subtitle"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="languageSlot" class="utkp-prefs__language"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="utkp-prefs__section">
+                <ui:Label text="label.preferences.section.overrides" class="utkp-prefs__section-title"/>
+                <ui:VisualElement class="utkp-card">
+                    <ui:VisualElement class="utkp-row">
+                        <ui:Toggle name="overrideStateMachineInspector" text="label.preferences.override_state_machine_inspector" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.override_state_machine_inspector:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="overridePrefabOverridesWindow" text="label.preferences.override_prefab_overrides_window" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.override_prefab_overrides_window:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="overrideNativeDialogs" text="label.preferences.override_native_dialogs" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.override_native_dialogs:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="utkp-prefs__section">
+                <ui:Label text="label.preferences.section.memory" class="utkp-prefs__section-title"/>
+                <ui:VisualElement class="utkp-card">
+                    <ui:VisualElement class="utkp-row">
+                        <ui:Toggle name="autoCleanupUnusedAssets" text="label.preferences.auto_cleanup_unused_assets" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.auto_cleanup_unused_assets:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="cleanupOptions" class="utkp-subcard">
+                        <ui:SliderInt name="autoCleanupInterval" label="label.preferences.auto_cleanup_interval" low-value="15" high-value="3600" show-input-field="true" class="utkp-slider"/>
+                        <ui:Label text="label.preferences.auto_cleanup_interval:tooltip" class="utkp-hint"/>
+                        <ui:SliderInt name="autoCleanupThreshold" label="label.preferences.auto_cleanup_threshold" low-value="256" high-value="16384" show-input-field="true" class="utkp-slider"/>
+                        <ui:Label text="label.preferences.auto_cleanup_threshold:tooltip" class="utkp-hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="trimWorkingSetAfterCleanup" text="label.preferences.trim_working_set" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.trim_working_set:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-actions">
+                        <ui:Button name="cleanupNowButton" text="label.preferences.cleanup_unused_assets_now" class="utkp-button"/>
+                        <ui:Label text="label.preferences.cleanup_unused_assets_now:tooltip" class="utkp-actions__hint"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="utkp-prefs__section">
+                <ui:Label text="label.preferences.section.performance" class="utkp-prefs__section-title"/>
+                <ui:VisualElement class="utkp-card">
+                    <ui:VisualElement class="utkp-row">
+                        <ui:Toggle name="throttleModularAvatarArmatureLock" text="label.preferences.throttle_modular_avatar_armature_lock" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.throttle_modular_avatar_armature_lock:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="throttleNdmfPropertyMonitor" text="label.preferences.throttle_ndmf_property_monitor" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.throttle_ndmf_property_monitor:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="limitEditorUpdateRate" text="label.preferences.limit_editor_update_rate" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.limit_editor_update_rate:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="rateLimitOptions" class="utkp-subcard">
+                        <ui:SliderInt name="editorUpdateRateLimitHz" label="label.preferences.editor_update_rate_limit_hz" low-value="15" high-value="240" show-input-field="true" class="utkp-slider"/>
+                        <ui:Label text="label.preferences.editor_update_rate_limit_hz:tooltip" class="utkp-hint"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:ScrollView>
+</ui:UXML>

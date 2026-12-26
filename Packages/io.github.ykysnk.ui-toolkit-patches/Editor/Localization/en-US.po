@@ -78,6 +78,18 @@ msgstr "Throttle NDMF Property Monitor"
 msgid "label.preferences.throttle_ndmf_property_monitor:tooltip"
 msgstr "Run NDMF's PropertyMonitor object recheck at most 30 times per second instead of every editor update. When an NDMF preview is active this monitor walks hundreds of objects each frame (~2 ms/frame in Kipfel); throttling reduces CPU and preview property changes may lag up to 33 ms."
 
+msgid "label.preferences.header_subtitle"
+msgstr "Choose which native Unity tools are replaced and how the editor throttles background work."
+
+msgid "label.preferences.section.overrides"
+msgstr "Visual Overrides"
+
+msgid "label.preferences.section.memory"
+msgstr "Memory & Auto Cleanup"
+
+msgid "label.preferences.section.performance"
+msgstr "Editor Performance"
+
 msgid "label.language"
 msgstr "Language"
 

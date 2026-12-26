@@ -122,6 +122,26 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.header_subtitle
+    translate: "Choose which native Unity tools are replaced and how the editor throttles background work."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.section.overrides
+    translate: "Visual Overrides"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.section.memory
+    translate: "Memory & Auto Cleanup"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.section.performance
+    translate: "Editor Performance"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: Language
     tooltip: Change your target language in the editor.

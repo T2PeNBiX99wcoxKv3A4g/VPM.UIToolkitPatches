@@ -1,0 +1,200 @@
+/* UI Toolkit Preferences page for UI Toolkit Patches. Theme-neutral: translucent greys and one accent,
+   so the cards and controls read the same in the light and dark editor theme. */
+
+.utkp-prefs {
+    flex-grow: 1;
+    padding: 0;
+}
+
+.utkp-prefs__content {
+    width: 100%;
+    max-width: 680px;
+    padding: 16px 14px 28px 14px;
+    align-self: center;
+}
+
+.utkp-prefs__header {
+    flex-direction: row;
+    align-items: flex-start;
+    flex-shrink: 0;
+    margin: 0 0 6px 0;
+    padding: 2px 2px 12px 2px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.25);
+}
+
+.utkp-prefs__heading {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.utkp-prefs__title {
+    margin: 0 0 2px 0;
+    padding: 0;
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: rgb(110, 156, 245);
+}
+
+.utkp-prefs__subtitle {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgba(145, 145, 145, 0.95);
+    white-space: normal;
+}
+
+.utkp-prefs__language {
+    flex-shrink: 0;
+    margin-left: 14px;
+}
+
+.utkp-prefs__language .language-picker {
+    margin: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.utkp-prefs__language .language-picker .unity-base-field__label {
+    margin: 0 6px 0 0;
+    padding: 0;
+    min-width: 0;
+    color: rgba(155, 155, 155, 0.95);
+}
+
+.utkp-prefs__language .language-picker .unity-base-field__input {
+    min-width: 128px;
+    height: 24px;
+    margin: 0;
+}
+
+.utkp-prefs__section {
+    margin-top: 14px;
+    flex-shrink: 0;
+}
+
+.utkp-prefs__section-title {
+    margin: 0 0 5px 2px;
+    padding: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgb(110, 156, 245);
+}
+
+.utkp-card {
+    padding: 1px 12px 2px 12px;
+    margin: 0;
+    background-color: rgba(128, 128, 128, 0.065);
+    border-width: 1px;
+    border-color: rgba(128, 128, 128, 0.22);
+    border-radius: 7px;
+}
+
+.utkp-row {
+    padding: 8px 0 6px 0;
+}
+
+.utkp-row--divided {
+    border-top-width: 1px;
+    border-top-color: rgba(128, 128, 128, 0.16);
+}
+
+.utkp-toggle {
+    margin: 0;
+    padding: 0;
+}
+
+.utkp-toggle .unity-toggle__text {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: var(--unity-colors-label-text);
+}
+
+.utkp-row__hint {
+    margin: 2px 0 0 19px;
+    padding: 0;
+    font-size: 11px;
+    color: rgba(145, 145, 145, 0.95);
+    white-space: normal;
+}
+
+.utkp-subcard {
+    margin: 0 0 6px 19px;
+    padding: 6px 10px 2px 10px;
+    background-color: rgba(128, 128, 128, 0.05);
+    border-left-width: 2px;
+    border-left-color: rgba(96, 141, 235, 0.55);
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.utkp-subcard--disabled {
+    opacity: 0.45;
+}
+
+.utkp-slider {
+    margin: 3px 0 5px 0;
+}
+
+.utkp-slider .unity-base-field__label {
+    min-width: 180px;
+    white-space: normal;
+}
+
+.utkp-hint {
+    margin: 0 0 5px 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgba(145, 145, 145, 0.95);
+    white-space: normal;
+}
+
+.utkp-actions {
+    flex-direction: row;
+    align-items: center;
+    padding: 9px 0 8px 19px;
+    border-top-width: 1px;
+    border-top-color: rgba(128, 128, 128, 0.16);
+}
+
+.utkp-button {
+    height: 24px;
+    min-height: 24px;
+    margin: 0 10px 0 0;
+    padding: 0 12px;
+    flex-shrink: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: var(--unity-colors-label-text);
+    background-color: rgba(76, 141, 255, 0.16);
+    border-width: 1px;
+    border-color: rgba(96, 141, 235, 0.62);
+    border-radius: 4px;
+    transition-property: background-color, border-color, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.utkp-button:hover {
+    background-color: rgba(76, 141, 255, 0.28);
+    border-color: rgba(120, 165, 255, 0.85);
+}
+
+.utkp-button:active {
+    background-color: rgba(76, 141, 255, 0.38);
+    scale: 0.985;
+}
+
+.utkp-actions__hint {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgba(145, 145, 145, 0.95);
+    white-space: normal;
+}

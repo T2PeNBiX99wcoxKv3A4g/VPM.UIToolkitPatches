@@ -78,6 +78,18 @@ msgstr "NDMF プロパティモニターを制限"
 msgid "label.preferences.throttle_ndmf_property_monitor:tooltip"
 msgstr "NDMF の PropertyMonitor によるオブジェクト再チェックを、毎エディター更新ではなく 1 秒に最大 30 回に制限します。NDMF プレビュー有効時、このモニターは毎フレーム多数のオブジェクトを走査します（Kipfel で約 2 ms/フレーム）。CPU 負荷を減らしますが、プレビューへのプロパティ変更反映が最大 33 ms 遅れる場合があります。"
 
+msgid "label.preferences.header_subtitle"
+msgstr "Unity 標準のツールを置き換える範囲と、エディターがバックグラウンド処理を制限する強さを選択します。"
+
+msgid "label.preferences.section.overrides"
+msgstr "表示の置き換え"
+
+msgid "label.preferences.section.memory"
+msgstr "メモリと自動クリーンアップ"
+
+msgid "label.preferences.section.performance"
+msgstr "エディター パフォーマンス"
+
 msgid "label.language"
 msgstr "言語"
 

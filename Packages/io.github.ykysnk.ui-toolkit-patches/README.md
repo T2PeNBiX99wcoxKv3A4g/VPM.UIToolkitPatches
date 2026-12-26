@@ -47,9 +47,11 @@ width is remembered across popups. Added-only and removed-only previews open at 
 
 ### Preferences
 
-`Preferences > UI Toolkit Patches` has options to disable the Animator State Machine Inspector override and the
-Prefab Overrides window override. Both are enabled by default; disabling one returns Unity's native IMGUI view. It
-also includes the language selector (English, Japanese, Simplified Chinese, Traditional Chinese).
+`Preferences > UI Toolkit Patches` is a UI Toolkit page (UXML/USS) with grouped cards, inline descriptions and a
+live language picker (English, Japanese, Simplified Chinese, Traditional Chinese). It has options to disable the
+Animator State Machine Inspector override and the Prefab Overrides window override. Both are enabled by default;
+disabling one returns Unity's native IMGUI view. Sliders for cleanup and update-rate settings disable themselves
+while their toggle is off.
 
 Performance and memory options (all disabled by default):
 
