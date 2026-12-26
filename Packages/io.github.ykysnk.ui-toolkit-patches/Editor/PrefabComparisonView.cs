@@ -488,12 +488,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             SetComparisonViewMode(state.ComparisonModeName);
             SetLeftMarginCoord(1f);
 
-            // During layout the area has no height so an inspector control that expands to the available height (the
-            // blend shape list patched by Editor Patcher) measures its real content instead of filling a placeholder
-            // area. Drawing uses the measured height, the same height the native comparison popup gives its area.
-            var areaHeight = Event.current != null && Event.current.type == EventType.Layout
-                ? 0f
-                : Mathf.Max(state.MeasuredHeight, 0f);
+            // Keep the area at the measured height instead of a placeholder height, so an inspector control that
+            // expands to the available height (the blend shape list patched by Editor Patcher) measures its real
+            // content. Layout and Repaint use the same height; IMGUI discards a group whose area changes between the
+            // two passes, which leaves the container blank even though it has the right height.
+            var areaHeight = Mathf.Max(state.MeasuredHeight, 0f);
             GUILayout.BeginArea(new Rect(1f, 0f, Mathf.Max(width - 1f, 1f), areaHeight));
             var rect = EditorGUILayout.BeginVertical();
             var editor = state.Editor;
