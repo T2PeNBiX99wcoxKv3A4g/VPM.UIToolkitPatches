@@ -20,7 +20,8 @@ or newer.
 | Animator State Machine Inspector | A UI Toolkit view in place of Unity's Animator state machine inspector |
 | Prefab Overrides Window | A UI Toolkit view in place of Unity's Prefab Overrides window |
 | Prefab Comparison | Source and override columns, Revert and Apply in the override comparison popup |
-| Preferences | Switches for both overrides and the language selector |
+| Preferences | Switches for overrides, memory cleanup options and the language selector |
+| Memory maintenance | Periodic and manual unused-asset cleanup for large projects |
 
 ### Animator State Machine Inspector
 
@@ -49,6 +50,13 @@ width is remembered across popups. Added-only and removed-only previews open at 
 `Preferences > UI Toolkit Patches` has options to disable the Animator State Machine Inspector override and the
 Prefab Overrides window override. Both are enabled by default; disabling one returns Unity's native IMGUI view. It
 also includes the language selector (English, Japanese, Simplified Chinese, Traditional Chinese).
+
+Performance and memory options:
+
+- **Auto Unload Unused Assets** (enabled by default, interval default 120 seconds): periodically calls
+  `EditorUtility.UnloadUnusedAssetsImmediate(true)` while the editor is idle, skipped while compiling, importing,
+  playing or building. A **Clean Up Editor Memory Now** button (and `Tools > UI Toolkit Patches > Clean Up Editor
+  Memory` menu) also runs a full managed garbage collection on demand.
 
 ## Links to the other packages
 

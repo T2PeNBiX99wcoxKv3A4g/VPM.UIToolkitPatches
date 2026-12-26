@@ -32,6 +32,36 @@ MonoBehaviour:
     tooltip: Replace Unity's native EditorUtility dialogs with the blocking custom UI Toolkit dialog. Turn this off to show the native dialogs.
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.preferences.auto_cleanup_unused_assets
+    translate: "Auto Unload Unused Assets"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.auto_cleanup_unused_assets:tooltip
+    translate: "Periodically unload assets that are no longer referenced while the editor is idle, so browsing scenes/materials does not keep large textures and meshes in memory. Skipped while compiling, importing, playing or building."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.auto_cleanup_interval
+    translate: "Cleanup Interval (Seconds)"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.auto_cleanup_interval:tooltip
+    translate: "Seconds between automatic unused-asset cleanups (15-3600)."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.cleanup_unused_assets_now
+    translate: "Clean Up Editor Memory Now"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.cleanup_unused_assets_now:tooltip
+    translate: "Unload unused assets and run garbage collection now."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: Language
     tooltip: Change your target language in the editor.

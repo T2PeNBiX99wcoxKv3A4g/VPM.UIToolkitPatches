@@ -24,6 +24,24 @@ msgstr "Unity 標準ダイアログを置き換え"
 msgid "label.preferences.override_native_dialogs:tooltip"
 msgstr "Unity 標準の EditorUtility ダイアログをブロック式のカスタム UI Toolkit ダイアログに置き換えます。オフにすると標準ダイアログに戻ります。"
 
+msgid "label.preferences.auto_cleanup_unused_assets"
+msgstr "未使用アセットを自動アンロード"
+
+msgid "label.preferences.auto_cleanup_unused_assets:tooltip"
+msgstr "エディターがアイドルの間に、参照されなくなったアセットのアンロードを定期的に実行します。シーンやマテリアルを閲覧しても大きなテクスチャやメッシュがメモリに残り続けるのを防ぎます。コンパイル中、インポート中、再生中、ビルド中はスキップします。"
+
+msgid "label.preferences.auto_cleanup_interval"
+msgstr "クリーンアップ間隔（秒）"
+
+msgid "label.preferences.auto_cleanup_interval:tooltip"
+msgstr "未使用アセットの自動クリーンアップ間隔（秒、15〜3600）。"
+
+msgid "label.preferences.cleanup_unused_assets_now"
+msgstr "今すぐエディターメモリをクリーンアップ"
+
+msgid "label.preferences.cleanup_unused_assets_now:tooltip"
+msgstr "未使用アセットを今すぐアンロードし、ガベージコレクションを実行します。"
+
 msgid "label.language"
 msgstr "言語"
 

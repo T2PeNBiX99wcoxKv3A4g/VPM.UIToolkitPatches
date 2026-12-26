@@ -24,6 +24,24 @@ msgstr "覆寫 Unity 原生對話框"
 msgid "label.preferences.override_native_dialogs:tooltip"
 msgstr "使用阻塞式自訂 UI Toolkit 對話框取代 Unity 原生 EditorUtility 對話框。關閉後將顯示原生對話框。"
 
+msgid "label.preferences.auto_cleanup_unused_assets"
+msgstr "自動卸載未使用資源"
+
+msgid "label.preferences.auto_cleanup_unused_assets:tooltip"
+msgstr "在編輯器閒置時定期卸載不再參照的資源，避免瀏覽場景／材質後大量貼圖與網格殘留在記憶體中。編譯、匯入、播放或建置時會略過。"
+
+msgid "label.preferences.auto_cleanup_interval"
+msgstr "清理間隔（秒）"
+
+msgid "label.preferences.auto_cleanup_interval:tooltip"
+msgstr "自動清理未使用資源的間隔秒數（15-3600）。"
+
+msgid "label.preferences.cleanup_unused_assets_now"
+msgstr "立即清理編輯器記憶體"
+
+msgid "label.preferences.cleanup_unused_assets_now:tooltip"
+msgstr "立即卸載未使用的資源並執行記憶體回收。"
+
 msgid "label.language"
 msgstr "語言"
 

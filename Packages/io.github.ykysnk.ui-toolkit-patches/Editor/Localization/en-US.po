@@ -24,6 +24,24 @@ msgstr "Override Native Unity Dialogs"
 msgid "label.preferences.override_native_dialogs:tooltip"
 msgstr "Replace Unity's native EditorUtility dialogs with the blocking custom UI Toolkit dialog. Turn this off to show the native dialogs."
 
+msgid "label.preferences.auto_cleanup_unused_assets"
+msgstr "Auto Unload Unused Assets"
+
+msgid "label.preferences.auto_cleanup_unused_assets:tooltip"
+msgstr "Periodically unload assets that are no longer referenced while the editor is idle, so browsing scenes/materials does not keep large textures and meshes in memory. Skipped while compiling, importing, playing or building."
+
+msgid "label.preferences.auto_cleanup_interval"
+msgstr "Cleanup Interval (Seconds)"
+
+msgid "label.preferences.auto_cleanup_interval:tooltip"
+msgstr "Seconds between automatic unused-asset cleanups (15-3600)."
+
+msgid "label.preferences.cleanup_unused_assets_now"
+msgstr "Clean Up Editor Memory Now"
+
+msgid "label.preferences.cleanup_unused_assets_now:tooltip"
+msgstr "Unload unused assets and run garbage collection now."
+
 msgid "label.language"
 msgstr "Language"
 

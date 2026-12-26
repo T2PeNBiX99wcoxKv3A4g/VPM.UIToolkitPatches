@@ -24,6 +24,24 @@ msgstr "覆盖 Unity 原生对话框"
 msgid "label.preferences.override_native_dialogs:tooltip"
 msgstr "使用阻塞式自定义 UI Toolkit 对话框替代 Unity 原生 EditorUtility 对话框。关闭后将显示原生对话框。"
 
+msgid "label.preferences.auto_cleanup_unused_assets"
+msgstr "自动卸载未使用资源"
+
+msgid "label.preferences.auto_cleanup_unused_assets:tooltip"
+msgstr "在编辑器空闲时定期卸载不再引用的资源，避免浏览场景/材质后大量贴图和网格残留在内存中。编译、导入、播放或构建时会跳过。"
+
+msgid "label.preferences.auto_cleanup_interval"
+msgstr "清理间隔（秒）"
+
+msgid "label.preferences.auto_cleanup_interval:tooltip"
+msgstr "自动清理未使用资源的间隔秒数（15-3600）。"
+
+msgid "label.preferences.cleanup_unused_assets_now"
+msgstr "立即清理编辑器内存"
+
+msgid "label.preferences.cleanup_unused_assets_now:tooltip"
+msgstr "立即卸载未使用的资源并执行垃圾回收。"
+
 msgid "label.language"
 msgstr "语言"
 
