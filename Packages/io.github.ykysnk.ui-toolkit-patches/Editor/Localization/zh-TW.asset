@@ -142,6 +142,16 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.speed_up_advanced_object_picker
+    translate: "\u52A0\u901F\u9032\u968E\u7269\u4EF6\u9078\u64C7\u5668"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.speed_up_advanced_object_picker:tooltip
+    translate: "\u5728 Unity \u7684\u9032\u968E\u7269\u4EF6\u9078\u64C7\u5668\u4E2D\u7565\u904E\u672A\u5EFA\u7ACB\u7D22\u5F15\u7684 Asset Database \u63D0\u4F9B\u8005\uFF08\u300C\u5168\u90E8\u300D\u5206\u9801\uFF09\u3002\u8A72\u63D0\u4F9B\u8005\u900F\u904E HierarchyProperty.pptrValue \u5217\u8209\u6BCF\u500B\u7B26\u5408\u7684\u8CC7\u6E90\uFF0C\u6703\u8F09\u5165\u5B8C\u6574\u8CC7\u6E90\uFF08\u7BE9\u9078 Texture \u6642\u6703\u8F09\u5165\u6240\u6709 Texture2D\uFF09\u3002\u53EA\u4FDD\u7559\u5DF2\u7D22\u5F15\u7684 Project \u8207 Hierarchy \u63D0\u4F9B\u8005\uFF0C\u7D50\u679C\u53EF\u5728\u6578\u6BEB\u79D2\u5167\u56DE\u50B3\uFF1BUnity \u5167\u5EFA\u8CC7\u6E90\u5C07\u4E0D\u518D\u51FA\u73FE\u5728\u9078\u64C7\u5668\u4E2D\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: "\u8A9E\u8A00"
     tooltip: "\u8B8A\u66F4\u7DE8\u8F2F\u5668\u4E2D\u7684\u986F\u793A\u8A9E\u8A00\u3002"

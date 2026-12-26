@@ -90,6 +90,12 @@ msgstr "メモリと自動クリーンアップ"
 msgid "label.preferences.section.performance"
 msgstr "エディター パフォーマンス"
 
+msgid "label.preferences.speed_up_advanced_object_picker"
+msgstr "高度なオブジェクトピッカーを高速化"
+
+msgid "label.preferences.speed_up_advanced_object_picker:tooltip"
+msgstr "Unity の高度なオブジェクトピッカーから、インデックスを使わない Asset Database プロバイダー（[All] タブ）を除外します。このプロバイダーは一致するすべてのアセットを HierarchyProperty.pptrValue で列挙し、アセット本体（Texture フィルターではすべての Texture2D）を読み込みます。インデックス済みの Project と Hierarchy プロバイダーだけが残り、結果がミリ秒で返ります。Unity 組み込みリソースはピッカーに表示されなくなります。"
+
 msgid "label.language"
 msgstr "言語"
 

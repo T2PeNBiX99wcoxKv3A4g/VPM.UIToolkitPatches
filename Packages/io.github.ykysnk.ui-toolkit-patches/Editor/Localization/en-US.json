@@ -27,6 +27,8 @@
   "label.preferences.section.overrides": "Visual Overrides",
   "label.preferences.section.memory": "Memory & Auto Cleanup",
   "label.preferences.section.performance": "Editor Performance",
+  "label.preferences.speed_up_advanced_object_picker": "Speed Up Advanced Object Picker",
+  "label.preferences.speed_up_advanced_object_picker:tooltip": "Skip the unindexed Asset Database provider (the “All” tab) in Unity's advanced object picker. That provider enumerates every matching asset with HierarchyProperty.pptrValue, which loads full assets (for a Texture filter, every Texture2D). Only the indexed Project and Hierarchy providers remain, returning results in milliseconds; Unity built-in resources are no longer listed in the picker.",
   "label.language": "Language",
   "label.language:tooltip": "Change your target language in the editor.",
   "label.prefab_overrides.context_menu.select_in_scene": "Select in Scene",

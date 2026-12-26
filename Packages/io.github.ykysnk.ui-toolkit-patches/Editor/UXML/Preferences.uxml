@@ -63,6 +63,10 @@
                         <ui:Label text="label.preferences.throttle_ndmf_property_monitor:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>
                     <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="speedUpAdvancedObjectPicker" text="label.preferences.speed_up_advanced_object_picker" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.speed_up_advanced_object_picker:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
                         <ui:Toggle name="limitEditorUpdateRate" text="label.preferences.limit_editor_update_rate" class="utkp-toggle"/>
                         <ui:Label text="label.preferences.limit_editor_update_rate:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>

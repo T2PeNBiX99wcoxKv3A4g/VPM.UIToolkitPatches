@@ -27,6 +27,8 @@
   "label.preferences.section.overrides": "界面替换",
   "label.preferences.section.memory": "内存与自动清理",
   "label.preferences.section.performance": "编辑器性能",
+  "label.preferences.speed_up_advanced_object_picker": "加速高级对象选择器",
+  "label.preferences.speed_up_advanced_object_picker:tooltip": "在 Unity 的高级对象选择器中跳过未建立索引的 Asset Database 提供程序（“全部”标签页）。该提供程序通过 HierarchyProperty.pptrValue 枚举每个匹配的资源，会加载完整资源（筛选 Texture 时会加载所有 Texture2D）。仅保留已索引的 Project 和 Hierarchy 提供程序，结果可在数毫秒内返回；Unity 内置资源将不再出现在选择器中。",
   "label.language": "语言",
   "label.language:tooltip": "更改编辑器中的显示语言。",
   "label.prefab_overrides.context_menu.select_in_scene": "在场景中选择",

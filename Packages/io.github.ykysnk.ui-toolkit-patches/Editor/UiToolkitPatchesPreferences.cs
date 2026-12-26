@@ -39,6 +39,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string ThrottleNdmfPropertyMonitorKey =
             "io.github.ykysnk.ui-toolkit-patches.throttle-ndmf-property-monitor";
 
+        private const string SpeedUpAdvancedObjectPickerKey =
+            "io.github.ykysnk.ui-toolkit-patches.speed-up-advanced-object-picker";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         internal const int MinAutoCleanupIntervalSeconds = 15;
         internal const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -57,6 +60,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static int _editorUpdateRateLimitHz;
         private static bool _throttleModularAvatarArmatureLock;
         private static bool _throttleNdmfPropertyMonitor;
+        private static bool _speedUpAdvancedObjectPicker;
 
         static UiToolkitPatchesPreferences()
         {
@@ -81,6 +85,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.GetBool(ThrottleModularAvatarArmatureLockKey, false);
             _throttleNdmfPropertyMonitor =
                 EditorPrefs.GetBool(ThrottleNdmfPropertyMonitorKey, false);
+            _speedUpAdvancedObjectPicker =
+                EditorPrefs.GetBool(SpeedUpAdvancedObjectPickerKey, false);
         }
 
         internal static bool OverrideStateMachineInspector
@@ -209,6 +215,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (_throttleNdmfPropertyMonitor == value) return;
                 _throttleNdmfPropertyMonitor = value;
                 EditorPrefs.SetBool(ThrottleNdmfPropertyMonitorKey, value);
+                Loader.SyncPatches();
+            }
+        }
+
+        internal static bool SpeedUpAdvancedObjectPicker
+        {
+            get => _speedUpAdvancedObjectPicker;
+            set
+            {
+                if (_speedUpAdvancedObjectPicker == value) return;
+                _speedUpAdvancedObjectPicker = value;
+                EditorPrefs.SetBool(SpeedUpAdvancedObjectPickerKey, value);
                 Loader.SyncPatches();
             }
         }

@@ -90,6 +90,12 @@ msgstr "記憶體與自動清理"
 msgid "label.preferences.section.performance"
 msgstr "編輯器效能"
 
+msgid "label.preferences.speed_up_advanced_object_picker"
+msgstr "加速進階物件選擇器"
+
+msgid "label.preferences.speed_up_advanced_object_picker:tooltip"
+msgstr "在 Unity 的進階物件選擇器中略過未建立索引的 Asset Database 提供者（「全部」分頁）。該提供者透過 HierarchyProperty.pptrValue 列舉每個符合的資源，會載入完整資源（篩選 Texture 時會載入所有 Texture2D）。只保留已索引的 Project 與 Hierarchy 提供者，結果可在數毫秒內回傳；Unity 內建資源將不再出現在選擇器中。"
+
 msgid "label.language"
 msgstr "語言"
 

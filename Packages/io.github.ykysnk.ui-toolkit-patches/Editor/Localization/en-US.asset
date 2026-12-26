@@ -142,6 +142,16 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.speed_up_advanced_object_picker
+    translate: "Speed Up Advanced Object Picker"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.speed_up_advanced_object_picker:tooltip
+    translate: "Skip the unindexed Asset Database provider (the \u201CAll\u201D tab) in Unity's advanced object picker. That provider enumerates every matching asset with HierarchyProperty.pptrValue, which loads full assets (for a Texture filter, every Texture2D). Only the indexed Project and Hierarchy providers remain, returning results in milliseconds; Unity built-in resources are no longer listed in the picker."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: Language
     tooltip: Change your target language in the editor.

@@ -100,6 +100,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "throttleNdmfPropertyMonitor",
                 UiToolkitPatchesPreferences.ThrottleNdmfPropertyMonitor,
                 value => UiToolkitPatchesPreferences.ThrottleNdmfPropertyMonitor = value);
+            BindToggle(tree, "speedUpAdvancedObjectPicker",
+                UiToolkitPatchesPreferences.SpeedUpAdvancedObjectPicker,
+                value => UiToolkitPatchesPreferences.SpeedUpAdvancedObjectPicker = value);
 
             var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
             var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;

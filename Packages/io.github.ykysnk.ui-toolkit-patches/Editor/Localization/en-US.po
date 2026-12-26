@@ -90,6 +90,12 @@ msgstr "Memory & Auto Cleanup"
 msgid "label.preferences.section.performance"
 msgstr "Editor Performance"
 
+msgid "label.preferences.speed_up_advanced_object_picker"
+msgstr "Speed Up Advanced Object Picker"
+
+msgid "label.preferences.speed_up_advanced_object_picker:tooltip"
+msgstr "Skip the unindexed Asset Database provider (the “All” tab) in Unity's advanced object picker. That provider enumerates every matching asset with HierarchyProperty.pptrValue, which loads full assets (for a Texture filter, every Texture2D). Only the indexed Project and Hierarchy providers remain, returning results in milliseconds; Unity built-in resources are no longer listed in the picker."
+
 msgid "label.language"
 msgstr "Language"
 

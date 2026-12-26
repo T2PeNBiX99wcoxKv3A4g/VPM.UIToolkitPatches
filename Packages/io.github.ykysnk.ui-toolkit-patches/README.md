@@ -72,6 +72,11 @@ Performance and memory options (all disabled by default):
   instead of every editor update. While an NDMF preview is active this monitor walks every registered object
   (~385 in Kipfel) and fires its listeners on each focused frame (measured ~2 ms/frame); throttling saves that CPU
   while preview property changes may lag up to 33 ms.
+- **Speed Up Advanced Object Picker** (default off): removes the unindexed `adb` (Asset Database) provider from
+  Unity's advanced object picker context. That provider enumerates every matching asset with
+  `HierarchyProperty.pptrValue`, which loads the full asset data (a Texture filter loads every Texture2D); the
+  indexed Project and Hierarchy providers stay and return filter-only searches such as `t:Texture` in milliseconds.
+  Built-in Unity resources are no longer listed in the picker while enabled.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped
