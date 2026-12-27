@@ -22,7 +22,7 @@
         <ui:VisualElement name="main" class="utkp-pb-main">
             <ui:VisualElement name="tree" class="utkp-pb-tree">
                 <ui:VisualElement name="treeHost" class="utkp-pb-tree-host"/>
-                <ui:VisualElement name="treeCallbacks" class="utkp-pb-overlay"/>
+                <ui:VisualElement name="treeCallbacks" class="utkp-pb-overlay" picking-mode="Ignore"/>
             </ui:VisualElement>
             <ui:VisualElement name="splitter" class="utkp-pb-splitter"/>
             <ui:VisualElement name="assets" class="utkp-pb-assets">
@@ -32,7 +32,7 @@
                         <ui:VisualElement name="listRows" class="utkp-pb-list-rows"/>
                     </ui:ScrollView>
                     <ui:Label name="emptyLabel" text="This folder is empty" class="utkp-pb-empty-label utkp-pb-hidden"/>
-                    <ui:VisualElement name="callbacks" class="utkp-pb-overlay"/>
+                    <ui:VisualElement name="callbacks" class="utkp-pb-overlay" picking-mode="Ignore"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="bottomBar" class="utkp-pb-bottom-bar">
                     <ui:Image name="bottomPathIcon" class="utkp-pb-bottom-icon"/>

@@ -304,7 +304,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 RefreshAssets();
             });
 
-            window.rootVisualElement.Insert(0, _overlay);
+            var rootVisualElement = window.rootVisualElement;
+            for (var i = rootVisualElement.childCount - 1; i >= 0; i--)
+            {
+                var child = rootVisualElement[i];
+                if (child.name == "utkp-project-browser-rewrite") child.RemoveFromHierarchy();
+            }
+
+            rootVisualElement.Insert(0, _overlay);
             _overlay.RegisterCallback<DetachFromPanelEvent>(OnDetachedFromPanel);
             _overlay.RegisterCallback<PointerMoveEvent>(UpdateDrag);
             _overlay.RegisterCallback<PointerUpEvent>(OnOverlayPointerUp);
@@ -319,7 +326,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         internal static bool EnsureAttached(EditorWindow window)
         {
-            if (Views.TryGetValue(window, out var existing) && existing._overlay.panel != null) return true;
+            if (Views.TryGetValue(window, out var existing))
+            {
+                if (existing._overlay.panel != null) return true;
+                existing.Dispose();
+            }
 
             try
             {
@@ -329,7 +340,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             catch (Exception exception)
             {
-                window.rootVisualElement.Q("utkp-project-browser-rewrite")?.RemoveFromHierarchy();
+                var rootVisualElement = window.rootVisualElement;
+                for (var i = rootVisualElement.childCount - 1; i >= 0; i--)
+                {
+                    var child = rootVisualElement[i];
+                    if (child.name == "utkp-project-browser-rewrite") child.RemoveFromHierarchy();
+                }
+
                 Debug.LogWarning(
                     "UI Toolkit Patches: Project Browser rewrite could not start; using the native Project window. " +
                     exception);
