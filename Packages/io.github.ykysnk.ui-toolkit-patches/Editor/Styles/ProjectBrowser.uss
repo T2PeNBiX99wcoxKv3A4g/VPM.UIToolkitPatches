@@ -40,7 +40,9 @@
 .utkp-pb-scope-button--active { background-color: rgb(70, 110, 145); color: white; }
 .utkp-pb-list-area { flex-grow: 1; flex-shrink: 1; position: relative; }
 .utkp-pb-asset-scroll { flex-grow: 1; }
-.utkp-pb-list-rows { flex-grow: 1; flex-direction: column; }
+.utkp-pb-list-rows { flex-grow: 1; flex-direction: column; padding-left: 4px; }
+.utkp-pb-list-rows--grid { flex-direction: row; flex-wrap: wrap; }
+.utkp-pb-hidden { display: none; }
 .utkp-pb-empty-label { position: absolute; left: 0; right: 0; top: 12px; -unity-text-align: middle-center; color: rgb(150, 150, 150); }
 .utkp-pb-bottom-bar { height: 20px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 4px; padding-right: 4px; background-color: rgb(50, 50, 50); border-top-width: 1px; border-top-color: rgb(34, 34, 34); }
 .utkp-pb-bottom-icon { width: 16px; height: 16px; margin-right: 4px; }
@@ -50,9 +52,10 @@
 .utkp-pb-row--odd { background-color: rgb(55, 55, 55); }
 .utkp-pb-row--selected, .utkp-pb-row--selected:hover { background-color: rgb(44, 93, 135); }
 .utkp-pb-row:hover { background-color: rgba(255,255,255,0.04); }
-.utkp-pb-list-row { height: 16px; padding-left: 4px; }
+.utkp-pb-list-row { height: 16px; padding-left: 0; }
 .utkp-pb-grid-cell { flex-direction: column; align-items: center; flex-shrink: 0; padding-left: 2px; padding-right: 2px; padding-top: 4px; }
 .utkp-pb-row-icon { width: 16px; height: 16px; margin-right: 4px; }
+.utkp-pb-list-row .utkp-pb-row-icon { margin-right: 1px; }
 .utkp-pb-grid-cell .utkp-pb-row-icon { margin-right: 0; margin-bottom: 2px; }
 .utkp-pb-row-label { color: rgb(210, 210, 210); font-size: 12px; }
 .utkp-pb-grid-cell .utkp-pb-row-label { font-size: 11px; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

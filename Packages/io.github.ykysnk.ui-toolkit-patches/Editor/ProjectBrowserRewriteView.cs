@@ -1177,6 +1177,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _hiddenPackagesLabel.text = count.ToString();
         }
 
+        private static string GetAssetDisplayName(string path, bool isFolder)
+        {
+            var name = isFolder ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
+            return string.IsNullOrEmpty(name) ? path : name;
+        }
+
         private void AddAssetRow(string path, bool isFolder, int rowIndex)
         {
             var asset = LoadAssetObject(path, isFolder);
@@ -1210,7 +1216,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 else previewPending = true;
             }
 
-            var label = new Label(Path.GetFileName(path));
+            var label = new Label(GetAssetDisplayName(path, isFolder));
             label.AddToClassList("utkp-pb-row-label");
             if (gridMode) label.style.maxWidth = Mathf.Max(72f, _iconSize + 40f);
             row.Add(label);
