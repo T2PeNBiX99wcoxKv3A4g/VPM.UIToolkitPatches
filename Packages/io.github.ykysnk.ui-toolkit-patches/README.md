@@ -98,12 +98,14 @@ Performance and memory options (all disabled by default):
   folder), an in-field clear button, and project-wide or scoped search via `AssetDatabase.FindAssets`; clicking a
   folder while searching exits search and browses that folder. left-tree icons and hierarchy lines
   from EditorToolbox via `projectWindowItemOnGUI`, empty-folder outline icons, a thin draggable pane divider, the framed
-  Create (+) menu with a dropdown arrow, a project search box with an inline magnifier and
+  Create (+) menu with a dropdown arrow, a rounded project search box with an embedded magnifier and
   advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight and
   native searchable `PopupList` menus, Save search, hidden packages visibility toggle with the hidden package count,
   resizable two-column folder tree built on UI Toolkit `TreeView` (Assets/Packages expansion state persisted),
-  registered package nodes shown by package display name,
-  breadcrumb bar, asset list with selection and open, alternating native dark row stripes (#333/#373), empty-folder hint,
+  registered package nodes shown by package display name, breadcrumb bar with package display names and clickable
+  arrow menus listing subfolders (including after the current folder), asset list with selection and open,
+  collapsible subassets for assets that expose them, natural base-name sorting, alternating native dark row stripes
+  (#333/#373), empty-folder hint,
   bottom selected-path bar with an item icon and an icon-size slider (leftmost is list/tree mode; dragging right
   switches to icon grid; grid cells load async `AssetPreview` thumbnails for models, materials and other assets), and
   Unity's native `Assets/` context menu for rows, the folder tree and empty areas.
