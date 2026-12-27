@@ -773,6 +773,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 roots.Add(BuildFolderNode("Packages"));
 
             _folderTree.SetRootItems(roots);
+            _folderTree.Rebuild();
             _restoringTreeExpansion = true;
             try
             {
@@ -1753,6 +1754,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             _assetTree.SetRootItems(roots);
+            _assetTree.Rebuild();
             _restoringAssetTreeExpansion = true;
             try
             {
