@@ -111,16 +111,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (window == null)
                 throw new InvalidOperationException("The Prefab Overrides popup window is not available.");
 
-            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
-            if (template == null)
+            _root = EditorUiAssets.InstantiateByGuid(UxmlGuid);
+            if (_root == null)
             {
                 Utils.LogWarning(nameof(PrefabOverridesView), $"UXML not found for GUID {UxmlGuid}");
                 return;
             }
 
-            _root = template.CloneTree();
             _root.name = "uitk-patches-prefab-overrides";
-            _root.AddToClassList("uitk-patches-prefab-overrides");
             if (!EditorGUIUtility.isProSkin) _root.AddToClassList("uitk-patches-prefab-overrides--light");
             _contentHost = _root.Q<VisualElement>("uitk-patches-prefab-overrides-content")!;
             window.rootVisualElement.Add(_root);

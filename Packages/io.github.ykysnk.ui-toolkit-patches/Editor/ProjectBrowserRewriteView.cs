@@ -182,11 +182,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             LoadSavedSearches();
             LoadFavoritePaths();
 
-            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
+            var template = EditorUiAssets.InstantiateByGuid(UxmlGuid);
             if (template == null)
                 throw new InvalidOperationException("ProjectBrowser.uxml not found for GUID " + UxmlGuid);
-            _overlay = template.CloneTree();
-            _overlay.name = "utkp-project-browser-rewrite";
+            _overlay = template;
             var root = _overlay;
 
             _createButton = root.Q<Button>("createButton")!;

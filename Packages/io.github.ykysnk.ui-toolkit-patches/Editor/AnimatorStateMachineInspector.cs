@@ -44,11 +44,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var addBehaviourButton = behavioursAccess.Method("AddBehaviourButton");
             var utilityType = ReflectionUtils.FindType(InternalEditorUtilityTypeName);
 
-            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
-            if (template == null) return null;
-            var root = template.CloneTree();
+            var root = EditorUiAssets.InstantiateByGuid(UxmlGuid);
+            if (root == null) return null;
             root.name = "uitk-patches-state-machine-inspector";
-            root.AddToClassList("uitk-patches-animator-inspector");
 
             if (inspectorAccess.Method("ShouldShowTransitionEditor").TryInvoke<bool>(out var showTransition) &&
                 showTransition &&

@@ -138,16 +138,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 : _savedPreviewWidth;
             _previewWidth = Mathf.Round(ClampPreviewWidth(_previewWidth));
 
-            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
-            if (template == null)
+            _root = EditorUiAssets.InstantiateByGuid(UxmlGuid);
+            if (_root == null)
             {
                 Utils.LogWarning(nameof(PrefabComparisonView), $"UXML not found for GUID {UxmlGuid}");
                 return;
             }
 
-            _root = template.CloneTree();
             _root.name = "uitk-patches-prefab-comparison";
-            _root.AddToClassList("uitk-patches-prefab-comparison");
             if (!EditorGUIUtility.isProSkin) _root.AddToClassList("uitk-patches-prefab-comparison--light");
             Build();
             AddResizeHandle(leftEdge: true);

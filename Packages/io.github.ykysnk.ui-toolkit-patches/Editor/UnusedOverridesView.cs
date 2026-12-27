@@ -76,16 +76,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (window == null)
                 throw new InvalidOperationException("The unused overrides popup window is not available.");
 
-            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
-            if (template == null)
+            _root = EditorUiAssets.InstantiateByGuid(UxmlGuid);
+            if (_root == null)
             {
                 Utils.LogWarning(nameof(UnusedOverridesView), $"UXML not found for GUID {UxmlGuid}");
                 return;
             }
 
-            _root = template.CloneTree();
             _root.name = "uitk-patches-unused-overrides";
-            _root.AddToClassList("uitk-patches-unused-overrides");
             if (!EditorGUIUtility.isProSkin) _root.AddToClassList("uitk-patches-unused-overrides--light");
 
             var nativeStylesType = ReflectionUtils.FindType(UnusedStylesTypeName);
