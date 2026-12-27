@@ -91,7 +91,10 @@ Performance and memory options (all disabled by default):
   unchanged instead and prevents `Failed to get fetch Project provider items` from aborting the Project results.
 - **Rewrite Project Browser (Trial)** (default off): replaces the Project window's IMGUI content with a UI Toolkit
   view while keeping the native Project window as the host, so focus, layout, the Project tab, and UI Toolkit toolbar
-  extensions attached to the Project window keep working. Includes the framed Create (+) menu with a dropdown arrow, a project search box with an inline magnifier and
+  extensions attached to the Project window keep working. Includes the native Favorites saved-search tree (All Materials,
+  All Models, All Prefabs from `SavedSearchFilters` plus custom saved searches), left-tree icons and hierarchy lines
+  from EditorToolbox via `projectWindowItemOnGUI`, empty-folder outline icons, a thin draggable pane divider, the framed
+  Create (+) menu with a dropdown arrow, a project search box with an inline magnifier and
   advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight,
   Save search, hidden packages visibility
   toggle with the hidden package count, resizable two-column folder tree built on UI Toolkit `TreeView`,
