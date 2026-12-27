@@ -132,7 +132,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             hint.AddToClassList("uitk-patches-unused-overrides__hint");
             body.Add(hint);
 
-            _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             window.rootVisualElement.Add(_root);
             PrefabOverridesReflection.PlayEnterTransition(header);
             PrefabOverridesReflection.PlayEnterTransition(body);

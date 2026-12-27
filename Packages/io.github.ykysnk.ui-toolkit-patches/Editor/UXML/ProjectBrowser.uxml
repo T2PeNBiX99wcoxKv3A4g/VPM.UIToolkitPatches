@@ -1,0 +1,45 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/ProjectBrowser.uss?guid=3479464d9c7445619b1155112b35bab5&amp;type=3"/>
+    <ui:VisualElement name="utkp-project-browser-rewrite" class="utkp-pb-root">
+        <ui:VisualElement name="toolbar" class="utkp-pb-toolbar">
+            <ui:Button name="createButton" class="utkp-pb-button utkp-pb-create-button"/>
+            <ui:VisualElement class="utkp-pb-toolbar-spacer"/>
+            <ui:VisualElement name="searchBox" class="utkp-pb-search-box">
+                <ui:Image name="searchIcon" class="utkp-pb-search-icon"/>
+                <ui:TextField name="searchField" class="utkp-pb-search-field"/>
+                <ui:Button name="searchClearButton" class="utkp-pb-embedded-button utkp-pb-search-clear"/>
+                <ui:Button name="searchJumpButton" class="utkp-pb-embedded-button"/>
+            </ui:VisualElement>
+            <ui:Button name="typeButton" class="utkp-pb-button"/>
+            <ui:Button name="labelButton" class="utkp-pb-button"/>
+            <ui:Button name="logButton" class="utkp-pb-button"/>
+            <ui:Button name="saveSearchButton" class="utkp-pb-button"/>
+            <ui:Button name="hiddenPackagesButton" class="utkp-pb-button utkp-pb-hidden-button">
+                <ui:Image name="hiddenIcon" class="utkp-pb-button-icon utkp-pb-hidden-icon"/>
+                <ui:Label name="hiddenLabel" class="utkp-pb-hidden-label"/>
+            </ui:Button>
+        </ui:VisualElement>
+        <ui:VisualElement name="main" class="utkp-pb-main">
+            <ui:VisualElement name="tree" class="utkp-pb-tree">
+                <ui:VisualElement name="treeHost" class="utkp-pb-tree-host"/>
+                <ui:VisualElement name="treeCallbacks" class="utkp-pb-overlay"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="splitter" class="utkp-pb-splitter"/>
+            <ui:VisualElement name="assets" class="utkp-pb-assets">
+                <ui:VisualElement name="breadcrumb" class="utkp-pb-breadcrumb"/>
+                <ui:VisualElement name="listArea" class="utkp-pb-list-area">
+                    <ui:ScrollView name="assetScroll" class="utkp-pb-asset-scroll" mode="Vertical">
+                        <ui:VisualElement name="listRows" class="utkp-pb-list-rows"/>
+                    </ui:ScrollView>
+                    <ui:Label name="emptyLabel" text="This folder is empty" class="utkp-pb-empty-label utkp-pb-hidden"/>
+                    <ui:VisualElement name="callbacks" class="utkp-pb-overlay"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="bottomBar" class="utkp-pb-bottom-bar">
+                    <ui:Image name="bottomPathIcon" class="utkp-pb-bottom-icon"/>
+                    <ui:Label name="bottomPathLabel" class="utkp-pb-bottom-path"/>
+                    <ui:Slider name="iconSizeSlider" class="utkp-pb-size-slider" low-value="16" high-value="64" value="16"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

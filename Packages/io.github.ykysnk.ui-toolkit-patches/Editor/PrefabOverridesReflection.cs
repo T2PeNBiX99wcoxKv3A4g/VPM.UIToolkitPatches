@@ -26,7 +26,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         internal const string UnusedOverridesViewPopupTypeName = "UnityEditor.UnusedOverridesViewPopup";
         internal const string PopupWindowWithoutFocusTypeName = "UnityEditor.PopupWindowWithoutFocus";
         internal const string PopupLocationTypeName = "UnityEditor.PopupLocation";
-        private const string StyleSheetGuid = "9c6ae0b59da12024bb53ef8a7471caa0";
 
         internal static readonly Type? WindowStylesType = ReflectionUtils.FindType(WindowStylesTypeName);
         internal static readonly Type? ComparisonViewStylesType = ReflectionUtils.FindType(ComparisonViewStylesTypeName);
@@ -39,8 +38,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     "HasApplicableObjectOverridesForTarget", typeof(UnityEngine.Object), typeof(UnityEngine.Object),
                     typeof(bool));
         private static readonly Func<string, string>? L10nTr = CreateL10nTrDelegate();
-        private static StyleSheet? _dropdownStyleSheet;
-        private static bool _dropdownStyleWarningLogged;
 
         private static TDelegate? CreateDelegate<TDelegate>(Type? type, string methodName,
             params Type[] parameterTypes) where TDelegate : Delegate
@@ -334,7 +331,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (fallbackTarget == null) return false;
             var dropdown = BuildDropdownFromGenericMenu(menu);
             if (dropdown == null) return false;
-            StyleDropdown(dropdown);
             dropdown.DropDown(localRect, fallbackTarget, false);
             return true;
         }
@@ -838,31 +834,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private static void StyleDropdown(GenericDropdownMenu dropdown)
-        {
-            if (!Reflect.For(dropdown).Field("m_MenuContainer").TryGet<VisualElement>(out var container) ||
-                container == null)
-                return;
-
-            container.AddToClassList("uitk-patches-prefab-dropdown");
-            if (!EditorGUIUtility.isProSkin)
-                container.AddToClassList("uitk-patches-prefab-dropdown--light");
-
-            if (_dropdownStyleSheet == null && !_dropdownStyleWarningLogged)
-            {
-                _dropdownStyleSheet = EditorUiAssets.LoadByGuid<StyleSheet>(StyleSheetGuid);
-                if (_dropdownStyleSheet == null)
-                {
-                    _dropdownStyleWarningLogged = true;
-                    Utils.LogWarning(nameof(PrefabOverridesReflection),
-                        $"stylesheet not found for GUID {StyleSheetGuid}");
-                }
-            }
-
-            if (_dropdownStyleSheet != null && !container.styleSheets.Contains(_dropdownStyleSheet))
-                container.styleSheets.Add(_dropdownStyleSheet);
-        }
-
         internal static void PlayEnterTransition(VisualElement? element)
         {
             if (element == null) return;
@@ -871,29 +842,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             element.schedule.Execute(() =>
                     element.RemoveFromClassList("uitk-patches-prefab-animated-content--entering"))
                 .StartingIn(16);
-        }
-
-        internal static VisualElement CreatePopupBorder()
-        {
-            var color = EditorGUIUtility.isProSkin
-                ? new Color(1f, 1f, 1f, 0.9f)
-                : new Color(0.45f, 0.45f, 0.45f, 0.65f);
-            var border = new VisualElement { name = "uitk-patches-popup-border", pickingMode = PickingMode.Ignore };
-            border.AddToClassList("uitk-patches-popup-border");
-            border.style.position = Position.Absolute;
-            border.style.left = 0f;
-            border.style.top = 0f;
-            border.style.right = 0f;
-            border.style.bottom = 0f;
-            border.style.borderLeftWidth = 1f;
-            border.style.borderTopWidth = 1f;
-            border.style.borderRightWidth = 1f;
-            border.style.borderBottomWidth = 1f;
-            border.style.borderLeftColor = color;
-            border.style.borderTopColor = color;
-            border.style.borderRightColor = color;
-            border.style.borderBottomColor = color;
-            return border;
         }
 
         internal static void LogWarningOnce(ref bool logged, string message)

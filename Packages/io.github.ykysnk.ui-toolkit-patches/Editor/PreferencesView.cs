@@ -27,7 +27,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             var tree = uxml.CloneTree();
-            tree.style.flexGrow = 1f;
+            tree.AddToClassList("utkp-prefs__root");
             root.Add(tree);
 
             tree.UILocalize(false);

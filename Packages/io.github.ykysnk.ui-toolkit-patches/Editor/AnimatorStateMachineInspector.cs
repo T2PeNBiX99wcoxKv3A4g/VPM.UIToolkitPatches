@@ -120,17 +120,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                 image = icon,
                                 scaleMode = ScaleMode.ScaleToFit
                             };
-                            image.style.width = 14f;
-                            image.style.height = 14f;
-                            image.style.marginLeft = 2f;
-                            image.style.marginRight = 5f;
-                            image.style.alignSelf = Align.Center;
+                            image.AddToClassList("uitk-patches-animator-behaviour__icon");
                             input.Insert(1, image);
                         }
 
                         var headerInput = toggle?.Q<VisualElement>(className: "unity-foldout__input");
                         var headerLabel = headerInput?.Q<Label>(className: "unity-toggle__text");
-                        if (headerLabel != null) headerLabel.style.flexGrow = 1f;
 
                         var expandedTarget = target;
                         var behaviour = target as StateMachineBehaviour;
@@ -156,9 +151,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                         scaleMode = ScaleMode.ScaleToFit,
                                         pickingMode = PickingMode.Ignore
                                     };
-                                    iconElement.style.width = 14f;
-                                    iconElement.style.height = 14f;
-                                    iconElement.style.flexShrink = 0f;
+                                    iconElement.AddToClassList("uitk-patches-animator-behaviour__preset-icon");
                                     presetButton.Add(iconElement);
                                 }
                                 else
@@ -171,9 +164,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                             var moreButton = CreateHeaderButton("\u22EE", "More", () => OpenMenu(behaviour));
                             moreButton.AddToClassList("uitk-patches-animator-behaviour__button--more");
-                            moreButton.style.color = EditorGUIUtility.isProSkin
-                                ? new Color(0.95f, 0.95f, 0.95f, 1f)
-                                : new Color(0.1f, 0.1f, 0.1f, 1f);
+                            if (!EditorGUIUtility.isProSkin)
+                                moreButton.AddToClassList("uitk-patches-animator-behaviour__button--more-light");
                             headerInput.Add(moreButton);
                         }
 
@@ -305,7 +297,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 name = "uitk-patches-legacy-behaviour"
             };
-            host.style.marginLeft = 0f;
+            host.AddToClassList("uitk-patches-animator-legacy-editor");
             parent.Add(host);
         }
     }

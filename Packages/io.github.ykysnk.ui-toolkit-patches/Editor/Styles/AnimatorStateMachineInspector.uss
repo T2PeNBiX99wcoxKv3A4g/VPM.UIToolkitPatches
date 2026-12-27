@@ -87,3 +87,33 @@
     font-size: 15px;
     -unity-font-style: bold;
 }
+
+.uitk-patches-animator-behaviour__icon {
+    width: 14px;
+    height: 14px;
+    margin-left: 2px;
+    margin-right: 5px;
+    align-self: center;
+}
+
+.uitk-patches-animator-behaviour__preset-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.uitk-patches-animator-behaviour__header .unity-toggle__text {
+    flex-grow: 1;
+}
+
+.uitk-patches-animator-behaviour__button--more {
+    color: rgb(242, 242, 242);
+}
+
+.uitk-patches-animator-behaviour__button--more-light {
+    color: rgb(26, 26, 26);
+}
+
+.uitk-patches-animator-legacy-editor {
+    margin-left: 0;
+}

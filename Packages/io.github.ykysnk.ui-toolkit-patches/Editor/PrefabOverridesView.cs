@@ -123,7 +123,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _root.AddToClassList("uitk-patches-prefab-overrides");
             if (!EditorGUIUtility.isProSkin) _root.AddToClassList("uitk-patches-prefab-overrides--light");
             _contentHost = _root.Q<VisualElement>("uitk-patches-prefab-overrides-content")!;
-            _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             window.rootVisualElement.Add(_root);
             Refresh();
             PrefabOverridesReflection.PlayEnterTransition(_contentHost);
@@ -461,13 +460,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (icon != null)
             {
                 icon.image = row.Icon;
-                icon.style.display = row.Icon != null ? DisplayStyle.Flex : DisplayStyle.None;
+                icon.EnableInClassList("uitk-patches-prefab-overrides__row-icon--hidden", row.Icon == null);
             }
 
             if (overlay != null)
             {
                 overlay.image = row.OverlayIcon;
-                overlay.style.display = row.OverlayIcon != null ? DisplayStyle.Flex : DisplayStyle.None;
+                overlay.EnableInClassList("uitk-patches-prefab-overrides__row-icon--hidden", row.OverlayIcon == null);
             }
 
             if (label != null) label.text = row.DisplayName;

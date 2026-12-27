@@ -280,6 +280,7 @@
 }
 
 .uitk-patches-prefab-comparison__header-label {
+    flex-grow: 1;
     -unity-font-style: bold;
     font-size: 13px;
     -unity-text-align: middle-left;
@@ -366,6 +367,7 @@
 .uitk-patches-prefab-comparison__legacy-editor {
     flex-grow: 1;
     align-self: stretch;
+    height: 1px;
 }
 
 .uitk-patches-prefab-comparison__component {
@@ -392,6 +394,7 @@
 }
 
 .uitk-patches-prefab-comparison__component-header .unity-toggle__text {
+    flex-grow: 1;
     -unity-font-style: bold;
     font-size: 12px;
 }
@@ -433,74 +436,6 @@
 .uitk-patches-prefab-comparison__resize-handle:hover .uitk-patches-prefab-comparison__resize-grip,
 .uitk-patches-prefab-comparison__resize-handle--active .uitk-patches-prefab-comparison__resize-grip {
     background-color: rgb(104, 158, 232);
-}
-
-/* Modern styling for the Apply dropdown menu opened from the comparison header. */
-.uitk-patches-prefab-dropdown .unity-base-dropdown__container-outer {
-    background-color: rgb(42, 44, 48);
-    border-color: rgba(255, 255, 255, 0.16);
-    border-radius: 6px;
-}
-
-.uitk-patches-prefab-dropdown .unity-base-dropdown__container-inner {
-    background-color: rgb(48, 50, 55);
-    border-color: rgba(255, 255, 255, 0.1);
-    border-radius: 5px;
-}
-
-.uitk-patches-prefab-dropdown .unity-base-dropdown__item {
-    padding-left: 8px;
-    padding-right: 8px;
-    border-radius: 4px;
-    transition-property: background-color;
-    transition-duration: 0.1s;
-    transition-timing-function: ease-out;
-}
-
-.uitk-patches-prefab-dropdown .unity-base-dropdown__item:hover {
-    background-color: rgb(59, 115, 196);
-}
-
-.uitk-patches-prefab-dropdown .unity-base-dropdown__item:disabled {
-    opacity: 0.45;
-}
-
-.uitk-patches-prefab-dropdown .unity-base-dropdown__label {
-    color: rgb(232, 234, 237);
-    font-size: 12px;
-    -unity-text-align: middle-left;
-    padding-left: 2px;
-    transition-property: color;
-    transition-duration: 0.1s;
-    transition-timing-function: ease-out;
-}
-
-.uitk-patches-prefab-dropdown .unity-base-dropdown__item:hover .unity-base-dropdown__label {
-    color: rgb(255, 255, 255);
-}
-
-.uitk-patches-prefab-dropdown .unity-base-dropdown__separator {
-    margin-left: 6px;
-    margin-right: 6px;
-    background-color: rgba(255, 255, 255, 0.14);
-}
-
-.uitk-patches-prefab-dropdown--light .unity-base-dropdown__container-outer {
-    background-color: rgb(248, 248, 248);
-    border-color: rgba(0, 0, 0, 0.18);
-}
-
-.uitk-patches-prefab-dropdown--light .unity-base-dropdown__container-inner {
-    background-color: rgb(255, 255, 255);
-    border-color: rgba(0, 0, 0, 0.12);
-}
-
-.uitk-patches-prefab-dropdown--light .unity-base-dropdown__label {
-    color: rgb(32, 32, 32);
-}
-
-.uitk-patches-prefab-dropdown--light .unity-base-dropdown__separator {
-    background-color: rgba(0, 0, 0, 0.12);
 }
 
 /* Standalone UI Toolkit dropdown menu window used by the Prefab Overrides views. */
@@ -704,4 +639,47 @@
     white-space: nowrap;
     overflow: hidden;
     margin-top: 4px;
+}
+
+.uitk-patches-prefab-overrides__row-icon--hidden {
+    display: none;
+}
+
+.uitk-patches-popup-border {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.9);
+}
+
+.uitk-patches-prefab-overrides--light .uitk-patches-popup-border,
+.uitk-patches-prefab-comparison--light .uitk-patches-popup-border,
+.uitk-patches-unused-overrides--light .uitk-patches-popup-border {
+    border-color: rgba(115, 115, 115, 0.65);
+}
+
+.uitk-patches-prefab-comparison__component-icon {
+    width: 16px;
+    height: 16px;
+    margin-left: 2px;
+    margin-right: 5px;
+    align-self: center;
+}
+
+.uitk-patches-prefab-comparison__resize-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+}
+
+.uitk-patches-prefab-comparison__resize-handle--left {
+    left: 0;
+}
+
+.uitk-patches-prefab-comparison__resize-handle--right {
+    right: 0;
 }

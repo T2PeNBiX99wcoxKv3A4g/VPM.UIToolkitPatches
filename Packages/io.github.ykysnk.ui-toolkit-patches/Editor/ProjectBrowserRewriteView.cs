@@ -21,25 +21,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     /// </summary>
     internal sealed class ProjectBrowserRewriteView
     {
+        private const string UxmlGuid = "24f3b4e14cdf4c87b3c3cbbed242795b";
         private const string SavedSearchPrefsPrefix = "io.github.ykysnk.ui-toolkit-patches.project-browser.saved-searches.";
-        private const float ToolbarHeight = 20f;
-        private const float RowMinHeight = 16f;
         private const float DefaultTreeWidth = 215f;
-        private const float SplitterWidth = 4f;
-        private const float BottomBarHeight = 20f;
-
-        private static readonly Color Background = new Color32(56, 56, 56, 255);
-        private static readonly Color ToolbarBackground = new Color32(50, 50, 50, 255);
-        private static readonly Color BorderColor = new Color32(34, 34, 34, 255);
-        private static readonly Color TextColor = new Color32(210, 210, 210, 255);
-        private static readonly Color MutedTextColor = new Color32(150, 150, 150, 255);
-        private static readonly Color SelectedColor = new Color32(44, 93, 135, 255);
-        private static readonly Color RowEvenColor = new Color32(51, 51, 51, 255);
-        private static readonly Color RowOddColor = new Color32(55, 55, 55, 255);
-        private static readonly Color ActiveButtonColor = new Color32(70, 110, 145, 255);
-        private static readonly Color ButtonNormalColor = new Color32(60, 60, 60, 255);
-        private static readonly Color ButtonHoverColor = new Color32(82, 82, 82, 255);
-        private static readonly Color Transparent = new Color(0f, 0f, 0f, 0f);
         private static readonly string ProjectRoot =
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
 
@@ -198,77 +182,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             LoadSavedSearches();
             LoadFavoritePaths();
 
-            _overlay = new VisualElement { name = "utkp-project-browser-rewrite" };
-            _overlay.style.position = Position.Absolute;
-            _overlay.style.left = 0f;
-            _overlay.style.top = 0f;
-            _overlay.style.right = 0f;
-            _overlay.style.bottom = 0f;
-            _overlay.style.backgroundColor = Background;
+            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
+            if (template == null)
+                throw new InvalidOperationException("ProjectBrowser.uxml not found for GUID " + UxmlGuid);
+            _overlay = template.CloneTree();
+            _overlay.name = "utkp-project-browser-rewrite";
+            var root = _overlay;
 
-            // Full-width toolbar (Create, search, filters, save search, hidden packages). EditorToolbox's 20 px
-            // toolbar is attached to rootVisualElement after this overlay and occupies the middle strip, matching
-            // Unity's native toolbar layout where the Create button is on the left and search/filters are on the right.
-            var toolbar = new VisualElement { name = "utkp-project-browser-toolbar" };
-            toolbar.style.height = ToolbarHeight;
-            toolbar.style.flexShrink = 0f;
-            toolbar.style.flexDirection = FlexDirection.Row;
-            toolbar.style.alignItems = Align.Center;
-            toolbar.style.paddingLeft = 0f;
-            toolbar.style.paddingRight = 0f;
-            toolbar.style.backgroundColor = ToolbarBackground;
-            toolbar.style.borderBottomWidth = 1f;
-            toolbar.style.borderBottomColor = BorderColor;
-            _overlay.Add(toolbar);
+            _createButton = root.Q<Button>("createButton")!;
+            AttachButtonIcon(_createButton, "CreateAddNew", "utkp-pb-create-plus");
+            AttachButtonIcon(_createButton, "Dropdown", "utkp-pb-create-arrow");
+            _createButton.clicked += ShowCreateMenu;
 
-            _createButton = CreateCreateButton(ShowCreateMenu);
-            toolbar.Add(_createButton);
-
-            var toolbarSpacer = new VisualElement();
-            toolbarSpacer.style.flexGrow = 1f;
-            toolbar.Add(toolbarSpacer);
-
-            var searchBox = new VisualElement { name = "utkp-project-browser-search-box" };
-            searchBox.style.width = 300f;
-            searchBox.style.height = 20f;
-            searchBox.style.flexDirection = FlexDirection.Row;
-            searchBox.style.alignItems = Align.Center;
-            searchBox.style.backgroundColor = new Color(0.165f, 0.165f, 0.165f, 1f);
-            searchBox.style.borderLeftWidth = 1f;
-            searchBox.style.borderRightWidth = 1f;
-            searchBox.style.borderTopWidth = 1f;
-            searchBox.style.borderBottomWidth = 1f;
-            searchBox.style.borderLeftColor = BorderColor;
-            searchBox.style.borderRightColor = BorderColor;
-            searchBox.style.borderTopColor = BorderColor;
-            searchBox.style.borderBottomColor = BorderColor;
-            toolbar.Add(searchBox);
-
-            var searchIcon = new Image
-            {
-                image = EditorGUIUtility.IconContent("Search Icon").image,
-                pickingMode = PickingMode.Ignore
-            };
-            searchIcon.style.width = 14f;
-            searchIcon.style.height = 14f;
-            searchIcon.style.marginLeft = 5f;
-            searchIcon.style.marginRight = 3f;
+            var searchIcon = root.Q<Image>("searchIcon")!;
+            searchIcon.image = EditorGUIUtility.IconContent("Search Icon").image;
             searchIcon.scaleMode = ScaleMode.ScaleToFit;
-            searchBox.Add(searchIcon);
-
-            _searchField = new TextField();
-            _searchField.style.flexGrow = 1f;
-            _searchField.style.flexShrink = 1f;
-            _searchField.style.height = 18f;
-            _searchField.style.marginLeft = 0f;
-            _searchField.style.marginRight = 0f;
-            _searchField.style.marginTop = 0f;
-            _searchField.style.marginBottom = 0f;
-            _searchField.style.borderLeftWidth = 0f;
-            _searchField.style.borderRightWidth = 0f;
-            _searchField.style.borderTopWidth = 0f;
-            _searchField.style.borderBottomWidth = 0f;
-            _searchField.style.backgroundColor = Transparent;
+            _searchField = root.Q<TextField>("searchField")!;
             _searchField.tooltip = "Search the project (or filter the current folder when empty)";
             _searchField.RegisterValueChangedCallback(evt =>
             {
@@ -276,104 +205,62 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 UpdateToolbarStates();
                 ScheduleSearch();
             });
-            searchBox.Add(_searchField);
 
-            _searchClearButton = CreateEmbeddedIconButton(
-                EditorGUIUtility.IconContent("clear").image, "Clear search", ClearSearch);
-            _searchClearButton.style.width = 20f;
-            searchBox.Add(_searchClearButton);
+            _searchClearButton = root.Q<Button>("searchClearButton")!;
+            AttachEmbeddedIcon(_searchClearButton, "clear");
+            _searchClearButton.tooltip = "Clear search";
+            _searchClearButton.clicked += ClearSearch;
+            var searchJumpButton = root.Q<Button>("searchJumpButton")!;
+            AttachEmbeddedIcon(searchJumpButton, "SearchJump Icon");
+            searchJumpButton.tooltip = "Open in Search";
+            searchJumpButton.clicked += OpenAdvancedSearch;
 
-            var searchJumpButton = CreateEmbeddedIconButton(
-                EditorGUIUtility.IconContent("SearchJump Icon").image, "Open in Search", OpenAdvancedSearch);
-            searchBox.Add(searchJumpButton);
+            _typeButton = root.Q<Button>("typeButton")!;
+            AttachButtonIcon(_typeButton, "FilterByType");
+            _typeButton.tooltip = "Search by Type";
+            _typeButton.clicked += ShowTypeMenu;
+            _labelButton = root.Q<Button>("labelButton")!;
+            AttachButtonIcon(_labelButton, "FilterByLabel");
+            _labelButton.tooltip = "Search by Label";
+            _labelButton.clicked += ShowLabelMenu;
+            _logButton = root.Q<Button>("logButton")!;
+            AttachButtonIcon(_logButton, "d_console.erroricon.inactive.sml");
+            _logButton.tooltip = "Search by Import Log Type";
+            _logButton.clicked += ShowLogMenu;
+            _saveSearchButton = root.Q<Button>("saveSearchButton")!;
+            AttachButtonIcon(_saveSearchButton, "Favorite");
+            _saveSearchButton.tooltip = "Save search";
+            _saveSearchButton.clicked += SaveCurrentSearch;
+            _hiddenPackagesButton = root.Q<Button>("hiddenPackagesButton")!;
+            _hiddenPackagesButton.tooltip = "Number of hidden packages, click to toggle hidden packages visibility";
+            _hiddenPackagesButton.clicked += ToggleHiddenPackages;
+            var hiddenIcon = root.Q<Image>("hiddenIcon")!;
+            hiddenIcon.image = EditorGUIUtility.IconContent("SceneViewVisibility").image;
+            hiddenIcon.scaleMode = ScaleMode.ScaleToFit;
+            _hiddenPackagesLabel = root.Q<Label>("hiddenLabel")!;
 
-            _typeButton = CreateIconButton(EditorGUIUtility.IconContent("FilterByType").image, "Search by Type",
-                20f, ShowTypeMenu);
-            toolbar.Add(_typeButton);
-
-            _labelButton = CreateIconButton(EditorGUIUtility.IconContent("FilterByLabel").image, "Search by Label",
-                20f, ShowLabelMenu);
-            toolbar.Add(_labelButton);
-
-            _logButton = CreateIconButton(EditorGUIUtility.IconContent("d_console.erroricon.inactive.sml").image,
-                "Search by Import Log Type", 20f, ShowLogMenu);
-            toolbar.Add(_logButton);
-
-            _saveSearchButton = CreateIconButton(EditorGUIUtility.IconContent("Favorite").image, "Save search",
-                20f, SaveCurrentSearch);
-            toolbar.Add(_saveSearchButton);
-
-            _hiddenPackagesButton = new Button(ToggleHiddenPackages)
-            {
-                text = string.Empty,
-                tooltip = "Number of hidden packages, click to toggle hidden packages visibility"
-            };
-            ApplyToolbarButtonVisual(_hiddenPackagesButton, 36f);
-            var visibilityIcon = new Image
-            {
-                image = EditorGUIUtility.IconContent("SceneViewVisibility").image,
-                pickingMode = PickingMode.Ignore
-            };
-            visibilityIcon.style.position = Position.Absolute;
-            visibilityIcon.style.left = 3f;
-            visibilityIcon.style.top = 2f;
-            visibilityIcon.style.width = 16f;
-            visibilityIcon.style.height = 16f;
-            visibilityIcon.scaleMode = ScaleMode.ScaleToFit;
-            _hiddenPackagesButton.Add(visibilityIcon);
-            _hiddenPackagesLabel = new Label { pickingMode = PickingMode.Ignore };
-            _hiddenPackagesLabel.style.position = Position.Absolute;
-            _hiddenPackagesLabel.style.left = 20f;
-            _hiddenPackagesLabel.style.top = 1f;
-            _hiddenPackagesLabel.style.color = TextColor;
-            _hiddenPackagesLabel.style.fontSize = 11f;
-            _hiddenPackagesButton.Add(_hiddenPackagesLabel);
-            toolbar.Add(_hiddenPackagesButton);
-
-            var main = new VisualElement { name = "utkp-project-browser-main" };
-            main.style.flexGrow = 1f;
-            main.style.flexShrink = 1f;
-            main.style.flexDirection = FlexDirection.Row;
-            _overlay.Add(main);
-
-            _treePane = new VisualElement { name = "utkp-project-browser-tree" };
+            _treePane = root.Q<VisualElement>("tree")!;
             _treePane.style.width = _treeWidth;
-            _treePane.style.flexShrink = 0f;
-            main.Add(_treePane);
-
+            var treeHost = root.Q<VisualElement>("treeHost")!;
             _folderTree = new TreeView(16, MakeTreeItem, BindTreeItem)
             {
                 name = "utkp-project-browser-folder-tree"
             };
-            _folderTree.style.flexGrow = 1f;
-            _folderTree.style.flexShrink = 1f;
-            _folderTree.style.backgroundColor = Transparent;
+            _folderTree.AddToClassList("utkp-pb-treeview");
             _folderTree.showAlternatingRowBackgrounds = AlternatingRowBackground.All;
             _folderTree.selectionType = SelectionType.Single;
             _folderTree.selectedIndicesChanged += OnTreeSelectedIndicesChanged;
             _folderTree.destroyItem = element => _treeItemRows.Remove(element);
-            _treePane.Add(_folderTree);
+            treeHost.Add(_folderTree);
 
             _treeCallbackOverlay = new IMGUIContainer(DrawTreeExtensionCallbacks)
             {
                 name = "utkp-project-browser-tree-callbacks", pickingMode = PickingMode.Ignore
             };
-            _treeCallbackOverlay.style.position = Position.Absolute;
-            _treeCallbackOverlay.style.left = 0f;
-            _treeCallbackOverlay.style.top = 0f;
-            _treeCallbackOverlay.style.right = 0f;
-            _treeCallbackOverlay.style.bottom = 0f;
-            _treePane.Add(_treeCallbackOverlay);
+            _treeCallbackOverlay.AddToClassList("utkp-pb-fill");
+            root.Q<VisualElement>("treeCallbacks")!.Add(_treeCallbackOverlay);
 
-            var splitter = new VisualElement { name = "utkp-project-browser-splitter" };
-            splitter.style.width = SplitterWidth;
-            splitter.style.flexShrink = 0f;
-            splitter.style.backgroundColor = Transparent;
-            splitter.style.borderLeftWidth = 1f;
-            splitter.style.borderLeftColor = BorderColor;
-            splitter.RegisterCallback<MouseEnterEvent>(_ => splitter.style.borderLeftColor = ActiveButtonColor);
-            splitter.RegisterCallback<MouseLeaveEvent>(_ => splitter.style.borderLeftColor = BorderColor);
-            main.Add(splitter);
+            var splitter = root.Q<VisualElement>("splitter")!;
             splitter.RegisterCallback<PointerDownEvent>(evt =>
             {
                 if (evt.button != 0) return;
@@ -387,102 +274,36 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 _treeWidth = Mathf.Clamp(localX, 140f, 600f);
                 _treePane.style.width = _treeWidth;
             });
-            _overlay.RegisterCallback<PointerUpEvent>(evt => { _resizingTree = false; });
+            _overlay.RegisterCallback<PointerUpEvent>(_ => { _resizingTree = false; });
 
-            _rightPane = new VisualElement { name = "utkp-project-browser-assets" };
-            _rightPane.style.flexGrow = 1f;
-            _rightPane.style.flexShrink = 1f;
-            _rightPane.style.flexDirection = FlexDirection.Column;
-            main.Add(_rightPane);
-
-            _breadcrumbBar = new VisualElement { name = "utkp-project-browser-breadcrumb" };
-            _breadcrumbBar.style.height = 22f;
-            _breadcrumbBar.style.flexShrink = 0f;
-            _breadcrumbBar.style.flexDirection = FlexDirection.Row;
-            _breadcrumbBar.style.alignItems = Align.Center;
-            _breadcrumbBar.style.paddingLeft = 6f;
-            _breadcrumbBar.style.backgroundColor = ToolbarBackground;
-            _breadcrumbBar.style.borderBottomWidth = 1f;
-            _breadcrumbBar.style.borderBottomColor = BorderColor;
-            _rightPane.Add(_breadcrumbBar);
-
-            var listArea = new VisualElement { name = "utkp-project-browser-list-area" };
-            listArea.style.flexGrow = 1f;
-            listArea.style.flexShrink = 1f;
-            listArea.style.position = Position.Relative;
-            _rightPane.Add(listArea);
-
-            _assetScroll = new ScrollView(ScrollViewMode.Vertical);
-            _assetScroll.style.flexGrow = 1f;
-            _listContent = new VisualElement { name = "utkp-project-browser-list-rows" };
-            _assetScroll.Add(_listContent);
-            listArea.Add(_assetScroll);
-
-            _emptyLabel = new Label("This folder is empty");
-            _emptyLabel.style.position = Position.Absolute;
-            _emptyLabel.style.left = 0f;
-            _emptyLabel.style.right = 0f;
-            _emptyLabel.style.top = 12f;
-            _emptyLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
-            _emptyLabel.style.color = MutedTextColor;
-            _emptyLabel.style.display = DisplayStyle.None;
-            listArea.Add(_emptyLabel);
-
+            _rightPane = root.Q<VisualElement>("assets")!;
+            _breadcrumbBar = root.Q<VisualElement>("breadcrumb")!;
+            _assetScroll = root.Q<ScrollView>("assetScroll")!;
+            _listContent = root.Q<VisualElement>("listRows")!;
+            _emptyLabel = root.Q<Label>("emptyLabel")!;
             _callbackOverlay = new IMGUIContainer(DrawExtensionCallbacks)
             {
                 name = "utkp-project-browser-callbacks", pickingMode = PickingMode.Ignore
             };
-            _callbackOverlay.style.position = Position.Absolute;
-            _callbackOverlay.style.left = 0f;
-            _callbackOverlay.style.top = 0f;
-            _callbackOverlay.style.right = 0f;
-            _callbackOverlay.style.bottom = 0f;
-            listArea.Add(_callbackOverlay);
-
+            _callbackOverlay.AddToClassList("utkp-pb-fill");
+            root.Q<VisualElement>("callbacks")!.Add(_callbackOverlay);
             _assetScroll.RegisterCallback<ContextClickEvent>(evt =>
             {
                 evt.StopPropagation();
                 ShowCurrentFolderContextMenu(evt.mousePosition);
             });
 
-            var bottomBar = new VisualElement { name = "utkp-project-browser-bottom-bar" };
-            bottomBar.style.height = BottomBarHeight;
-            bottomBar.style.flexShrink = 0f;
-            bottomBar.style.flexDirection = FlexDirection.Row;
-            bottomBar.style.alignItems = Align.Center;
-            bottomBar.style.paddingLeft = 4f;
-            bottomBar.style.paddingRight = 4f;
-            bottomBar.style.backgroundColor = ToolbarBackground;
-            bottomBar.style.borderTopWidth = 1f;
-            bottomBar.style.borderTopColor = BorderColor;
-            _rightPane.Add(bottomBar);
-
-            _bottomPathIcon = new Image();
-            _bottomPathIcon.style.width = 16f;
-            _bottomPathIcon.style.height = 16f;
-            _bottomPathIcon.style.marginRight = 4f;
+            _bottomPathIcon = root.Q<Image>("bottomPathIcon")!;
             _bottomPathIcon.scaleMode = ScaleMode.ScaleToFit;
-            bottomBar.Add(_bottomPathIcon);
-
-            _bottomPathLabel = new Label();
-            _bottomPathLabel.style.flexGrow = 1f;
-            _bottomPathLabel.style.flexShrink = 1f;
-            _bottomPathLabel.style.color = TextColor;
-            _bottomPathLabel.style.fontSize = 11f;
-            bottomBar.Add(_bottomPathLabel);
-
-            _iconSizeSlider = new Slider(16f, 64f) { value = 16f };
-            _iconSizeSlider.style.width = 55f;
-            _iconSizeSlider.style.height = 16f;
-            _iconSizeSlider.style.marginLeft = 4f;
-            _iconSizeSlider.style.marginRight = 0f;
+            _bottomPathLabel = root.Q<Label>("bottomPathLabel")!;
+            _iconSizeSlider = root.Q<Slider>("iconSizeSlider")!;
+            _iconSizeSlider.value = 16f;
             _iconSizeSlider.tooltip = "Icon size";
             _iconSizeSlider.RegisterValueChangedCallback(evt =>
             {
                 _iconSize = Mathf.Round(evt.newValue);
                 RefreshAssets();
             });
-            bottomBar.Add(_iconSizeSlider);
 
             window.rootVisualElement.Insert(0, _overlay);
             _overlay.RegisterCallback<DetachFromPanelEvent>(OnDetachedFromPanel);
@@ -865,16 +686,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var row = new VisualElement();
             _treeItemRows.Add(row);
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.Center;
-            row.style.flexGrow = 1f;
-            row.style.height = 16f;
+            row.AddToClassList("utkp-pb-tree-row");
             var icon = new Image();
             StyleIcon(icon, 16f);
+            icon.AddToClassList("utkp-pb-row-icon");
             row.Add(icon);
             var label = new Label();
-            label.style.color = TextColor;
-            label.style.fontSize = 12f;
+            label.AddToClassList("utkp-pb-tree-label");
             row.Add(label);
 
             row.RegisterCallback<MouseDownEvent>(evt =>
@@ -1132,13 +950,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             });
 
             var gridMode = _iconSize > 16f;
-            _listContent.style.flexDirection = gridMode ? FlexDirection.Row : FlexDirection.Column;
-            _listContent.style.flexWrap = gridMode ? Wrap.Wrap : Wrap.NoWrap;
+            _listContent.EnableInClassList("utkp-pb-list-rows--grid", gridMode);
             var rowIndex = 0;
             foreach (var entry in entries)
                 AddAssetRow(entry.Path, entry.IsFolder, rowIndex++);
 
-            _emptyLabel.style.display = entries.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _emptyLabel.EnableInClassList("utkp-pb-hidden", entries.Count != 0);
             RefreshBreadcrumbs();
             UpdateBottomBar();
             UpdateToolbarStates();
@@ -1256,9 +1073,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (IsSearching)
             {
                 var searchLabel = new Label("Search:") { pickingMode = PickingMode.Ignore };
-                searchLabel.style.color = TextColor;
-                searchLabel.style.fontSize = 12f;
-                searchLabel.style.marginRight = 6f;
+                searchLabel.AddToClassList("utkp-pb-breadcrumb-label");
                 _breadcrumbBar.Add(searchLabel);
                 AddSearchScopeButton(SearchScope.All, "All");
                 AddSearchScopeButton(SearchScope.Packages, "In Packages");
@@ -1274,10 +1089,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (index > 0)
                 {
                     var separator = new Label(">");
-                    separator.style.color = MutedTextColor;
-                    separator.style.fontSize = 12f;
-                    separator.style.marginLeft = 4f;
-                    separator.style.marginRight = 4f;
+                    separator.AddToClassList("utkp-pb-breadcrumb-separator");
                     _breadcrumbBar.Add(separator);
                 }
 
@@ -1285,19 +1097,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var captured = accumulated;
                 var segmentButton = new Button(() => SelectFolder(captured)) { text = segments[index] };
                 segmentButton.userData = new DropTarget { Path = captured, IsFolder = true };
-                segmentButton.style.backgroundColor = Transparent;
-                segmentButton.style.borderLeftWidth = 0f;
-                segmentButton.style.borderRightWidth = 0f;
-                segmentButton.style.borderTopWidth = 0f;
-                segmentButton.style.borderBottomWidth = 0f;
-                segmentButton.style.paddingLeft = 2f;
-                segmentButton.style.paddingRight = 2f;
-                segmentButton.style.marginLeft = 0f;
-                segmentButton.style.marginRight = 0f;
-                segmentButton.style.color = TextColor;
-                segmentButton.style.fontSize = 12f;
+                segmentButton.AddToClassList("utkp-pb-breadcrumb-segment");
                 if (index == segments.Length - 1)
-                    segmentButton.style.unityFontStyleAndWeight = FontStyle.Bold;
+                    segmentButton.AddToClassList("utkp-pb-breadcrumb-segment--current");
                 _breadcrumbBar.Add(segmentButton);
             }
         }
@@ -1322,22 +1124,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 text = text
             };
-            button.style.height = 18f;
-            button.style.marginLeft = 2f;
-            button.style.marginRight = 0f;
-            button.style.marginTop = 0f;
-            button.style.marginBottom = 0f;
-            button.style.paddingLeft = 6f;
-            button.style.paddingRight = 6f;
-            button.style.paddingTop = 0f;
-            button.style.paddingBottom = 0f;
-            button.style.borderLeftWidth = 0f;
-            button.style.borderRightWidth = 0f;
-            button.style.borderTopWidth = 0f;
-            button.style.borderBottomWidth = 0f;
-            button.style.backgroundColor = active ? ActiveButtonColor : Transparent;
-            button.style.color = active ? Color.white : TextColor;
-            button.style.fontSize = 11f;
+            button.AddToClassList("utkp-pb-scope-button");
+            button.EnableInClassList("utkp-pb-scope-button--active", active);
             _breadcrumbBar.Add(button);
         }
 
@@ -1368,8 +1156,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             SetActive(_logButton, _logFilter.Length != 0);
             SetActive(_hiddenPackagesButton, _skipHiddenPackages);
             _saveSearchButton.SetEnabled(IsSearching);
-            _searchClearButton.style.display =
-                string.IsNullOrEmpty(_searchField.value) ? DisplayStyle.None : DisplayStyle.Flex;
+            _searchClearButton.EnableInClassList("utkp-pb-hidden", string.IsNullOrEmpty(_searchField.value));
             var count = HiddenPackagesCount != null ? HiddenPackagesCount() : 0;
             _hiddenPackagesLabel.text = count.ToString();
         }
@@ -1382,37 +1169,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var icon = isFolder ? GetFolderIcon(path) : GetFileIcon(path, asset);
             var gridMode = _iconSize > 16f;
             var row = new VisualElement { tooltip = path };
-            row.style.alignItems = gridMode ? Align.Center : Align.Center;
             row.userData = new DropTarget { Path = path, IsFolder = isFolder };
-            row.style.backgroundColor = string.Equals(path, _selectedPath, StringComparison.Ordinal)
-                ? SelectedColor
-                : rowIndex % 2 == 0 ? RowEvenColor : RowOddColor;
+            row.AddToClassList("utkp-pb-row");
+            if (gridMode) row.AddToClassList("utkp-pb-grid-cell");
+            else row.AddToClassList("utkp-pb-list-row");
+            if (rowIndex % 2 == 1) row.AddToClassList("utkp-pb-row--odd");
+            if (string.Equals(path, _selectedPath, StringComparison.Ordinal)) row.AddToClassList("utkp-pb-row--selected");
             if (gridMode)
             {
-                var cellWidth = Mathf.Max(76f, _iconSize + 44f);
-                row.style.width = cellWidth;
+                row.style.width = Mathf.Max(76f, _iconSize + 44f);
                 row.style.height = _iconSize + 30f;
-                row.style.flexShrink = 0f;
-                row.style.flexDirection = FlexDirection.Column;
-                row.style.alignItems = Align.Center;
-                row.style.paddingTop = 4f;
-                row.style.paddingLeft = 2f;
-                row.style.paddingRight = 2f;
-            }
-            else
-            {
-                row.style.height = RowMinHeight;
-                row.style.flexDirection = FlexDirection.Row;
-                row.style.paddingLeft = 4f;
             }
 
             var image = new Image { image = icon };
             StyleIcon(image, _iconSize);
-            if (gridMode)
-            {
-                image.style.marginRight = 0f;
-                image.style.marginBottom = 2f;
-            }
+            image.AddToClassList("utkp-pb-row-icon");
             row.Add(image);
 
             var previewPending = false;
@@ -1424,16 +1195,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             var label = new Label(Path.GetFileName(path));
-            label.style.color = TextColor;
-            label.style.fontSize = gridMode ? 11f : 12f;
-            if (gridMode)
-            {
-                label.style.unityTextAlign = TextAnchor.MiddleCenter;
-                label.style.maxWidth = Mathf.Max(72f, _iconSize + 40f);
-                label.style.whiteSpace = WhiteSpace.NoWrap;
-                label.style.overflow = Overflow.Hidden;
-                label.style.textOverflow = TextOverflow.Ellipsis;
-            }
+            label.AddToClassList("utkp-pb-row-label");
+            if (gridMode) label.style.maxWidth = Mathf.Max(72f, _iconSize + 40f);
             row.Add(label);
 
             if (IsSearching && !gridMode)
@@ -1442,8 +1205,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (!string.IsNullOrEmpty(parentPath))
                 {
                     var location = new Label("   " + parentPath);
-                    location.style.color = MutedTextColor;
-                    location.style.fontSize = 11f;
+                    location.AddToClassList("utkp-pb-row-location");
                     row.Add(location);
                 }
             }
@@ -1498,10 +1260,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             foreach (var entry in _rows)
             {
                 if (entry.Row == null) continue;
-                entry.Row.style.backgroundColor =
-                    string.Equals(entry.Path, _selectedPath, StringComparison.Ordinal)
-                        ? SelectedColor
-                        : entry.RowIndex % 2 == 0 ? RowEvenColor : RowOddColor;
+                entry.Row.EnableInClassList("utkp-pb-row--selected",
+                    string.Equals(entry.Path, _selectedPath, StringComparison.Ordinal));
             }
         }
 
@@ -1680,192 +1440,40 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private sealed class ToolbarButtonState
+        private static void AttachButtonIcon(Button button, string iconName, string? extraClass = null)
         {
-            public bool Active;
-            public bool Hovered;
-        }
-
-        private static Button CreateCreateButton(Action onClick)
-        {
-            var button = CreateIconButton(null, "Create", 34f, onClick);
             var image = new Image
             {
-                image = EditorGUIUtility.IconContent("CreateAddNew").image,
+                image = EditorGUIUtility.IconContent(iconName).image,
                 pickingMode = PickingMode.Ignore
             };
-            image.style.position = Position.Absolute;
-            image.style.left = 5f;
-            image.style.top = 2f;
-            image.style.width = 16f;
-            image.style.height = 16f;
-            image.scaleMode = ScaleMode.ScaleToFit;
+            image.AddToClassList("utkp-pb-button-icon");
+            image.AddToClassList(extraClass ?? "utkp-pb-toolbar-icon");
             button.Add(image);
+        }
 
-            var arrow = new Image
+        private static void AttachEmbeddedIcon(Button button, string iconName)
+        {
+            var image = new Image
             {
-                image = EditorGUIUtility.IconContent("Dropdown").image,
+                image = EditorGUIUtility.IconContent(iconName).image,
                 pickingMode = PickingMode.Ignore
             };
-            arrow.style.position = Position.Absolute;
-            arrow.style.right = 4f;
-            arrow.style.top = 5f;
-            arrow.style.width = 10f;
-            arrow.style.height = 10f;
-            arrow.scaleMode = ScaleMode.ScaleToFit;
-            button.Add(arrow);
-            return button;
-        }
-
-        private static Button CreateEmbeddedIconButton(Texture? icon, string tooltip, Action onClick)
-        {
-            var button = new Button(onClick)
-            {
-                text = string.Empty,
-                tooltip = tooltip
-            };
-            button.style.width = 22f;
-            button.style.height = 20f;
-            button.style.marginLeft = 0f;
-            button.style.marginRight = 0f;
-            button.style.marginTop = 0f;
-            button.style.marginBottom = 0f;
-            button.style.paddingLeft = 0f;
-            button.style.paddingRight = 0f;
-            button.style.paddingTop = 0f;
-            button.style.paddingBottom = 0f;
-            button.style.borderLeftWidth = 1f;
-            button.style.borderRightWidth = 0f;
-            button.style.borderTopWidth = 0f;
-            button.style.borderBottomWidth = 0f;
-            button.style.borderLeftColor = BorderColor;
-            button.style.backgroundColor = Transparent;
-            if (icon != null)
-            {
-                var image = new Image { image = icon, pickingMode = PickingMode.Ignore };
-                image.style.position = Position.Absolute;
-                image.style.left = 3f;
-                image.style.top = 2f;
-                image.style.width = 16f;
-                image.style.height = 16f;
-                image.scaleMode = ScaleMode.ScaleToFit;
-                button.Add(image);
-            }
-            button.RegisterCallback<MouseEnterEvent>(_ => button.style.backgroundColor = ButtonHoverColor);
-            button.RegisterCallback<MouseLeaveEvent>(_ => button.style.backgroundColor = Transparent);
-            return button;
-        }
-
-        private static Button CreateIconButton(Texture? icon, string tooltip, float width, Action onClick)
-        {
-            var button = new Button(onClick)
-            {
-                text = string.Empty,
-                tooltip = tooltip
-            };
-            ApplyToolbarButtonVisual(button, width);
-            if (icon != null)
-            {
-                var image = new Image { image = icon, pickingMode = PickingMode.Ignore };
-                image.style.position = Position.Absolute;
-                image.style.left = (width - 16f) * 0.5f;
-                image.style.top = 2f;
-                image.style.width = 16f;
-                image.style.height = 16f;
-                image.scaleMode = ScaleMode.ScaleToFit;
-                button.Add(image);
-            }
-            return button;
-        }
-
-        private static void ApplyToolbarButtonVisual(Button button, float width)
-        {
-            button.style.width = width;
-            button.style.height = 20f;
-            button.style.marginLeft = 0f;
-            button.style.marginRight = 0f;
-            button.style.marginTop = 0f;
-            button.style.marginBottom = 0f;
-            button.style.paddingLeft = 0f;
-            button.style.paddingRight = 0f;
-            button.style.paddingTop = 0f;
-            button.style.paddingBottom = 0f;
-            button.style.borderLeftWidth = 1f;
-            button.style.borderRightWidth = 1f;
-            button.style.borderTopWidth = 1f;
-            button.style.borderBottomWidth = 1f;
-            button.style.borderLeftColor = BorderColor;
-            button.style.borderRightColor = BorderColor;
-            button.style.borderTopColor = BorderColor;
-            button.style.borderBottomColor = BorderColor;
-            button.style.backgroundColor = ButtonNormalColor;
-            button.userData = new ToolbarButtonState();
-            button.RegisterCallback<MouseEnterEvent>(_ =>
-            {
-                if (button.userData is ToolbarButtonState state)
-                {
-                    state.Hovered = true;
-                    RefreshToolbarButton(button, state);
-                }
-            });
-            button.RegisterCallback<MouseLeaveEvent>(_ =>
-            {
-                if (button.userData is ToolbarButtonState state)
-                {
-                    state.Hovered = false;
-                    RefreshToolbarButton(button, state);
-                }
-            });
-        }
-
-        private static void RefreshToolbarButton(Button button, ToolbarButtonState state)
-        {
-            button.style.backgroundColor = state.Active
-                ? ActiveButtonColor
-                : state.Hovered
-                    ? ButtonHoverColor
-                    : ButtonNormalColor;
-        }
-
-        private static void StyleSmallButton(Button button)
-        {
-            button.style.width = 16f;
-            button.style.height = 16f;
-            button.style.marginLeft = 0f;
-            button.style.marginRight = 0f;
-            button.style.marginTop = 0f;
-            button.style.marginBottom = 0f;
-            button.style.paddingLeft = 0f;
-            button.style.paddingRight = 0f;
-            button.style.paddingTop = 0f;
-            button.style.paddingBottom = 0f;
-            button.style.borderLeftWidth = 0f;
-            button.style.borderRightWidth = 0f;
-            button.style.borderTopWidth = 0f;
-            button.style.borderBottomWidth = 0f;
-            button.style.backgroundColor = Transparent;
-            button.style.color = TextColor;
-            button.style.fontSize = 10f;
-            button.focusable = false;
+            image.AddToClassList("utkp-pb-button-icon");
+            image.AddToClassList("utkp-pb-embedded-icon");
+            button.Add(image);
         }
 
         private static void StyleIcon(Image image, float size)
         {
             image.style.width = size;
             image.style.height = size;
-            image.style.marginRight = 4f;
             image.scaleMode = ScaleMode.ScaleToFit;
         }
 
         private static void SetActive(Button button, bool active)
         {
-            if (button.userData is ToolbarButtonState state)
-            {
-                state.Active = active;
-                RefreshToolbarButton(button, state);
-                return;
-            }
-            button.style.backgroundColor = active ? ActiveButtonColor : ButtonNormalColor;
+            button.EnableInClassList("utkp-pb-button--active", active);
         }
 
         private void OnSelectionChanged()
@@ -1898,29 +1506,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if ((position - _dragStartPosition).sqrMagnitude < 25f) return;
                 _dragging = true;
-                _dragGhost = new VisualElement
-                {
-                    pickingMode = PickingMode.Ignore,
-                    style =
-                    {
-                        position = Position.Absolute,
-                        height = 20f,
-                        paddingLeft = 6f,
-                        paddingRight = 6f,
-                        backgroundColor = new Color(0.24f, 0.24f, 0.24f, 0.95f),
-                        borderLeftWidth = 1f,
-                        borderRightWidth = 1f,
-                        borderTopWidth = 1f,
-                        borderBottomWidth = 1f,
-                        borderLeftColor = BorderColor,
-                        borderRightColor = BorderColor,
-                        borderTopColor = BorderColor,
-                        borderBottomColor = BorderColor
-                    }
-                };
+                _dragGhost = new VisualElement { pickingMode = PickingMode.Ignore };
+                _dragGhost.AddToClassList("utkp-pb-drag-ghost");
                 _dragGhostLabel = new Label(Path.GetFileName(_dragCandidatePath));
-                _dragGhostLabel.style.color = TextColor;
-                _dragGhostLabel.style.fontSize = 11f;
+                _dragGhostLabel.AddToClassList("utkp-pb-drag-ghost-label");
                 _dragGhost.Add(_dragGhostLabel);
                 _overlay.Add(_dragGhost);
             }

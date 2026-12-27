@@ -45,7 +45,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             "io.github.ykysnk.ui-toolkit-patches.prefab-comparison-single-width-ratio";
         // Small enough that the unmeasured IMGUI container never flashes as a tall panel; DrawEditor replaces
         // this with the measured height on its first pass.
-        private const float InitialPreviewHeight = 1f;
         private const float MaxVisiblePreviewHeight = 760f;
         // The native popup content adds 25px (header) + 1px (border) to m_PreviewSize.y in GetWindowSize().
         // Our header is taller, so compensate the preview height to keep the body viewport exact.
@@ -57,7 +56,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const float MinSinglePreviewWidth = 320f;
         private const float MaxPreviewWidth = 1600f;
         private const float DefaultSingleWidthRatio = 0.5f;
-        private const float ResizeHandleWidth = 6f;
 
         private static bool _styleWarningLogged;
 
@@ -152,9 +150,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _root.AddToClassList("uitk-patches-prefab-comparison");
             if (!EditorGUIUtility.isProSkin) _root.AddToClassList("uitk-patches-prefab-comparison--light");
             Build();
-            _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             AddResizeHandle(leftEdge: true);
             AddResizeHandle(leftEdge: false);
+            _root.Q<VisualElement>("popupBorder")?.BringToFront();
             window.rootVisualElement.Add(_root);
             foreach (var child in _root.Children())
             {
@@ -265,7 +263,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var label = new Label(text ?? string.Empty);
             label.AddToClassList("uitk-patches-prefab-comparison__header-label");
-            label.style.flexGrow = 1f;
             return label;
         }
 
@@ -344,7 +341,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 };
                 var container = new IMGUIContainer(() => DrawEditor(state));
                 container.AddToClassList("uitk-patches-prefab-comparison__legacy-editor");
-                container.style.height = InitialPreviewHeight;
                 state.Container = container;
                 _editorStates.Add(state);
                 body = container;
@@ -430,16 +426,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         scaleMode = ScaleMode.ScaleToFit,
                         pickingMode = PickingMode.Ignore
                     };
-                    image.style.width = 16f;
-                    image.style.height = 16f;
-                    image.style.marginLeft = 2f;
-                    image.style.marginRight = 5f;
-                    image.style.alignSelf = Align.Center;
+                    image.AddToClassList("uitk-patches-prefab-comparison__component-icon");
                     headerInput.Insert(1, image);
                 }
 
                 var headerLabel = headerInput?.Q<Label>(className: "unity-toggle__text");
-                if (headerLabel != null) headerLabel.style.flexGrow = 1f;
             }
 
             // The native comparison popup draws a decorative foldout title bar whose content cannot be
@@ -617,12 +608,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             handle.AddToClassList(leftEdge
                 ? "uitk-patches-prefab-comparison__resize-handle--left"
                 : "uitk-patches-prefab-comparison__resize-handle--right");
-            handle.style.position = Position.Absolute;
-            handle.style.top = 0f;
-            handle.style.bottom = 0f;
-            if (leftEdge) handle.style.left = 0f;
-            else handle.style.right = 0f;
-            handle.style.width = ResizeHandleWidth;
 
             var grip = new VisualElement { pickingMode = PickingMode.Ignore };
             grip.AddToClassList("uitk-patches-prefab-comparison__resize-grip");

@@ -1,4 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
     <Style src="project://database/Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss?guid=9c6ae0b59da12024bb53ef8a7471caa0&amp;type=3"/>
-    <ui:VisualElement name="uitk-patches-prefab-comparison" class="uitk-patches-prefab-comparison"/>
+    <ui:VisualElement name="uitk-patches-prefab-comparison" class="uitk-patches-prefab-comparison">
+        <ui:VisualElement name="popupBorder" class="uitk-patches-popup-border" picking-mode="Ignore"/>
+    </ui:VisualElement>
 </ui:UXML>

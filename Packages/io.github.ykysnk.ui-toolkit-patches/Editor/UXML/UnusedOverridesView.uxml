@@ -6,5 +6,6 @@
             <ui:Button name="removeButton" class="uitk-patches-unused-overrides__remove-button"/>
         </ui:VisualElement>
         <ui:VisualElement name="body" class="uitk-patches-unused-overrides__body"/>
+        <ui:VisualElement name="popupBorder" class="uitk-patches-popup-border" picking-mode="Ignore"/>
     </ui:VisualElement>
 </ui:UXML>
