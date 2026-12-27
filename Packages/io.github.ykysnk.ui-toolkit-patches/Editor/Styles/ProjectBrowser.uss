@@ -72,6 +72,7 @@
 .utkp-pb-asset-treeview { flex-grow: 1; flex-shrink: 1; background-color: rgb(51, 51, 51); }
 .utkp-pb-asset-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-asset-treeview .unity-collection-view__item--selected { background-color: rgb(44, 93, 135); }
+.utkp-pb-asset-treeview .unity-tree-view__item-content { margin-left: -2px; }
 .utkp-pb-asset-tree-row { flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
 .utkp-pb-asset-tree-row .utkp-pb-row-icon { margin-right: 1px; }
 .utkp-pb-asset-tree-row .utkp-pb-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }

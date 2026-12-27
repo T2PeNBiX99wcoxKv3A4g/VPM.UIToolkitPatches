@@ -30,6 +30,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             "io.github.ykysnk.ui-toolkit-patches.project-browser.expanded-folders.";
         private const string SkipHiddenPackagesPrefsPrefix =
             "io.github.ykysnk.ui-toolkit-patches.project-browser.skip-hidden-packages.";
+        private const string FavoritesExpandedPrefsPrefix =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser.favorites-expanded.";
         private static readonly string ProjectRoot =
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
 
@@ -129,6 +131,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private float _treeWidth = DefaultTreeWidth;
         private float _iconSize = 16f;
         private bool _skipHiddenPackages;
+        private bool _favoritesExpanded = true;
         private bool _refreshQueued;
         private bool _disposed;
         private bool _resizingTree;
@@ -262,6 +265,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             LoadExpandedFolders();
             _skipHiddenPackages = EditorPrefs.GetBool(
                 SkipHiddenPackagesPrefsPrefix + ProjectRoot.GetHashCode(), false);
+            _favoritesExpanded = EditorPrefs.GetBool(
+                FavoritesExpandedPrefsPrefix + ProjectRoot.GetHashCode(), true);
             _currentFolder = ResolveInitialFolder();
             LoadSavedSearches();
             LoadFavoritePaths();
@@ -781,14 +786,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 {
                     foreach (var pair in _folderIds.OrderBy(pair => pair.Key.Length))
                     {
+                        if (string.Equals(pair.Key, "favorites", StringComparison.OrdinalIgnoreCase)) continue;
                         if (_expandedFolders.Contains(pair.Key))
                             _folderTree.ExpandItem(pair.Value, false);
                     }
                 }
-                else if (_favoritesRootId > 0)
-                {
+
+                if (_favoritesRootId > 0 && _favoritesExpanded)
                     _folderTree.ExpandItem(_favoritesRootId, false);
-                }
             }
             finally
             {
@@ -965,9 +970,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed || _restoringTreeExpansion || _folderIds.Count == 0) return;
             try
             {
+                if (_favoritesRootId > 0)
+                {
+                    var expanded = _folderTree.IsExpanded(_favoritesRootId);
+                    if (expanded != _favoritesExpanded)
+                    {
+                        _favoritesExpanded = expanded;
+                        EditorPrefs.SetBool(FavoritesExpandedPrefsPrefix + ProjectRoot.GetHashCode(), expanded);
+                    }
+                }
+
                 var current = new HashSet<string>(_expandedFolders, StringComparer.OrdinalIgnoreCase);
                 foreach (var pair in _folderIds)
                 {
+                    if (string.Equals(pair.Key, "favorites", StringComparison.OrdinalIgnoreCase)) continue;
                     if (_folderTree.IsExpanded(pair.Value)) current.Add(pair.Key);
                     else current.Remove(pair.Key);
                 }
@@ -2532,6 +2548,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _previewSchedule = null;
         }
 
+        private static int GetFolderTreeDepth(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return 0;
+            var depth = 0;
+            foreach (var character in path)
+            {
+                if (character == '/') depth++;
+            }
+            return depth;
+        }
+
         private void DrawTreeExtensionCallbacks()
         {
             if (_disposed) return;
@@ -2543,7 +2570,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var viewRect = _folderTree.worldBound;
             if (overlayRect.width <= 0f || overlayRect.height <= 0f) return;
 
-            var entries = new List<(string Guid, int InstanceId, Rect WorldRect)>();
+            var entries = new List<(string Guid, int InstanceId, string Path, Rect WorldRect)>();
             foreach (var row in _treeItemRows)
             {
                 if (row == null || row.panel == null || !(row.userData is FolderNode node)) continue;
@@ -2555,15 +2582,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (string.IsNullOrEmpty(guid)) continue;
                 var folderObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(node.Path);
                 var instanceId = folderObject != null ? folderObject.GetInstanceID() : 0;
-                entries.Add((guid, instanceId, worldRect));
+                entries.Add((guid, instanceId, node.Path, worldRect));
             }
 
             entries.Sort((left, right) => left.WorldRect.y.CompareTo(right.WorldRect.y));
             foreach (var entry in entries)
             {
                 if (entry.WorldRect.width < 1f || entry.WorldRect.height < 1f) continue;
-                var localRect = new Rect(entry.WorldRect.x - overlayRect.x, entry.WorldRect.y - overlayRect.y,
-                    entry.WorldRect.width, entry.WorldRect.height);
+                var depth = GetFolderTreeDepth(entry.Path);
+                var callbackX = 16f + depth * 14f;
+                var rightEdge = entry.WorldRect.xMax - overlayRect.x;
+                var localRect = new Rect(callbackX, entry.WorldRect.y - overlayRect.y,
+                    Mathf.Max(1f, rightEdge - callbackX), entry.WorldRect.height);
                 if (localRect.width < 1f || localRect.height < 1f) continue;
                 onItem?.Invoke(entry.Guid, localRect);
                 onInstance?.Invoke(entry.InstanceId, localRect);

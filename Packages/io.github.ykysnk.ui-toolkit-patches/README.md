@@ -97,12 +97,14 @@ Performance and memory options (all disabled by default):
   native `Assets/Add to Favorites` menu), a persistent search scope bar (All / In Packages / In Assets / Selected
   folder), an in-field clear button, and project-wide or scoped search via `AssetDatabase.FindAssets`; clicking a
   folder while searching exits search and browses that folder. left-tree icons and hierarchy lines
-  from EditorToolbox via `projectWindowItemOnGUI`, empty-folder outline icons, a thin draggable pane divider, the framed
+  from EditorToolbox via `projectWindowItemOnGUI` (callback rects use native tree indentation geometry so the lines align
+  with UI Toolkit foldout columns), empty-folder outline icons, a thin draggable pane divider, the framed
   Create (+) menu with a dropdown arrow, a rounded project search box with an embedded magnifier and
   advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight and
   native searchable `PopupList` menus, Save search, hidden packages visibility toggle with the hidden package count
   (state persisted per project and refreshed on package registration changes), resizable two-column folder tree
-  built on UI Toolkit `TreeView` (Assets/Packages expansion state persisted), registered package nodes shown by
+  built on UI Toolkit `TreeView` (Favorites, Assets and Packages expansion state persisted; Favorites defaults to open),
+  registered package nodes shown by
   package display name, breadcrumb bar with package display names and clickable arrow menus listing subfolders
   (including after the current folder), UI Toolkit `TreeView` asset list with native foldout arrows for collapsible
   subassets and alternating row backgrounds, natural base-name sorting, empty-folder hint,
