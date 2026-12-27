@@ -54,6 +54,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string RewriteProjectBrowserKey =
             "io.github.ykysnk.ui-toolkit-patches.rewrite-project-browser";
 
+        private const string ProjectBrowserShowSuffixKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-show-suffix";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         internal const int MinAutoCleanupIntervalSeconds = 15;
         internal const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -77,6 +80,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _speedUpUnitySearch;
         private static bool _fixUnitySearchFolderScore;
         private static bool _rewriteProjectBrowser;
+        private static bool _projectBrowserShowSuffix;
 
         static UiToolkitPatchesPreferences()
         {
@@ -111,6 +115,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.GetBool(FixUnitySearchFolderScoreKey, false);
             _rewriteProjectBrowser =
                 EditorPrefs.GetBool(RewriteProjectBrowserKey, false);
+            _projectBrowserShowSuffix =
+                EditorPrefs.GetBool(ProjectBrowserShowSuffixKey, true);
         }
 
         internal static bool OverrideStateMachineInspector
@@ -303,6 +309,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (!value) ProjectBrowserRewriteView.DisposeAll();
                 Loader.SyncPatches();
                 EditorApplication.RepaintProjectWindow();
+            }
+        }
+
+        internal static bool ProjectBrowserShowSuffix
+        {
+            get => _projectBrowserShowSuffix;
+            set
+            {
+                if (_projectBrowserShowSuffix == value) return;
+                _projectBrowserShowSuffix = value;
+                EditorPrefs.SetBool(ProjectBrowserShowSuffixKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
             }
         }
 

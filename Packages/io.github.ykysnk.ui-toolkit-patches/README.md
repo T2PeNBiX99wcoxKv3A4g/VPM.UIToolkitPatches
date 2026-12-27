@@ -50,8 +50,9 @@ width is remembered across popups. Added-only and removed-only previews open at 
 `Preferences > UI Toolkit Patches` is a UI Toolkit page (UXML/USS) with grouped cards, inline descriptions and a
 live language picker (English, Japanese, Simplified Chinese, Traditional Chinese). It has options to disable the
 Animator State Machine Inspector override and the Prefab Overrides window override. Both are enabled by default;
-disabling one returns Unity's native IMGUI view. Sliders for cleanup and update-rate settings disable themselves
-while their toggle is off.
+disabling one returns Unity's native IMGUI view. A Project section groups the Rewrite Project Browser trial, its
+Show File Suffix option (on by default), and the project search, picker and preview options. Sliders for cleanup and
+update-rate settings disable themselves while their toggle is off.
 
 Performance and memory options (all disabled by default):
 
@@ -109,6 +110,10 @@ Performance and memory options (all disabled by default):
   `AssetDatabase.MoveAsset`. Extension callbacks
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
   IMGUIContainer overlay with matching item rects, so plugin overlays still draw. Trial limitations: OS file drag-in, dragging out to other windows and inline rename are not implemented yet; turn off to restore the native Project window.
+- **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
+  `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions. This
+  setting only controls the rewritten browser's own labels; `projectWindowItemOnGUI` callbacks such as
+  EditorToolbox's suffix and prefab badges still draw independently.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped

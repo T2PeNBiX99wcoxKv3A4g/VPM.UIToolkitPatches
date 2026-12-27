@@ -132,6 +132,11 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.section.project
+    translate: "\u9879\u76ee"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences.section.memory
     translate: "\u5185\u5B58\u4E0E\u81EA\u52A8\u6E05\u7406"
     tooltip:
@@ -189,6 +194,16 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_project_browser:tooltip
     translate: "\u5C06 Unity IMGUI Project \u7A97\u53E3\u5185\u5BB9\u66FF\u6362\u4E3A UI Toolkit \u89C6\u56FE\uFF0C\u540C\u65F6\u4FDD\u7559\u539F\u751F Project \u7A97\u53E3\u3001\u5DE5\u5177\u680F\u6269\u5C55\u4EE5\u53CA projectWindowItemOnGUI/projectWindowItemInstanceOnGUI \u56DE\u8C03\u3002\u652F\u6301\u521B\u5EFA\u83DC\u5355\u3001\u53EF\u6253\u5F00\u8FDB\u9636 Search \u7A97\u53E3\u7684\u641C\u7D22\u3001\u7C7B\u578B/\u6807\u7B7E/\u5BFC\u5165\u65E5\u5FD7\u7B5B\u9009\u3001\u4FDD\u5B58\u641C\u7D22\u3001\u9690\u85CF\u5305\u5207\u6362\u3001\u53EF\u8C03\u6574\u5BBD\u5EA6\u5E76\u5E26\u6EDA\u52A8\u6761\u7684\u6587\u4EF6\u5939\u6811\u3001\u9762\u5305\u5C51\u680F\u3001\u5E95\u90E8\u8DEF\u5F84\u4E0E\u56FE\u6807\u5927\u5C0F\u6ED1\u6746\uFF0C\u4EE5\u53CA\u539F\u751F Assets \u53F3\u952E\u83DC\u5355\u3002\u62D6\u653E\u4E0E\u5185\u8054\u91CD\u547D\u540D\u4ECD\u672A\u5B9E\u73B0\uFF1B\u5173\u95ED\u5373\u53EF\u6062\u590D\u539F\u751F Project \u7A97\u53E3\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_show_suffix
+    translate: "\u5728 Project \u6d4f\u89c8\u5668\u4e2d\u663e\u793a\u6587\u4ef6\u540e\u7f00"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_show_suffix:tooltip
+    translate: "\u5728\u6539\u5199\u540e\u7684 Project \u6d4f\u89c8\u5668\u4e2d\uff0c\u5728\u8d44\u6e90\u540d\u79f0\u540e\u663e\u793a\u6269\u5c55\u540d\uff08\u4f8b\u5982 .cs\u3001.prefab\u3001.asset\uff09\u3002\u9ed8\u8ba4\u5f00\u542f\uff1b\u5173\u95ed\u540e\u4ec5\u663e\u793a\u4e0d\u542b\u540e\u7f00\u7684\u540d\u79f0\u3002"
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip

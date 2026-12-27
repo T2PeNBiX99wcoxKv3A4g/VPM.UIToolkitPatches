@@ -1179,8 +1179,26 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static string GetAssetDisplayName(string path, bool isFolder)
         {
-            var name = isFolder ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
-            return string.IsNullOrEmpty(name) ? path : name;
+            if (isFolder)
+            {
+                var folderName = Path.GetFileName(path);
+                return string.IsNullOrEmpty(folderName) ? path : folderName;
+            }
+
+            var fileName = UiToolkitPatchesPreferences.ProjectBrowserShowSuffix
+                ? Path.GetFileName(path)
+                : Path.GetFileNameWithoutExtension(path);
+            return string.IsNullOrEmpty(fileName) ? path : fileName;
+        }
+
+        internal static void RefreshAll()
+        {
+            if (Views.Count == 0) return;
+            foreach (var view in Views.Values)
+            {
+                if (view._disposed) continue;
+                view.RefreshAssets();
+            }
         }
 
         private void AddAssetRow(string path, bool isFolder, int rowIndex)

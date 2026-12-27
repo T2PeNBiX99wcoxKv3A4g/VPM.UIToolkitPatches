@@ -29,6 +29,36 @@
             </ui:VisualElement>
 
             <ui:VisualElement class="utkp-prefs__section">
+                <ui:Label text="label.preferences.section.project" class="utkp-prefs__section-title"/>
+                <ui:VisualElement class="utkp-card">
+                    <ui:VisualElement class="utkp-row">
+                        <ui:Toggle name="rewriteProjectBrowser" text="label.preferences.rewrite_project_browser" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.rewrite_project_browser:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserShowSuffix" text="label.preferences.project_browser_show_suffix" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_show_suffix:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="speedUpAdvancedObjectPicker" text="label.preferences.speed_up_advanced_object_picker" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.speed_up_advanced_object_picker:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="fixAssetPreviewerRepaintLoop" text="label.preferences.fix_asset_previewer_repaint_loop" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.fix_asset_previewer_repaint_loop:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="speedUpUnitySearch" text="label.preferences.speed_up_unity_search" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.speed_up_unity_search:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="fixUnitySearchFolderScore" text="label.preferences.fix_unity_search_folder_score" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.fix_unity_search_folder_score:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="utkp-prefs__section">
                 <ui:Label text="label.preferences.section.memory" class="utkp-prefs__section-title"/>
                 <ui:VisualElement class="utkp-card">
                     <ui:VisualElement class="utkp-row">
@@ -62,26 +92,6 @@
                     <ui:VisualElement class="utkp-row utkp-row--divided">
                         <ui:Toggle name="throttleNdmfPropertyMonitor" text="label.preferences.throttle_ndmf_property_monitor" class="utkp-toggle"/>
                         <ui:Label text="label.preferences.throttle_ndmf_property_monitor:tooltip" class="utkp-row__hint"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="utkp-row utkp-row--divided">
-                        <ui:Toggle name="speedUpAdvancedObjectPicker" text="label.preferences.speed_up_advanced_object_picker" class="utkp-toggle"/>
-                        <ui:Label text="label.preferences.speed_up_advanced_object_picker:tooltip" class="utkp-row__hint"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="utkp-row utkp-row--divided">
-                        <ui:Toggle name="fixAssetPreviewerRepaintLoop" text="label.preferences.fix_asset_previewer_repaint_loop" class="utkp-toggle"/>
-                        <ui:Label text="label.preferences.fix_asset_previewer_repaint_loop:tooltip" class="utkp-row__hint"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="utkp-row utkp-row--divided">
-                        <ui:Toggle name="speedUpUnitySearch" text="label.preferences.speed_up_unity_search" class="utkp-toggle"/>
-                        <ui:Label text="label.preferences.speed_up_unity_search:tooltip" class="utkp-row__hint"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="utkp-row utkp-row--divided">
-                        <ui:Toggle name="fixUnitySearchFolderScore" text="label.preferences.fix_unity_search_folder_score" class="utkp-toggle"/>
-                        <ui:Label text="label.preferences.fix_unity_search_folder_score:tooltip" class="utkp-row__hint"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="utkp-row utkp-row--divided">
-                        <ui:Toggle name="rewriteProjectBrowser" text="label.preferences.rewrite_project_browser" class="utkp-toggle"/>
-                        <ui:Label text="label.preferences.rewrite_project_browser:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>
                     <ui:VisualElement class="utkp-row utkp-row--divided">
                         <ui:Toggle name="limitEditorUpdateRate" text="label.preferences.limit_editor_update_rate" class="utkp-toggle"/>

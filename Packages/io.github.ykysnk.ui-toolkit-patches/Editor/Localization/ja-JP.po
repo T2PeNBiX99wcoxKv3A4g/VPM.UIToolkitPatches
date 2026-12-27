@@ -84,6 +84,9 @@ msgstr "Unity 標準のツールを置き換える範囲と、エディターが
 msgid "label.preferences.section.overrides"
 msgstr "表示の置き換え"
 
+msgid "label.preferences.section.project"
+msgstr "プロジェクト"
+
 msgid "label.preferences.section.memory"
 msgstr "メモリと自動クリーンアップ"
 
@@ -119,6 +122,12 @@ msgstr "Project ブラウザを書き換え（試験版）"
 
 msgid "label.preferences.rewrite_project_browser:tooltip"
 msgstr "ネイティブの Project ウィンドウ、ツールバー拡張、projectWindowItemOnGUI/projectWindowItemInstanceOnGUI コールバックを維持したまま、Project ウィンドウの内容を UI Toolkit ビューに置き換えます。作成メニュー、高度な Search ウィンドウを開く検索、型／ラベル／インポートログのフィルター、保存済み検索、非表示パッケージの切り替え、サイズ変更とスクロールバー付きのフォルダツリー、パンくずバー、下部のパスとアイコンサイズスライダー、ネイティブの Assets コンテキストメニューに対応します。ドラッグ＆ドロップとインライン名前変更は未実装です。オフにするとネイティブの Project ウィンドウに戻ります。"
+
+msgid "label.preferences.project_browser_show_suffix"
+msgstr "Project ブラウザーに拡張子を表示"
+
+msgid "label.preferences.project_browser_show_suffix:tooltip"
+msgstr "書き換え後の Project ブラウザーで、アセット名の末尾に拡張子（.cs、.prefab、.asset など）を表示します。既定ではオンで、オフにすると拡張子なしの名前のみを表示します。"
 
 msgid "label.language"
 msgstr "言語"

@@ -132,6 +132,11 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.section.project
+    translate: "Project"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences.section.memory
     translate: "Memory & Auto Cleanup"
     tooltip:
@@ -189,6 +194,16 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_project_browser:tooltip
     translate: "Replace Unity's IMGUI Project window content with a UI Toolkit view while keeping the native Project window, toolbar extensions, and projectWindowItemOnGUI/projectWindowItemInstanceOnGUI callbacks working. Includes Create menu, search with advanced Search window entry, type/label/import-log filters, saved searches, hidden package toggle, folder tree with resizing and scrollbars, breadcrumb bar, bottom path and icon size slider, and the native Assets context menu. Drag and drop and inline rename are still not implemented; turn off to restore the native Project window."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_show_suffix
+    translate: "Show File Suffix in Project Browser"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_show_suffix:tooltip
+    translate: "Append the file extension (for example .cs, .prefab, .asset) to asset names in the rewritten Project Browser. On by default; turn off to show names without the suffix."
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip

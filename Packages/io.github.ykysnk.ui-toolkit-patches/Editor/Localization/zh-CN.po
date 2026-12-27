@@ -84,6 +84,9 @@ msgstr "选择要替换哪些 Unity 原生工具，以及编辑器限制后台�
 msgid "label.preferences.section.overrides"
 msgstr "界面替换"
 
+msgid "label.preferences.section.project"
+msgstr "项目"
+
 msgid "label.preferences.section.memory"
 msgstr "内存与自动清理"
 
@@ -119,6 +122,12 @@ msgstr "重写 Project 浏览器（试验）"
 
 msgid "label.preferences.rewrite_project_browser:tooltip"
 msgstr "将 Unity IMGUI Project 窗口内容替换为 UI Toolkit 视图，同时保留原生 Project 窗口、工具栏扩展以及 projectWindowItemOnGUI/projectWindowItemInstanceOnGUI 回调。支持创建菜单、可打开进阶 Search 窗口的搜索、类型/标签/导入日志筛选、保存搜索、隐藏包切换、可调整宽度并带滚动条的文件夹树、面包屑栏、底部路径与图标大小滑杆，以及原生 Assets 右键菜单。拖放与内联重命名仍未实现；关闭即可恢复原生 Project 窗口。"
+
+msgid "label.preferences.project_browser_show_suffix"
+msgstr "在 Project 浏览器中显示文件后缀"
+
+msgid "label.preferences.project_browser_show_suffix:tooltip"
+msgstr "在改写后的 Project 浏览器中，在资源名称后显示扩展名（例如 .cs、.prefab、.asset）。默认开启；关闭后仅显示不含后缀的名称。"
 
 msgid "label.language"
 msgstr "语言"

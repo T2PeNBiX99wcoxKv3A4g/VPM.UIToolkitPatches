@@ -111,6 +111,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "rewriteProjectBrowser",
                 UiToolkitPatchesPreferences.RewriteProjectBrowser,
                 value => UiToolkitPatchesPreferences.RewriteProjectBrowser = value);
+            BindToggle(tree, "projectBrowserShowSuffix",
+                UiToolkitPatchesPreferences.ProjectBrowserShowSuffix,
+                value => UiToolkitPatchesPreferences.ProjectBrowserShowSuffix = value);
 
             var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
             var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;

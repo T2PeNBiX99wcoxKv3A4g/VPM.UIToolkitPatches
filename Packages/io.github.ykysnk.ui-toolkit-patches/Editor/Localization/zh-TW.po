@@ -84,6 +84,9 @@ msgstr "選擇要取代哪些 Unity 原生工具，以及編輯器限制背景�
 msgid "label.preferences.section.overrides"
 msgstr "介面取代"
 
+msgid "label.preferences.section.project"
+msgstr "專案"
+
 msgid "label.preferences.section.memory"
 msgstr "記憶體與自動清理"
 
@@ -119,6 +122,12 @@ msgstr "重寫 Project 瀏覽器（試驗）"
 
 msgid "label.preferences.rewrite_project_browser:tooltip"
 msgstr "將 Unity IMGUI Project 視窗內容替換為 UI Toolkit 檢視，同時保留原生 Project 視窗、工具列擴充以及 projectWindowItemOnGUI/projectWindowItemInstanceOnGUI 回調。支援建立選單、可開啟進階 Search 視窗的搜尋、類型／標籤／匯入日誌篩選、儲存搜尋、隱藏套件切換、可調整寬度並附捲軸的資料夾樹、麵包屑列、底部路徑與圖示大小滑桿，以及原生 Assets 右鍵選單。拖放與內嵌重新命名仍未實作；關閉即可恢復原生 Project 視窗。"
+
+msgid "label.preferences.project_browser_show_suffix"
+msgstr "在 Project 瀏覽器顯示檔案後綴"
+
+msgid "label.preferences.project_browser_show_suffix:tooltip"
+msgstr "在改寫後的 Project 瀏覽器中，於資產名稱後顯示副檔名（例如 .cs、.prefab、.asset）。預設開啟；關閉後只顯示不含後綴的名稱。"
 
 msgid "label.language"
 msgstr "語言"
