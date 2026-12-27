@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/AnimatorStateMachineInspector.uss?guid=36372da33f794b538c9214f913bcf963&amp;type=3"/>
+    <ui:VisualElement name="uitk-patches-state-machine-inspector" class="uitk-patches-animator-inspector"/>
+</ui:UXML>

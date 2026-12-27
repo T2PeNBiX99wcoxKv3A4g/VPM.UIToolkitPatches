@@ -40,9 +40,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     /// </summary>
     internal sealed class PrefabOverridesView : IDisposable
     {
-        private const string StyleSheetGuid = "9c6ae0b59da12024bb53ef8a7471caa0";
+        private const string UxmlGuid = "fbad354559a9440789048517f18f9db8";
 
-        private static StyleSheet? _styleSheet;
         private static bool _styleWarningLogged;
 
         private readonly PopupWindowContent _content;
@@ -112,20 +111,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (window == null)
                 throw new InvalidOperationException("The Prefab Overrides popup window is not available.");
 
-            _root = new VisualElement { name = "uitk-patches-prefab-overrides" };
+            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
+            if (template == null)
+            {
+                Utils.LogWarning(nameof(PrefabOverridesView), $"UXML not found for GUID {UxmlGuid}");
+                return;
+            }
+
+            _root = template.CloneTree();
+            _root.name = "uitk-patches-prefab-overrides";
             _root.AddToClassList("uitk-patches-prefab-overrides");
-            _root.style.position = Position.Absolute;
-            _root.style.left = 0f;
-            _root.style.top = 0f;
-            _root.style.right = 0f;
-            _root.style.bottom = 0f;
-            _root.style.backgroundColor = EditorGUIUtility.isProSkin
-                ? new Color(0.2196f, 0.2196f, 0.2196f, 1f)
-                : new Color(0.7608f, 0.7608f, 0.7608f, 1f);
-            ApplyStyles(_root);
-            _contentHost = new VisualElement { name = "uitk-patches-prefab-overrides-content" };
-            _contentHost.AddToClassList("uitk-patches-prefab-overrides__content");
-            _root.Add(_contentHost);
+            if (!EditorGUIUtility.isProSkin) _root.AddToClassList("uitk-patches-prefab-overrides--light");
+            _contentHost = _root.Q<VisualElement>("uitk-patches-prefab-overrides-content")!;
             _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             window.rootVisualElement.Add(_root);
             Refresh();
@@ -1070,22 +1067,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             spacer.AddToClassList("uitk-patches-prefab-overrides__spacer");
             spacer.style.height = height;
             parent.Add(spacer);
-        }
-
-        private static void ApplyStyles(VisualElement root)
-        {
-            if (_styleSheet == null && !_styleWarningLogged)
-            {
-                _styleSheet = EditorUiAssets.LoadByGuid<StyleSheet>(StyleSheetGuid);
-                if (_styleSheet == null)
-                {
-                    _styleWarningLogged = true;
-                    Utils.LogWarning(nameof(PrefabOverridesView),
-                        $"stylesheet not found for GUID {StyleSheetGuid}");
-                }
-            }
-
-            if (_styleSheet != null) root.styleSheets.Add(_styleSheet);
         }
 
         private sealed class RowItem

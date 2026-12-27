@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss?guid=9c6ae0b59da12024bb53ef8a7471caa0&amp;type=3"/>
+    <ui:VisualElement name="uitk-patches-unused-overrides" class="uitk-patches-unused-overrides">
+        <ui:VisualElement name="header" class="uitk-patches-unused-overrides__header">
+            <ui:Label name="title" class="uitk-patches-unused-overrides__title"/>
+            <ui:Button name="removeButton" class="uitk-patches-unused-overrides__remove-button"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="body" class="uitk-patches-unused-overrides__body"/>
+    </ui:VisualElement>
+</ui:UXML>

@@ -20,10 +20,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     {
         private const string InspectorTypeName = "UnityEditor.Graphs.AnimationStateMachine.StateMachineInspector";
         private const string InternalEditorUtilityTypeName = "UnityEditorInternal.InternalEditorUtility";
-        private const string StyleSheetGuid = "36372da33f794b538c9214f913bcf963";
-
-        private static StyleSheet? _styleSheet;
-        private static bool _styleWarningLogged;
+        private const string UxmlGuid = "f9442918e00d4fb394294cb59334e3cb";
 
         internal static VisualElement? Create(InspectorEditor inspector)
         {
@@ -47,12 +44,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var addBehaviourButton = behavioursAccess.Method("AddBehaviourButton");
             var utilityType = ReflectionUtils.FindType(InternalEditorUtilityTypeName);
 
-            var root = new VisualElement
-            {
-                name = "uitk-patches-state-machine-inspector"
-            };
+            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
+            if (template == null) return null;
+            var root = template.CloneTree();
+            root.name = "uitk-patches-state-machine-inspector";
             root.AddToClassList("uitk-patches-animator-inspector");
-            ApplyStyles(root);
 
             if (inspectorAccess.Method("ShouldShowTransitionEditor").TryInvoke<bool>(out var showTransition) &&
                 showTransition &&
@@ -250,21 +246,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (editor is IEmbeddedInspector embedded) return embedded.CreateEmbeddedInspectorGUI();
             return editor.CreateInspectorGUI();
-        }
-
-        private static void ApplyStyles(VisualElement root)
-        {
-            if (_styleSheet == null && !_styleWarningLogged)
-            {
-                _styleSheet = EditorUiAssets.LoadByGuid<StyleSheet>(StyleSheetGuid);
-                if (_styleSheet == null)
-                {
-                    _styleWarningLogged = true;
-                    Debug.LogWarning($"{nameof(AnimatorStateMachineInspector)}: stylesheet not found for GUID {StyleSheetGuid}");
-                }
-            }
-
-            if (_styleSheet != null) root.styleSheets.Add(_styleSheet);
         }
 
         private static Button CreateHeaderButton(string text, string tooltip, Action click)

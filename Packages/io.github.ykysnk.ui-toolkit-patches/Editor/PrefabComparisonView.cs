@@ -38,7 +38,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     /// </summary>
     internal sealed class PrefabComparisonView : IDisposable
     {
-        private const string StyleSheetGuid = "9c6ae0b59da12024bb53ef8a7471caa0";
+        private const string UxmlGuid = "3a41407c576f4d8ebc6c49b1f5f1a9fa";
         private const string PreviewWidthPrefsKey =
             "io.github.ykysnk.ui-toolkit-patches.prefab-comparison-width";
         private const string PreviewSingleWidthRatioPrefsKey =
@@ -59,7 +59,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const float DefaultSingleWidthRatio = 0.5f;
         private const float ResizeHandleWidth = 6f;
 
-        private static StyleSheet? _styleSheet;
         private static bool _styleWarningLogged;
 
         private readonly PopupWindowContent _content;
@@ -141,17 +140,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 : _savedPreviewWidth;
             _previewWidth = Mathf.Round(ClampPreviewWidth(_previewWidth));
 
-            _root = new VisualElement { name = "uitk-patches-prefab-comparison" };
+            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
+            if (template == null)
+            {
+                Utils.LogWarning(nameof(PrefabComparisonView), $"UXML not found for GUID {UxmlGuid}");
+                return;
+            }
+
+            _root = template.CloneTree();
+            _root.name = "uitk-patches-prefab-comparison";
             _root.AddToClassList("uitk-patches-prefab-comparison");
-            _root.style.position = Position.Absolute;
-            _root.style.left = 0f;
-            _root.style.top = 0f;
-            _root.style.right = 0f;
-            _root.style.bottom = 0f;
-            _root.style.backgroundColor = EditorGUIUtility.isProSkin
-                ? new Color(0.2196f, 0.2196f, 0.2196f, 1f)
-                : new Color(0.7608f, 0.7608f, 0.7608f, 1f);
-            ApplyStyles(_root);
+            if (!EditorGUIUtility.isProSkin) _root.AddToClassList("uitk-patches-prefab-comparison--light");
             Build();
             _root.Add(PrefabOverridesReflection.CreatePopupBorder());
             AddResizeHandle(leftEdge: true);
@@ -769,22 +768,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static void SetLeftMarginCoord(float value)
         {
             Reflect.For(typeof(EditorGUIUtility)).Property("leftMarginCoord").Set(value);
-        }
-
-        private static void ApplyStyles(VisualElement root)
-        {
-            if (_styleSheet == null && !_styleWarningLogged)
-            {
-                _styleSheet = EditorUiAssets.LoadByGuid<StyleSheet>(StyleSheetGuid);
-                if (_styleSheet == null)
-                {
-                    _styleWarningLogged = true;
-                    Utils.LogWarning(nameof(PrefabComparisonView),
-                        $"stylesheet not found for GUID {StyleSheetGuid}");
-                }
-            }
-
-            if (_styleSheet != null) root.styleSheets.Add(_styleSheet);
         }
 
         private sealed class EditorState

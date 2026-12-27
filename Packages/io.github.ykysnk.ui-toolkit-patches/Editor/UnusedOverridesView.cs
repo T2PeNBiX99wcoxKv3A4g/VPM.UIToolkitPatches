@@ -32,11 +32,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     /// </summary>
     internal sealed class UnusedOverridesView : IDisposable
     {
-        private const string StyleSheetGuid = "9c6ae0b59da12024bb53ef8a7471caa0";
+        private const string UxmlGuid = "c1136504ff6344a4a2773ac63df1b25e";
         private const string UnusedStylesTypeName = "UnityEditor.UnusedOverridesViewPopup+Styles";
 
-        private static StyleSheet? _styleSheet;
-        private static bool _styleWarningLogged;
 
         private readonly PopupWindowContent _content;
         private VisualElement? _root;
@@ -78,17 +76,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (window == null)
                 throw new InvalidOperationException("The unused overrides popup window is not available.");
 
-            _root = new VisualElement { name = "uitk-patches-unused-overrides" };
+            var template = EditorUiAssets.LoadByGuid<VisualTreeAsset>(UxmlGuid);
+            if (template == null)
+            {
+                Utils.LogWarning(nameof(UnusedOverridesView), $"UXML not found for GUID {UxmlGuid}");
+                return;
+            }
+
+            _root = template.CloneTree();
+            _root.name = "uitk-patches-unused-overrides";
             _root.AddToClassList("uitk-patches-unused-overrides");
-            _root.style.position = Position.Absolute;
-            _root.style.left = 0f;
-            _root.style.top = 0f;
-            _root.style.right = 0f;
-            _root.style.bottom = 0f;
-            _root.style.backgroundColor = EditorGUIUtility.isProSkin
-                ? new Color(0.2196f, 0.2196f, 0.2196f, 1f)
-                : new Color(0.7608f, 0.7608f, 0.7608f, 1f);
-            ApplyStyles(_root);
+            if (!EditorGUIUtility.isProSkin) _root.AddToClassList("uitk-patches-unused-overrides--light");
 
             var nativeStylesType = ReflectionUtils.FindType(UnusedStylesTypeName);
             var removeContent = PrefabOverridesReflection.StyleContent(nativeStylesType, "buttonContent", "Remove");
@@ -96,24 +94,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 "Details will be written to the Editor log.");
 
             var headerText = PrefabOverridesReflection.Field<string>(_content, "m_HeaderText");
-            var header = new VisualElement { name = "uitk-patches-unused-overrides-header" };
-            header.AddToClassList("uitk-patches-unused-overrides__header");
-            var title = new Label(headerText ?? string.Empty);
-            title.AddToClassList("uitk-patches-unused-overrides__title");
-            header.Add(title);
-
-            var removeButton = new Button(RemoveUnusedOverrides)
-            {
-                text = removeContent.text ?? "Remove"
-            };
+            var header = _root.Q<VisualElement>("header")!;
+            var title = _root.Q<Label>("title")!;
+            title.text = headerText ?? string.Empty;
+            var removeButton = _root.Q<Button>("removeButton")!;
+            removeButton.text = removeContent.text ?? "Remove";
             removeButton.tooltip = removeContent.tooltip ?? string.Empty;
-            removeButton.AddToClassList("uitk-patches-unused-overrides__remove-button");
-            header.Add(removeButton);
-            _root.Add(header);
-
-            var body = new VisualElement { name = "uitk-patches-unused-overrides-body" };
-            body.AddToClassList("uitk-patches-unused-overrides__body");
-            _root.Add(body);
+            removeButton.clicked += RemoveUnusedOverrides;
+            var body = _root.Q<VisualElement>("body")!;
 
             if (Reflect.For(_content).Field("m_OverridesContent")
                     .TryGet<List<GUIContent>>(out var overridesContent) &&
@@ -170,19 +158,5 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Reflect.For(owner).Method("RefreshStatus", true).TryInvoke(out _);
         }
 
-        private static void ApplyStyles(VisualElement root)
-        {
-            if (_styleSheet == null && !_styleWarningLogged)
-            {
-                _styleSheet = EditorUiAssets.LoadByGuid<StyleSheet>(StyleSheetGuid);
-                if (_styleSheet == null)
-                {
-                    _styleWarningLogged = true;
-                    Utils.LogWarning(nameof(UnusedOverridesView), $"stylesheet not found for GUID {StyleSheetGuid}");
-                }
-            }
-
-            if (_styleSheet != null) root.styleSheets.Add(_styleSheet);
-        }
     }
 }
