@@ -93,7 +93,7 @@ Performance and memory options (all disabled by default):
   view while keeping the native Project window as the host, so focus, layout, the Project tab, and UI Toolkit toolbar
   extensions attached to the Project window keep working. Includes the Create (+) menu, project search plus the
   advanced Search window jump button, type/label/import-log filter menus, Save search, hidden packages visibility
-  toggle with the hidden package count, resizable two-column folder tree with horizontal/vertical scrollbars,
+  toggle with the hidden package count, resizable two-column folder tree built on UI Toolkit `TreeView`,
   breadcrumb bar, asset list with selection and open, empty-folder hint, bottom selected-path bar with icon-size
   slider, and Unity's native `Assets/` context menu for rows, the folder tree and empty areas. Extension callbacks
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an

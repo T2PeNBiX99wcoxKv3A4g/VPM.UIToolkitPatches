@@ -59,7 +59,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly EditorWindow _window;
         private readonly VisualElement _overlay;
         private readonly VisualElement _treePane;
-        private readonly VisualElement _treeRows;
+        private readonly TreeView _folderTree;
         private readonly VisualElement _rightPane;
         private readonly VisualElement _breadcrumbBar;
         private readonly VisualElement _listContent;
@@ -80,7 +80,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly List<SavedSearchState> _savedSearches = new();
         private readonly Dictionary<string, List<string>> _subFolders = new(StringComparer.Ordinal);
         private readonly Dictionary<string, Texture> _folderIcons = new(StringComparer.Ordinal);
-        private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _folderIds = new(StringComparer.Ordinal);
 
         private string _currentFolder;
         private string _selectedPath = string.Empty;
@@ -94,10 +94,19 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _refreshQueued;
         private bool _disposed;
         private bool _resizingTree;
+        private bool _syncingTreeSelection;
+        private int _nextFolderId = 1;
         private IVisualElementScheduledItem? _searchSchedule;
 
         private delegate bool ImportLogCountsDelegate(GUID guid, out int errors, out int warnings);
         private static readonly ImportLogCountsDelegate? ImportLogCounts = CreateImportLogCounts();
+
+        private sealed class FolderNode
+        {
+            public string Path = string.Empty;
+            public bool IsSaved;
+            public SavedSearchState? Saved;
+        }
 
         private sealed class RowData
         {
@@ -127,7 +136,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             _window = window;
             _currentFolder = ResolveInitialFolder();
-            ExpandAncestors(_currentFolder);
             LoadSavedSearches();
 
             _overlay = new VisualElement { name = "utkp-project-browser-rewrite" };
@@ -153,8 +161,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             toolbar.style.borderBottomColor = BorderColor;
             _overlay.Add(toolbar);
 
-            _createButton = CreateIconButton(EditorGUIUtility.IconContent("CreateAddNew").image, "Create",
-                26f, ShowCreateMenu);
+            _createButton = CreateCreateButton(ShowCreateMenu);
             toolbar.Add(_createButton);
 
             var toolbarSpacer = new VisualElement();
@@ -233,11 +240,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _treePane.style.borderRightColor = BorderColor;
             main.Add(_treePane);
 
-            var treeScroll = new ScrollView(ScrollViewMode.VerticalAndHorizontal);
-            treeScroll.style.flexGrow = 1f;
-            _treeRows = new VisualElement { name = "utkp-project-browser-tree-rows" };
-            treeScroll.Add(_treeRows);
-            _treePane.Add(treeScroll);
+            _folderTree = new TreeView(22, MakeTreeItem, BindTreeItem)
+            {
+                name = "utkp-project-browser-folder-tree"
+            };
+            _folderTree.style.flexGrow = 1f;
+            _folderTree.style.flexShrink = 1f;
+            _folderTree.style.backgroundColor = Transparent;
+            _folderTree.selectionType = SelectionType.Single;
+            _folderTree.selectedIndicesChanged += OnTreeSelectedIndicesChanged;
+            _treePane.Add(_folderTree);
 
             var splitter = new VisualElement { name = "utkp-project-browser-splitter" };
             splitter.style.width = SplitterWidth;
@@ -452,7 +464,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             _rows.Clear();
-            _treeRows.Clear();
+            _folderIds.Clear();
             _listContent.Clear();
             _subFolders.Clear();
             _folderIcons.Clear();
@@ -488,11 +500,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             _subFolders.Clear();
             _folderIcons.Clear();
-            if (!Directory.Exists(ToAbsolutePath(_currentFolder)))
-            {
-                _currentFolder = "Assets";
-                ExpandAncestors(_currentFolder);
-            }
+            if (!Directory.Exists(ToAbsolutePath(_currentFolder))) _currentFolder = "Assets";
 
             RefreshTree();
             RefreshAssets();
@@ -517,128 +525,164 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             !string.IsNullOrWhiteSpace(_searchText) || _typeFilter.Length != 0 ||
             _labelFilter.Length != 0 || _logFilter.Length != 0;
 
-        private void ExpandAncestors(string folder)
-        {
-            var current = folder;
-            while (!string.IsNullOrEmpty(current))
-            {
-                _expanded.Add(current);
-                var index = current.LastIndexOf('/');
-                if (index <= 0) break;
-                current = current.Substring(0, index);
-            }
-        }
-
-        private void SelectFolder(string folder)
+        private void SelectFolder(string folder, bool fromTree = false)
         {
             folder = folder.Replace('\\', '/').TrimEnd('/');
             if (!Directory.Exists(ToAbsolutePath(folder))) return;
 
             _currentFolder = folder;
             _selectedPath = string.Empty;
-            ExpandAncestors(folder);
             var folderObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(folder);
             if (folderObject != null) Selection.activeObject = folderObject;
-            RefreshTree();
+            if (!fromTree) SyncTreeSelection(folder);
             RefreshAssets();
-        }
-
-        private void ToggleExpanded(string folder)
-        {
-            if (!_expanded.Remove(folder)) _expanded.Add(folder);
-            RefreshTree();
         }
 
         private void RefreshTree()
         {
             if (_disposed) return;
-            _treeRows.Clear();
-            AddTreeRow("Assets", 0);
-            if (Directory.Exists(ToAbsolutePath("Packages"))) AddTreeRow("Packages", 0);
+            _folderIds.Clear();
+            _nextFolderId = 1;
+            var roots = new List<TreeViewItemData<FolderNode>>();
+            roots.Add(BuildFolderNode("Assets"));
+            if (Directory.Exists(ToAbsolutePath("Packages"))) roots.Add(BuildFolderNode("Packages"));
             foreach (var saved in _savedSearches)
-                AddSavedSearchRow(saved);
+            {
+                var id = _nextFolderId++;
+                roots.Add(new TreeViewItemData<FolderNode>(id, new FolderNode
+                {
+                    Path = "saved:" + id,
+                    IsSaved = true,
+                    Saved = saved
+                }));
+            }
+
+            _folderTree.SetRootItems(roots);
+            SyncTreeSelection(_currentFolder);
         }
 
-        private void AddTreeRow(string folder, int depth)
+        private TreeViewItemData<FolderNode> BuildFolderNode(string folder)
         {
-            var expanded = _expanded.Contains(folder);
-            var children = GetSubFolders(folder);
-            var row = new VisualElement { tooltip = folder };
-            row.style.height = RowMinHeight;
+            var id = _nextFolderId++;
+            _folderIds[folder] = id;
+            var children = new List<TreeViewItemData<FolderNode>>();
+            foreach (var child in GetSubFolders(folder))
+                children.Add(BuildFolderNode(child));
+            return new TreeViewItemData<FolderNode>(id, new FolderNode { Path = folder }, children);
+        }
+
+        private void SyncTreeSelection(string folder)
+        {
+            if (!_folderIds.TryGetValue(folder, out var id)) return;
+            _syncingTreeSelection = true;
+            try
+            {
+                var path = folder;
+                var ancestors = new List<string>();
+                while (!string.IsNullOrEmpty(path))
+                {
+                    ancestors.Add(path);
+                    var slash = path.LastIndexOf('/');
+                    if (slash <= 0) break;
+                    path = path.Substring(0, slash);
+                }
+
+                for (var index = ancestors.Count - 1; index >= 0; index--)
+                {
+                    if (_folderIds.TryGetValue(ancestors[index], out var ancestorId))
+                        _folderTree.ExpandItem(ancestorId, false);
+                }
+
+                _folderTree.SetSelectionByIdWithoutNotify(new[] { id });
+            }
+            finally
+            {
+                _syncingTreeSelection = false;
+            }
+        }
+
+        private VisualElement MakeTreeItem()
+        {
+            var row = new VisualElement();
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
-            row.style.paddingLeft = depth * 14f + 4f;
-            row.style.backgroundColor = string.Equals(folder, _currentFolder, StringComparison.Ordinal) &&
-                                        !IsSearching
-                ? SelectedColor
-                : Transparent;
-
-            var arrow = new Button(() => ToggleExpanded(folder)) { text = expanded ? "▾" : "▸" };
-            StyleSmallButton(arrow);
-            arrow.style.width = 16f;
-            if (children.Count == 0) arrow.style.visibility = Visibility.Hidden;
-            arrow.RegisterCallback<MouseDownEvent>(evt => evt.StopPropagation());
-            row.Add(arrow);
-
-            var icon = new Image { image = GetFolderIcon(folder) };
+            row.style.flexGrow = 1f;
+            row.style.height = 20f;
+            var icon = new Image();
             StyleIcon(icon, 16f);
             row.Add(icon);
-
-            var label = new Label(Path.GetFileName(folder));
+            var label = new Label();
             label.style.color = TextColor;
             label.style.fontSize = 12f;
             row.Add(label);
 
             row.RegisterCallback<MouseDownEvent>(evt =>
             {
-                if (evt.button == 0 && evt.clickCount == 1) SelectFolder(folder);
-                else if (evt.button == 0 && evt.clickCount >= 2) ToggleExpanded(folder);
+                if (evt.button != 0 || evt.clickCount < 2) return;
+                if (row.userData is FolderNode node)
+                {
+                    if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
+                    else SelectFolder(node.Path, true);
+                }
             });
             row.RegisterCallback<ContextClickEvent>(evt =>
             {
                 evt.StopPropagation();
-                SelectFolder(folder);
-                ShowAssetsMenu(evt.mousePosition);
+                if (row.userData is FolderNode node) ShowTreeContextMenu(row, node, evt.mousePosition);
             });
-            _treeRows.Add(row);
-
-            if (!expanded) return;
-            foreach (var child in children)
-                AddTreeRow(child, depth + 1);
+            return row;
         }
 
-        private void AddSavedSearchRow(SavedSearchState saved)
+        private void BindTreeItem(VisualElement element, int index)
         {
-            var row = new VisualElement { tooltip = saved.query };
-            row.style.height = RowMinHeight;
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.Center;
-            row.style.paddingLeft = 4f;
-            var icon = new Image { image = EditorGUIUtility.IconContent("Favorite").image };
-            StyleIcon(icon, 16f);
-            row.Add(icon);
-            var label = new Label(saved.name);
-            label.style.color = TextColor;
-            label.style.fontSize = 12f;
-            row.Add(label);
-            row.RegisterCallback<MouseDownEvent>(evt =>
+            var node = _folderTree.GetItemDataForIndex<FolderNode>(index);
+            element.userData = node;
+            var icon = element.ElementAt(0) as Image;
+            var label = element.ElementAt(1) as Label;
+            if (icon == null || label == null) return;
+            if (node.IsSaved && node.Saved != null)
             {
-                if (evt.button != 0) return;
-                ApplySavedSearch(saved);
-            });
-            row.RegisterCallback<ContextClickEvent>(evt =>
+                icon.image = EditorGUIUtility.IconContent("Favorite").image;
+                label.text = node.Saved.name;
+            }
+            else
             {
-                evt.StopPropagation();
+                icon.image = GetFolderIcon(node.Path);
+                var name = Path.GetFileName(node.Path);
+                label.text = string.IsNullOrEmpty(name) ? node.Path : name;
+            }
+        }
+
+        private void OnTreeSelectedIndicesChanged(IEnumerable<int> indices)
+        {
+            if (_syncingTreeSelection || _disposed) return;
+            var index = indices.DefaultIfEmpty(-1).First();
+            if (index < 0) return;
+            var node = _folderTree.GetItemDataForIndex<FolderNode>(index);
+            if (node == null) return;
+            if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
+            else SelectFolder(node.Path, true);
+        }
+
+        private void ShowTreeContextMenu(VisualElement row, FolderNode node, Vector2 position)
+        {
+            if (node.IsSaved && node.Saved != null)
+            {
                 var menu = new GenericMenu();
                 menu.AddItem(new GUIContent("Delete"), false, () =>
                 {
-                    _savedSearches.Remove(saved);
+                    _savedSearches.Remove(node.Saved);
                     PersistSavedSearches();
                     RefreshTree();
                 });
                 menu.ShowAsContext();
-            });
-            _treeRows.Add(row);
+                return;
+            }
+
+            _selectedPath = string.Empty;
+            var folderObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(node.Path);
+            if (folderObject != null) Selection.activeObject = folderObject;
+            ShowAssetsMenu(position);
         }
 
         private void ApplySavedSearch(SavedSearchState saved)
@@ -649,7 +693,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _labelFilter = saved.label ?? string.Empty;
             _logFilter = saved.log ?? string.Empty;
             UpdateToolbarStates();
-            RefreshTree();
             RefreshAssets();
         }
 
@@ -1110,6 +1153,37 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        private static Button CreateCreateButton(Action onClick)
+        {
+            var button = CreateIconButton(null, "Create", 34f, onClick);
+            var image = new Image
+            {
+                image = EditorGUIUtility.IconContent("CreateAddNew").image,
+                pickingMode = PickingMode.Ignore
+            };
+            image.style.position = Position.Absolute;
+            image.style.left = 4f;
+            image.style.top = 2f;
+            image.style.width = 16f;
+            image.style.height = 16f;
+            image.scaleMode = ScaleMode.ScaleToFit;
+            button.Add(image);
+
+            var arrow = new Image
+            {
+                image = EditorGUIUtility.IconContent("Dropdown").image,
+                pickingMode = PickingMode.Ignore
+            };
+            arrow.style.position = Position.Absolute;
+            arrow.style.right = 4f;
+            arrow.style.top = 5f;
+            arrow.style.width = 10f;
+            arrow.style.height = 10f;
+            arrow.scaleMode = ScaleMode.ScaleToFit;
+            button.Add(arrow);
+            return button;
+        }
+
         private static Button CreateIconButton(Texture? icon, string tooltip, float width, Action onClick)
         {
             var button = new Button(onClick);
@@ -1130,7 +1204,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             button.style.borderTopWidth = 0f;
             button.style.borderBottomWidth = 0f;
             button.style.backgroundColor = Transparent;
-            if (icon is Texture2D texture) button.style.backgroundImage = new StyleBackground(texture);
+            if (icon != null)
+            {
+                var image = new Image { image = icon, pickingMode = PickingMode.Ignore };
+                image.style.position = Position.Absolute;
+                image.style.left = (width - 16f) * 0.5f;
+                image.style.top = 2f;
+                image.style.width = 16f;
+                image.style.height = 16f;
+                image.scaleMode = ScaleMode.ScaleToFit;
+                button.Add(image);
+            }
             return button;
         }
 
