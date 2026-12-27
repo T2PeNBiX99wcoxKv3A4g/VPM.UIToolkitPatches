@@ -100,12 +100,12 @@ Performance and memory options (all disabled by default):
   from EditorToolbox via `projectWindowItemOnGUI`, empty-folder outline icons, a thin draggable pane divider, the framed
   Create (+) menu with a dropdown arrow, a rounded project search box with an embedded magnifier and
   advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight and
-  native searchable `PopupList` menus, Save search, hidden packages visibility toggle with the hidden package count,
-  resizable two-column folder tree built on UI Toolkit `TreeView` (Assets/Packages expansion state persisted),
-  registered package nodes shown by package display name, breadcrumb bar with package display names and clickable
-  arrow menus listing subfolders (including after the current folder), asset list with selection and open,
-  collapsible subassets for assets that expose them, natural base-name sorting, alternating native dark row stripes
-  (#333/#373), empty-folder hint,
+  native searchable `PopupList` menus, Save search, hidden packages visibility toggle with the hidden package count
+  (state persisted per project and refreshed on package registration changes), resizable two-column folder tree
+  built on UI Toolkit `TreeView` (Assets/Packages expansion state persisted), registered package nodes shown by
+  package display name, breadcrumb bar with package display names and clickable arrow menus listing subfolders
+  (including after the current folder), UI Toolkit `TreeView` asset list with native foldout arrows for collapsible
+  subassets and alternating row backgrounds, natural base-name sorting, empty-folder hint,
   bottom selected-path bar with an item icon and an icon-size slider (leftmost is list/tree mode; dragging right
   switches to icon grid; grid cells load async `AssetPreview` thumbnails for models, materials and other assets), and
   Unity's native `Assets/` context menu for rows, the folder tree and empty areas.

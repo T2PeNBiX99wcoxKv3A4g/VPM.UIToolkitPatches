@@ -28,6 +28,7 @@
             <ui:VisualElement name="assets" class="utkp-pb-assets">
                 <ui:VisualElement name="breadcrumb" class="utkp-pb-breadcrumb"/>
                 <ui:VisualElement name="listArea" class="utkp-pb-list-area">
+                    <ui:VisualElement name="assetTreeHost" class="utkp-pb-asset-tree-host"/>
                     <ui:ScrollView name="assetScroll" class="utkp-pb-asset-scroll" mode="Vertical">
                         <ui:VisualElement name="listRows" class="utkp-pb-list-rows"/>
                     </ui:ScrollView>

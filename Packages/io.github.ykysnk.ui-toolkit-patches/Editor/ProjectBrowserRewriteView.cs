@@ -28,6 +28,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const float DefaultTreeWidth = 215f;
         private const string TreeExpansionPrefsPrefix =
             "io.github.ykysnk.ui-toolkit-patches.project-browser.expanded-folders.";
+        private const string SkipHiddenPackagesPrefsPrefix =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser.skip-hidden-packages.";
         private static readonly string ProjectRoot =
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
 
@@ -83,6 +85,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly VisualElement _rightPane;
         private readonly VisualElement _breadcrumbBar;
         private readonly VisualElement _listContent;
+        private readonly VisualElement _assetTreeHost;
+        private readonly TreeView _assetTree;
         private readonly VisualElement _emptyLabel;
         private readonly ScrollView _assetScroll;
         private readonly IMGUIContainer _callbackOverlay;
@@ -109,6 +113,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly HashSet<string> _expandedFolders = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _expandedSubAssets = new(StringComparer.Ordinal);
         private readonly Dictionary<string, Object[]> _subAssetCache = new(StringComparer.Ordinal);
+        private readonly Dictionary<int, AssetTreeEntry> _assetTreeEntriesById = new();
+        private readonly Dictionary<string, int> _assetTreeIdsByKey = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _assetTreeRootIdsByPath = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _assetTreeFileIdsByPath = new(StringComparer.Ordinal);
+        private readonly Dictionary<VisualElement, AssetTreeEntry> _assetTreeVisibleEntries = new();
 
         private string _currentFolder;
         private string _selectedPath = string.Empty;
@@ -126,6 +135,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _syncingTreeSelection;
         private bool _hasStoredTreeExpansion;
         private bool _restoringTreeExpansion;
+        private bool _restoringAssetTreeExpansion;
+        private bool _syncingAssetTreeSelection;
         private bool _nativeDragActive;
         private int _nextFolderId = 1;
         private int _favoritesRootId;
@@ -189,6 +200,19 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public int ExtensionIndent;
         }
 
+        private sealed class AssetTreeEntry
+        {
+            public string Path = string.Empty;
+            public string DisplayName = string.Empty;
+            public string Location = string.Empty;
+            public string Guid = string.Empty;
+            public bool IsFolder;
+            public bool IsSubAsset;
+            public Object? AssetObject;
+            public Object? SubAsset;
+            public int InstanceId;
+        }
+
         private sealed class DropTarget
         {
             public string Path = string.Empty;
@@ -236,6 +260,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _window = window;
             RefreshPackageRegistry();
             LoadExpandedFolders();
+            _skipHiddenPackages = EditorPrefs.GetBool(
+                SkipHiddenPackagesPrefsPrefix + ProjectRoot.GetHashCode(), false);
             _currentFolder = ResolveInitialFolder();
             LoadSavedSearches();
             LoadFavoritePaths();
@@ -335,6 +361,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             _rightPane = root.Q<VisualElement>("assets")!;
             _breadcrumbBar = root.Q<VisualElement>("breadcrumb")!;
+            _assetTreeHost = root.Q<VisualElement>("assetTreeHost")!;
+            _assetTree = new TreeView(16, MakeAssetTreeItem, BindAssetTreeItem)
+            {
+                name = "utkp-project-browser-asset-tree"
+            };
+            _assetTree.AddToClassList("utkp-pb-asset-treeview");
+            _assetTree.showAlternatingRowBackgrounds = AlternatingRowBackground.All;
+            _assetTree.selectionType = SelectionType.Single;
+            _assetTree.selectedIndicesChanged += OnAssetTreeSelectedIndicesChanged;
+            _assetTree.destroyItem = element =>
+            {
+                if (element != null) _assetTreeVisibleEntries.Remove(element);
+            };
+            _assetTreeHost.Add(_assetTree);
+            _assetTreeHost.RegisterCallback<ContextClickEvent>(evt =>
+            {
+                evt.StopPropagation();
+                ShowCurrentFolderContextMenu(evt.mousePosition);
+            });
             _assetScroll = root.Q<ScrollView>("assetScroll")!;
             _listContent = root.Q<VisualElement>("listRows")!;
             _emptyLabel = root.Q<Label>("emptyLabel")!;
@@ -380,9 +425,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.RegisterCallback<DragPerformEvent>(OnOverlayDragPerform);
             _overlay.RegisterCallback<DragExitedEvent>(OnOverlayDragExited);
             _overlay.schedule.Execute(CaptureTreeExpansion).Every(250);
+            _overlay.schedule.Execute(CaptureAssetTreeExpansion).Every(250);
             _overlay.schedule.Execute(SyncNativeDragState).Every(100);
             EditorApplication.projectChanged += OnProjectChanged;
             Selection.selectionChanged += OnSelectionChanged;
+            Events.registeredPackages += OnRegisteredPackages;
 
             UpdateToolbarStates();
             RefreshTree();
@@ -519,9 +566,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed) return;
             CaptureTreeExpansion();
+            CaptureAssetTreeExpansion();
             _disposed = true;
             EditorApplication.projectChanged -= OnProjectChanged;
             Selection.selectionChanged -= OnSelectionChanged;
+            Events.registeredPackages -= OnRegisteredPackages;
             if (Views.TryGetValue(_window, out var view) && ReferenceEquals(view, this)) Views.Remove(_window);
             _rows.Clear();
         }
@@ -530,6 +579,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed) return;
             CaptureTreeExpansion();
+            CaptureAssetTreeExpansion();
             _disposed = true;
             _searchSchedule?.Pause();
             _searchSchedule = null;
@@ -543,6 +593,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             EditorApplication.projectChanged -= OnProjectChanged;
             Selection.selectionChanged -= OnSelectionChanged;
+            Events.registeredPackages -= OnRegisteredPackages;
             if (Views.TryGetValue(_window, out var view) && ReferenceEquals(view, this)) Views.Remove(_window);
             ClearDragState();
             try
@@ -586,12 +637,32 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             EditorApplication.delayCall += DeferredRefresh;
         }
 
+        private void OnRegisteredPackages(PackageRegistrationEventArgs args)
+        {
+            if (_disposed) return;
+            RefreshPackageRegistry();
+            _subFolders.Clear();
+            _folderDisplayNames.Clear();
+            _subAssetCache.Clear();
+            if (_skipHiddenPackages && IsHiddenPackagePath(_currentFolder))
+            {
+                _currentFolder = "Assets";
+                _selectedPath = string.Empty;
+                _selectedInstanceId = 0;
+            }
+
+            UpdateToolbarStates();
+            RefreshTree();
+            RefreshAssets();
+        }
+
         private void DeferredRefresh()
         {
             _refreshQueued = false;
             if (_disposed) return;
             RefreshPackageRegistry();
             _subFolders.Clear();
+            _folderDisplayNames.Clear();
             _folderIcons.Clear();
             _subAssetCache.Clear();
             if (!Directory.Exists(ToAbsolutePath(_currentFolder)) ||
@@ -605,6 +676,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             RefreshPackageRegistry();
             _subFolders.Clear();
+            _folderDisplayNames.Clear();
             _folderIcons.Clear();
             _subAssetCache.Clear();
             RefreshTree();
@@ -1177,6 +1249,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             _previewSchedule?.Pause();
             _previewSchedule = null;
+            CaptureAssetTreeExpansion();
             _listContent.Clear();
             _rows.Clear();
 
@@ -1197,13 +1270,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     : string.Compare(left.Path, right.Path, StringComparison.OrdinalIgnoreCase);
             });
 
-            var gridMode = _iconSize > 16f;
-            _listContent.EnableInClassList("utkp-pb-list-rows--grid", gridMode);
-            var rowIndex = 0;
-            foreach (var entry in entries)
-                AddAssetRow(entry.Path, entry.IsFolder, ref rowIndex);
-
             _emptyLabel.EnableInClassList("utkp-pb-hidden", entries.Count != 0);
+            var gridMode = _iconSize > 16f;
+            if (gridMode)
+            {
+                _assetTreeHost.style.display = DisplayStyle.None;
+                _assetScroll.style.display = DisplayStyle.Flex;
+                _listContent.EnableInClassList("utkp-pb-list-rows--grid", true);
+                var rowIndex = 0;
+                foreach (var entry in entries)
+                    AddAssetRow(entry.Path, entry.IsFolder, ref rowIndex);
+            }
+            else
+            {
+                _assetScroll.style.display = DisplayStyle.None;
+                _assetTreeHost.style.display = DisplayStyle.Flex;
+                _listContent.EnableInClassList("utkp-pb-list-rows--grid", false);
+                BuildAssetTree(entries);
+            }
+
             RefreshBreadcrumbs();
             UpdateBottomBar();
             UpdateToolbarStates();
@@ -1447,12 +1532,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void ToggleHiddenPackages()
         {
             _skipHiddenPackages = !_skipHiddenPackages;
+            EditorPrefs.SetBool(SkipHiddenPackagesPrefsPrefix + ProjectRoot.GetHashCode(), _skipHiddenPackages);
             _subFolders.Remove("Packages");
             _folderDisplayNames.Clear();
             if (_skipHiddenPackages && IsHiddenPackagePath(_currentFolder))
             {
                 _currentFolder = "Assets";
                 _selectedPath = string.Empty;
+                _selectedInstanceId = 0;
             }
             UpdateToolbarStates();
             RefreshTree();
@@ -1521,41 +1608,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var asset = LoadAssetObject(path, isFolder);
             var instanceId = asset != null ? asset.GetInstanceID() : 0;
             var guid = AssetDatabase.AssetPathToGUID(path);
-            var gridMode = _iconSize > 16f;
-            var subAssets = !gridMode && !isFolder && !IsSearching
-                ? GetSubAssets(path)
-                : Array.Empty<Object>();
-            var hasSubAssets = subAssets.Length > 0;
-            var expandedSubAssets = hasSubAssets && _expandedSubAssets.Contains(path);
             var icon = isFolder ? GetFolderIcon(path) : GetFileIcon(path, asset);
             var row = new VisualElement { tooltip = path };
             row.userData = new DropTarget { Path = path, IsFolder = isFolder };
             row.AddToClassList("utkp-pb-row");
-            if (gridMode) row.AddToClassList("utkp-pb-grid-cell");
-            else row.AddToClassList("utkp-pb-list-row");
+            row.AddToClassList("utkp-pb-grid-cell");
             if (currentRowIndex % 2 == 1) row.AddToClassList("utkp-pb-row--odd");
             var selected = string.Equals(path, _selectedPath, StringComparison.Ordinal) &&
                            (_selectedInstanceId == 0 || instanceId == _selectedInstanceId);
             if (selected) row.AddToClassList("utkp-pb-row--selected");
-            if (gridMode)
-            {
-                row.style.width = Mathf.Max(76f, _iconSize + 44f);
-                row.style.height = _iconSize + 30f;
-            }
-
-            if (hasSubAssets)
-            {
-                var capturedSubAssetPath = path;
-                var arrow = new Button(() => ToggleSubAssetExpansion(capturedSubAssetPath))
-                {
-                    text = expandedSubAssets ? "\u25BE" : "\u25B8",
-                    tooltip = expandedSubAssets ? "Collapse" : "Expand"
-                };
-                arrow.AddToClassList("utkp-pb-expand-button");
-                arrow.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
-                arrow.RegisterCallback<MouseDownEvent>(evt => evt.StopPropagation());
-                row.Add(arrow);
-            }
+            row.style.width = Mathf.Max(76f, _iconSize + 44f);
+            row.style.height = _iconSize + 30f;
 
             var image = new Image { image = icon };
             StyleIcon(image, _iconSize);
@@ -1563,7 +1626,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             row.Add(image);
 
             var previewPending = false;
-            if (gridMode && !isFolder && asset != null)
+            if (!isFolder && asset != null)
             {
                 var preview = AssetPreview.GetAssetPreview(asset);
                 if (preview != null) image.image = preview;
@@ -1572,19 +1635,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var label = new Label(GetAssetDisplayName(path, isFolder));
             label.AddToClassList("utkp-pb-row-label");
-            if (gridMode) label.style.maxWidth = Mathf.Max(72f, _iconSize + 40f);
+            label.style.maxWidth = Mathf.Max(72f, _iconSize + 40f);
             row.Add(label);
-
-            if (IsSearching && !gridMode)
-            {
-                var parentPath = isFolder ? path.Substring(0, Mathf.Max(0, path.LastIndexOf('/'))) : Path.GetDirectoryName(path)?.Replace('\\', '/') ?? string.Empty;
-                if (!string.IsNullOrEmpty(parentPath))
-                {
-                    var location = new Label("   " + parentPath);
-                    location.AddToClassList("utkp-pb-row-location");
-                    row.Add(location);
-                }
-            }
 
             var capturedPath = path;
             var capturedFolder = isFolder;
@@ -1628,20 +1680,246 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Guid = guid,
                 InstanceId = instanceId,
                 RowIndex = currentRowIndex,
-                PreviewAsset = gridMode && !isFolder ? asset : null,
+                PreviewAsset = !isFolder ? asset : null,
                 PreviewPending = previewPending,
                 AssetObject = asset,
                 IsSubAsset = false,
-                ExtensionIndent = hasSubAssets ? 18 : 4
+                ExtensionIndent = 0
             });
+        }
 
-            if (expandedSubAssets)
+        private static string AssetTreeKey(string path, int instanceId) => path + "|" + instanceId;
+
+        private static string GetAssetLocation(string path, bool isFolder)
+        {
+            return isFolder
+                ? path.Substring(0, Mathf.Max(0, path.LastIndexOf('/')))
+                : Path.GetDirectoryName(path)?.Replace('\\', '/') ?? string.Empty;
+        }
+
+        private void BuildAssetTree(List<(string Path, bool IsFolder)> entries)
+        {
+            _assetTreeEntriesById.Clear();
+            _assetTreeIdsByKey.Clear();
+            _assetTreeRootIdsByPath.Clear();
+            _assetTreeFileIdsByPath.Clear();
+            _assetTreeVisibleEntries.Clear();
+
+            var roots = new List<TreeViewItemData<AssetTreeEntry>>();
+            var nextId = 1;
+            foreach (var item in entries)
             {
+                var path = item.Path;
+                var isFolder = item.IsFolder;
+                var asset = LoadAssetObject(path, isFolder);
+                var instanceId = asset != null ? asset.GetInstanceID() : 0;
+                var subAssets = !isFolder && !IsSearching ? GetSubAssets(path) : Array.Empty<Object>();
+                var children = new List<TreeViewItemData<AssetTreeEntry>>();
                 foreach (var subAsset in subAssets)
                 {
-                    if (subAsset != null) AddSubAssetRow(path, subAsset, ref rowIndex);
+                    if (subAsset == null) continue;
+                    var childId = nextId++;
+                    var childEntry = new AssetTreeEntry
+                    {
+                        Path = path,
+                        DisplayName = string.IsNullOrEmpty(subAsset.name) ? subAsset.GetType().Name : subAsset.name,
+                        IsSubAsset = true,
+                        SubAsset = subAsset,
+                        InstanceId = subAsset.GetInstanceID(),
+                        Guid = string.Empty
+                    };
+                    _assetTreeEntriesById[childId] = childEntry;
+                    _assetTreeIdsByKey[AssetTreeKey(path, childEntry.InstanceId)] = childId;
+                    children.Add(new TreeViewItemData<AssetTreeEntry>(childId, childEntry));
+                }
+
+                var rootId = nextId++;
+                var rootEntry = new AssetTreeEntry
+                {
+                    Path = path,
+                    DisplayName = GetAssetDisplayName(path, isFolder),
+                    Location = IsSearching ? GetAssetLocation(path, isFolder) : string.Empty,
+                    Guid = AssetDatabase.AssetPathToGUID(path),
+                    IsFolder = isFolder,
+                    IsSubAsset = false,
+                    AssetObject = asset,
+                    InstanceId = instanceId
+                };
+                _assetTreeEntriesById[rootId] = rootEntry;
+                _assetTreeIdsByKey[AssetTreeKey(path, instanceId)] = rootId;
+                _assetTreeRootIdsByPath[path] = rootId;
+                if (children.Count > 0) _assetTreeFileIdsByPath[path] = rootId;
+                roots.Add(new TreeViewItemData<AssetTreeEntry>(rootId, rootEntry, children));
+            }
+
+            _assetTree.SetRootItems(roots);
+            _restoringAssetTreeExpansion = true;
+            try
+            {
+                foreach (var path in _expandedSubAssets)
+                {
+                    if (_assetTreeFileIdsByPath.TryGetValue(path, out var fileId))
+                        _assetTree.ExpandItem(fileId, false);
                 }
             }
+            finally
+            {
+                _restoringAssetTreeExpansion = false;
+            }
+
+            SyncAssetTreeSelection();
+        }
+
+        private void CaptureAssetTreeExpansion()
+        {
+            if (_disposed || _restoringAssetTreeExpansion || _assetTree == null || _assetTreeFileIdsByPath.Count == 0)
+                return;
+            try
+            {
+                foreach (var pair in _assetTreeFileIdsByPath)
+                {
+                    if (_assetTree.IsExpanded(pair.Value)) _expandedSubAssets.Add(pair.Key);
+                    else _expandedSubAssets.Remove(pair.Key);
+                }
+            }
+            catch (Exception)
+            {
+                // Expansion persistence is best-effort.
+            }
+        }
+
+        private VisualElement MakeAssetTreeItem()
+        {
+            var row = new VisualElement();
+            row.AddToClassList("utkp-pb-asset-tree-row");
+            var icon = new Image();
+            StyleIcon(icon, 16f);
+            icon.AddToClassList("utkp-pb-row-icon");
+            row.Add(icon);
+            var label = new Label();
+            label.AddToClassList("utkp-pb-row-label");
+            row.Add(label);
+            var location = new Label();
+            location.AddToClassList("utkp-pb-row-location");
+            location.AddToClassList("utkp-pb-hidden");
+            row.Add(location);
+
+            row.RegisterCallback<MouseDownEvent>(evt =>
+            {
+                if (evt.button != 0 || evt.clickCount < 2) return;
+                if (row.userData is not AssetTreeEntry entry) return;
+                if (entry.IsSubAsset)
+                {
+                    if (entry.SubAsset != null) AssetDatabase.OpenAsset(entry.SubAsset);
+                }
+                else if (entry.IsFolder)
+                {
+                    SelectFolder(entry.Path);
+                }
+                else if (entry.AssetObject != null)
+                {
+                    AssetDatabase.OpenAsset(entry.AssetObject);
+                }
+            });
+            row.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0) return;
+                if (row.userData is AssetTreeEntry entry && !entry.IsSubAsset)
+                    BeginDragCandidate(entry.Path, entry.IsFolder, evt.position);
+            });
+            row.RegisterCallback<ContextClickEvent>(evt =>
+            {
+                evt.StopPropagation();
+                if (row.userData is not AssetTreeEntry entry) return;
+                _selectedPath = entry.Path;
+                _selectedInstanceId = entry.InstanceId;
+                var target = entry.IsSubAsset ? entry.SubAsset : entry.AssetObject;
+                if (target != null) Selection.activeObject = target;
+                UpdateBottomBar();
+                ShowAssetsMenu(evt.mousePosition);
+            });
+            return row;
+        }
+
+        private void BindAssetTreeItem(VisualElement element, int index)
+        {
+            var entry = _assetTree.GetItemDataForIndex<AssetTreeEntry>(index);
+            if (entry == null) return;
+            element.userData = entry;
+            _assetTreeVisibleEntries[element] = entry;
+            var icon = element.ElementAt(0) as Image;
+            var label = element.ElementAt(1) as Label;
+            var location = element.ElementAt(2) as Label;
+            if (icon == null || label == null) return;
+            element.tooltip = entry.Path;
+            if (entry.IsSubAsset)
+            {
+                icon.image = GetSubAssetIcon(entry.SubAsset);
+                label.text = entry.DisplayName;
+            }
+            else if (entry.IsFolder)
+            {
+                icon.image = GetFolderIcon(entry.Path);
+                label.text = entry.DisplayName;
+            }
+            else
+            {
+                icon.image = GetFileIcon(entry.Path, entry.AssetObject);
+                label.text = entry.DisplayName;
+            }
+
+            if (location != null)
+            {
+                location.text = string.IsNullOrEmpty(entry.Location) ? string.Empty : "   " + entry.Location;
+                location.EnableInClassList("utkp-pb-hidden", string.IsNullOrEmpty(entry.Location));
+            }
+        }
+
+        private void OnAssetTreeSelectedIndicesChanged(IEnumerable<int> indices)
+        {
+            if (_syncingAssetTreeSelection || _disposed) return;
+            var index = indices.DefaultIfEmpty(-1).First();
+            if (index < 0) return;
+            var entry = _assetTree.GetItemDataForIndex<AssetTreeEntry>(index);
+            if (entry == null) return;
+            _selectedPath = entry.Path;
+            _selectedInstanceId = entry.InstanceId;
+            var target = entry.IsSubAsset ? entry.SubAsset : entry.AssetObject;
+            if (target != null) Selection.activeObject = target;
+            UpdateBottomBar();
+        }
+
+        private void SyncAssetTreeSelection()
+        {
+            if (_assetTree == null || _syncingAssetTreeSelection) return;
+            var id = 0;
+            if (!string.IsNullOrEmpty(_selectedPath))
+            {
+                if (_assetTreeIdsByKey.TryGetValue(AssetTreeKey(_selectedPath, _selectedInstanceId), out var exact))
+                    id = exact;
+                else if (_selectedInstanceId == 0 &&
+                         _assetTreeRootIdsByPath.TryGetValue(_selectedPath, out var rootId))
+                    id = rootId;
+            }
+
+            _syncingAssetTreeSelection = true;
+            try
+            {
+                _assetTree.SetSelectionByIdWithoutNotify(id != 0 ? new[] { id } : Array.Empty<int>());
+            }
+            finally
+            {
+                _syncingAssetTreeSelection = false;
+            }
+        }
+
+        private static Texture GetSubAssetIcon(Object? subAsset)
+        {
+            if (subAsset == null) return EditorGUIUtility.IconContent("DefaultAsset Icon")?.image!;
+            Texture? icon = AssetPreview.GetMiniThumbnail(subAsset);
+            icon ??= EditorGUIUtility.ObjectContent(subAsset, subAsset.GetType()).image;
+            icon ??= EditorGUIUtility.IconContent("DefaultAsset Icon")?.image;
+            return icon!;
         }
 
         private Object[] GetSubAssets(string path)
@@ -1664,77 +1942,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return result;
         }
 
-        private void ToggleSubAssetExpansion(string path)
-        {
-            if (!_expandedSubAssets.Remove(path)) _expandedSubAssets.Add(path);
-            RefreshAssets();
-        }
-
-        private void AddSubAssetRow(string parentPath, Object subAsset, ref int rowIndex)
-        {
-            var currentRowIndex = rowIndex++;
-            var row = new VisualElement { tooltip = parentPath };
-            row.AddToClassList("utkp-pb-row");
-            row.AddToClassList("utkp-pb-list-row");
-            row.AddToClassList("utkp-pb-row--subasset");
-            if (currentRowIndex % 2 == 1) row.AddToClassList("utkp-pb-row--odd");
-            var instanceId = subAsset.GetInstanceID();
-            if (string.Equals(parentPath, _selectedPath, StringComparison.Ordinal) &&
-                _selectedInstanceId == instanceId)
-                row.AddToClassList("utkp-pb-row--selected");
-
-            Texture? icon = AssetPreview.GetMiniThumbnail(subAsset);
-            icon ??= EditorGUIUtility.ObjectContent(subAsset, subAsset.GetType()).image;
-            icon ??= EditorGUIUtility.IconContent("DefaultAsset Icon")?.image;
-            var image = new Image { image = icon };
-            StyleIcon(image, 16f);
-            image.AddToClassList("utkp-pb-row-icon");
-            row.Add(image);
-
-            var label = new Label(string.IsNullOrEmpty(subAsset.name) ? subAsset.GetType().Name : subAsset.name);
-            label.AddToClassList("utkp-pb-row-label");
-            row.Add(label);
-
-            var capturedParent = parentPath;
-            var capturedAsset = subAsset;
-            row.RegisterCallback<MouseDownEvent>(evt =>
-            {
-                if (evt.button != 0) return;
-                _selectedPath = capturedParent;
-                _selectedInstanceId = capturedAsset.GetInstanceID();
-                Selection.activeObject = capturedAsset;
-                UpdateRowSelection();
-                UpdateBottomBar();
-                if (evt.clickCount >= 2) AssetDatabase.OpenAsset(capturedAsset);
-            });
-            row.RegisterCallback<ContextClickEvent>(evt =>
-            {
-                evt.StopPropagation();
-                _selectedPath = capturedParent;
-                _selectedInstanceId = capturedAsset.GetInstanceID();
-                Selection.activeObject = capturedAsset;
-                UpdateRowSelection();
-                UpdateBottomBar();
-                ShowAssetsMenu(evt.mousePosition);
-            });
-
-            _listContent.Add(row);
-            _rows.Add(new RowData
-            {
-                Row = row,
-                Image = image,
-                Path = parentPath,
-                Guid = string.Empty,
-                InstanceId = instanceId,
-                RowIndex = currentRowIndex,
-                AssetObject = subAsset,
-                IsSubAsset = true,
-                ExtensionIndent = 32
-            });
-        }
-
         private void UpdateRowSelection()
         {
+            if (_iconSize <= 16f) SyncAssetTreeSelection();
             foreach (var entry in _rows)
             {
                 if (entry.Row == null) continue;
@@ -2337,6 +2547,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (row == null || row.panel == null || !(row.userData is FolderNode node)) continue;
                 if (node.IsSaved || node.IsFavoritesRoot) continue;
                 var worldRect = row.worldBound;
+                if (worldRect.width < 1f || worldRect.height < 1f) continue;
                 if (worldRect.yMax < viewRect.yMin || worldRect.yMin > viewRect.yMax) continue;
                 var guid = AssetDatabase.AssetPathToGUID(node.Path);
                 if (string.IsNullOrEmpty(guid)) continue;
@@ -2348,8 +2559,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             entries.Sort((left, right) => left.WorldRect.y.CompareTo(right.WorldRect.y));
             foreach (var entry in entries)
             {
+                if (entry.WorldRect.width < 1f || entry.WorldRect.height < 1f) continue;
                 var localRect = new Rect(entry.WorldRect.x - overlayRect.x, entry.WorldRect.y - overlayRect.y,
                     entry.WorldRect.width, entry.WorldRect.height);
+                if (localRect.width < 1f || localRect.height < 1f) continue;
                 onItem?.Invoke(entry.Guid, localRect);
                 onInstance?.Invoke(entry.InstanceId, localRect);
             }
@@ -2363,18 +2576,42 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (onItem == null && onInstance == null) return;
 
             var overlayRect = _callbackOverlay.worldBound;
-            var viewRect = _assetScroll.worldBound;
+            var gridMode = _iconSize > 16f;
+            var viewRect = gridMode ? _assetScroll.worldBound : _assetTreeHost.worldBound;
             if (overlayRect.width <= 0f || overlayRect.height <= 0f) return;
 
-            foreach (var entry in _rows)
+            if (gridMode)
             {
-                if (entry.IsSubAsset || string.IsNullOrEmpty(entry.Guid)) continue;
-                var row = entry.Row;
+                foreach (var entry in _rows)
+                {
+                    if (entry.IsSubAsset || string.IsNullOrEmpty(entry.Guid)) continue;
+                    var row = entry.Row;
+                    if (row == null || row.panel == null) continue;
+                    var rowRect = row.worldBound;
+                    if (rowRect.width < 1f || rowRect.height < 1f) continue;
+                    if (rowRect.yMax < viewRect.yMin || rowRect.yMin > viewRect.yMax) continue;
+                    var localRect = new Rect(rowRect.x - overlayRect.x + entry.ExtensionIndent,
+                        rowRect.y - overlayRect.y, rowRect.width - entry.ExtensionIndent, rowRect.height);
+                    if (localRect.width < 1f || localRect.height < 1f) continue;
+                    if (localRect.yMax < 0f || localRect.yMin > overlayRect.height) continue;
+                    onItem?.Invoke(entry.Guid, localRect);
+                    onInstance?.Invoke(entry.InstanceId, localRect);
+                }
+
+                return;
+            }
+
+            foreach (var pair in _assetTreeVisibleEntries)
+            {
+                var row = pair.Key;
+                var entry = pair.Value;
+                if (entry == null || entry.IsSubAsset || string.IsNullOrEmpty(entry.Guid)) continue;
                 if (row == null || row.panel == null) continue;
                 var rowRect = row.worldBound;
+                if (rowRect.width < 1f || rowRect.height < 1f) continue;
                 if (rowRect.yMax < viewRect.yMin || rowRect.yMin > viewRect.yMax) continue;
-                var localRect = new Rect(rowRect.x - overlayRect.x + entry.ExtensionIndent,
-                    rowRect.y - overlayRect.y, rowRect.width - entry.ExtensionIndent, rowRect.height);
+                var localRect = new Rect(rowRect.x - overlayRect.x, rowRect.y - overlayRect.y, rowRect.width,
+                    rowRect.height);
                 if (localRect.yMax < 0f || localRect.yMin > overlayRect.height) continue;
                 onItem?.Invoke(entry.Guid, localRect);
                 onInstance?.Invoke(entry.InstanceId, localRect);
