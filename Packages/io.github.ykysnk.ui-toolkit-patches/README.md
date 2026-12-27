@@ -67,16 +67,20 @@ Performance and memory options (all disabled by default):
   cleanup to page out unused working-set pages; lowers reported memory but can briefly reload pages from disk.
 - **Throttle Modular Avatar Armature Lock** (default off): runs Modular Avatar's armature-lock editor update at
   30 Hz instead of every editor tick, reducing per-frame CPU and Burst job scheduling on avatars with many merged
-  armatures (measured ~0.44 ms/frame in Kipfel; preview transforms may lag up to 33 ms).
+  armatures (measured ~0.44 ms/frame in a large project; preview transforms may lag up to 33 ms).
 - **Throttle NDMF Property Monitor** (default off): runs NDMF's `PropertyMonitor.CheckAllObjects` recheck at 30 Hz
   instead of every editor update. While an NDMF preview is active this monitor walks every registered object
-  (~385 in Kipfel) and fires its listeners on each focused frame (measured ~2 ms/frame); throttling saves that CPU
-  while preview property changes may lag up to 33 ms.
+  (~385 in a large project) and fires its listeners on each focused frame (measured ~2 ms/frame); throttling saves
+  that CPU while preview property changes may lag up to 33 ms.
 - **Speed Up Advanced Object Picker** (default off): removes the unindexed `adb` (Asset Database) provider from
   Unity's advanced object picker context. That provider enumerates every matching asset with
   `HierarchyProperty.pptrValue`, which loads the full asset data (a Texture filter loads every Texture2D); the
   indexed Project and Hierarchy providers stay and return filter-only searches such as `t:Texture` in milliseconds.
   Built-in Unity resources are no longer listed in the picker while enabled.
+- **Fix Asset Previewer Repaint Loop** (default off): patches Asset Previewer so its hover preview no longer forces
+  Unity's IMGUI Project window to repaint on every editor update while the cursor rests over an item. In a large
+  project the Project window repaint costs ~9 ms/frame (~half a core); the preview still follows mouse movement and
+  hides when the cursor leaves.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped

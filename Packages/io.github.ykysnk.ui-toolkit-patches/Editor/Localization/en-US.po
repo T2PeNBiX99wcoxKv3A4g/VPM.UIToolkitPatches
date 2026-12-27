@@ -76,7 +76,7 @@ msgid "label.preferences.throttle_ndmf_property_monitor"
 msgstr "Throttle NDMF Property Monitor"
 
 msgid "label.preferences.throttle_ndmf_property_monitor:tooltip"
-msgstr "Run NDMF's PropertyMonitor object recheck at most 30 times per second instead of every editor update. When an NDMF preview is active this monitor walks hundreds of objects each frame (~2 ms/frame in Kipfel); throttling reduces CPU and preview property changes may lag up to 33 ms."
+msgstr "Run NDMF's PropertyMonitor object recheck at most 30 times per second instead of every editor update. When an NDMF preview is active this monitor walks hundreds of objects each frame (~2 ms/frame in large projects); throttling reduces CPU and preview property changes may lag up to 33 ms."
 
 msgid "label.preferences.header_subtitle"
 msgstr "Choose which native Unity tools are replaced and how the editor throttles background work."
@@ -95,6 +95,12 @@ msgstr "Speed Up Advanced Object Picker"
 
 msgid "label.preferences.speed_up_advanced_object_picker:tooltip"
 msgstr "Skip the unindexed Asset Database provider (the “All” tab) in Unity's advanced object picker. That provider enumerates every matching asset with HierarchyProperty.pptrValue, which loads full assets (for a Texture filter, every Texture2D). Only the indexed Project and Hierarchy providers remain, returning results in milliseconds; Unity built-in resources are no longer listed in the picker."
+
+msgid "label.preferences.fix_asset_previewer_repaint_loop"
+msgstr "Fix Asset Previewer Repaint Loop"
+
+msgid "label.preferences.fix_asset_previewer_repaint_loop:tooltip"
+msgstr "Stop Asset Previewer's hover preview from forcing a Project window repaint on every editor update. While the cursor rests on a Project item, Asset Previewer repaints the IMGUI Project window every frame (~9 ms/frame in large projects, about half a core); this keeps the preview following the mouse and hiding on leave, without the idle repaint loop."
 
 msgid "label.language"
 msgstr "Language"

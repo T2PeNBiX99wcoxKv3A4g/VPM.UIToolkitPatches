@@ -42,6 +42,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string SpeedUpAdvancedObjectPickerKey =
             "io.github.ykysnk.ui-toolkit-patches.speed-up-advanced-object-picker";
 
+        private const string FixAssetPreviewerRepaintLoopKey =
+            "io.github.ykysnk.ui-toolkit-patches.fix-asset-previewer-repaint-loop";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         internal const int MinAutoCleanupIntervalSeconds = 15;
         internal const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -61,6 +64,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _throttleModularAvatarArmatureLock;
         private static bool _throttleNdmfPropertyMonitor;
         private static bool _speedUpAdvancedObjectPicker;
+        private static bool _fixAssetPreviewerRepaintLoop;
 
         static UiToolkitPatchesPreferences()
         {
@@ -87,6 +91,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.GetBool(ThrottleNdmfPropertyMonitorKey, false);
             _speedUpAdvancedObjectPicker =
                 EditorPrefs.GetBool(SpeedUpAdvancedObjectPickerKey, false);
+            _fixAssetPreviewerRepaintLoop =
+                EditorPrefs.GetBool(FixAssetPreviewerRepaintLoopKey, false);
         }
 
         internal static bool OverrideStateMachineInspector
@@ -227,6 +233,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (_speedUpAdvancedObjectPicker == value) return;
                 _speedUpAdvancedObjectPicker = value;
                 EditorPrefs.SetBool(SpeedUpAdvancedObjectPickerKey, value);
+                Loader.SyncPatches();
+            }
+        }
+
+        internal static bool FixAssetPreviewerRepaintLoop
+        {
+            get => _fixAssetPreviewerRepaintLoop;
+            set
+            {
+                if (_fixAssetPreviewerRepaintLoop == value) return;
+                _fixAssetPreviewerRepaintLoop = value;
+                EditorPrefs.SetBool(FixAssetPreviewerRepaintLoopKey, value);
                 Loader.SyncPatches();
             }
         }

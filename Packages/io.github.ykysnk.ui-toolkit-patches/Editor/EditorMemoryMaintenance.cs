@@ -156,8 +156,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _lastCleanupAt = EditorApplication.timeSinceStartup;
             _lastAllocatedAfterCleanup = Profiler.GetTotalAllocatedMemoryLong();
 
-            // UnloadUnusedAssetsImmediate scans the whole loaded object set on the main thread (~350 ms in Kipfel
-            // even when it releases almost nothing), so automatic cleanup backs off when it frees little memory.
+            // UnloadUnusedAssetsImmediate scans the whole loaded object set on the main thread (~350 ms in a large
+            // project even when it releases almost nothing), so automatic cleanup backs off when it frees little
+            // memory.
             if (log || allocatedBefore - _lastAllocatedAfterCleanup >= LowYieldThresholdBytes)
             {
                 _lowYieldCleanupCount = 0;

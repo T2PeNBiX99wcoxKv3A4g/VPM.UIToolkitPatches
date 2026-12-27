@@ -10,9 +10,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
 {
     /// <summary>
     ///     Optional throttle for NDMF's PropertyMonitor recheck loop. While NDMF preview is active the monitor walks
-    ///     every registered object and fires its listeners on each editor update; on Kipfel's preview scene that is
-    ///     ~385 objects and around 2 ms per focused frame. Rechecking at 30 Hz keeps preview changes responsive while
-    ///     removing most of that steady-state CPU.
+    ///     every registered object and fires its listeners on each editor update; on a large avatar's preview scene
+    ///     that is ~385 objects and around 2 ms per focused frame. Rechecking at 30 Hz keeps preview changes responsive
+    ///     while removing most of that steady-state CPU.
     /// </summary>
     internal sealed class NdmfPropertyMonitorThrottlePatches : Patch<NdmfPropertyMonitorThrottlePatches>
     {

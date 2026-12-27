@@ -118,7 +118,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.throttle_ndmf_property_monitor:tooltip
-    translate: "Run NDMF's PropertyMonitor object recheck at most 30 times per second instead of every editor update. When an NDMF preview is active this monitor walks hundreds of objects each frame (~2 ms/frame in Kipfel); throttling reduces CPU and preview property changes may lag up to 33 ms."
+    translate: "Run NDMF's PropertyMonitor object recheck at most 30 times per second instead of every editor update. When an NDMF preview is active this monitor walks hundreds of objects each frame (~2 ms/frame in large projects); throttling reduces CPU and preview property changes may lag up to 33 ms."
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -149,6 +149,16 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.preferences.speed_up_advanced_object_picker:tooltip
     translate: "Skip the unindexed Asset Database provider (the \u201CAll\u201D tab) in Unity's advanced object picker. That provider enumerates every matching asset with HierarchyProperty.pptrValue, which loads full assets (for a Texture filter, every Texture2D). Only the indexed Project and Hierarchy providers remain, returning results in milliseconds; Unity built-in resources are no longer listed in the picker."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.fix_asset_previewer_repaint_loop
+    translate: "Fix Asset Previewer Repaint Loop"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.fix_asset_previewer_repaint_loop:tooltip
+    translate: "Stop Asset Previewer's hover preview from forcing a Project window repaint on every editor update. While the cursor rests on a Project item, Asset Previewer repaints the IMGUI Project window every frame (~9 ms/frame in large projects, about half a core); this keeps the preview following the mouse and hiding on leave, without the idle repaint loop."
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip

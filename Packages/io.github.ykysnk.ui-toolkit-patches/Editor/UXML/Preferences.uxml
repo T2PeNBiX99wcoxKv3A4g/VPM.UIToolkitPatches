@@ -67,6 +67,10 @@
                         <ui:Label text="label.preferences.speed_up_advanced_object_picker:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>
                     <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="fixAssetPreviewerRepaintLoop" text="label.preferences.fix_asset_previewer_repaint_loop" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.fix_asset_previewer_repaint_loop:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
                         <ui:Toggle name="limitEditorUpdateRate" text="label.preferences.limit_editor_update_rate" class="utkp-toggle"/>
                         <ui:Label text="label.preferences.limit_editor_update_rate:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>

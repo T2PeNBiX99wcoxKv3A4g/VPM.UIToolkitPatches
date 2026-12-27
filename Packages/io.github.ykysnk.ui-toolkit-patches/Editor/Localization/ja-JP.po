@@ -76,7 +76,7 @@ msgid "label.preferences.throttle_ndmf_property_monitor"
 msgstr "NDMF プロパティモニターを制限"
 
 msgid "label.preferences.throttle_ndmf_property_monitor:tooltip"
-msgstr "NDMF の PropertyMonitor によるオブジェクト再チェックを、毎エディター更新ではなく 1 秒に最大 30 回に制限します。NDMF プレビュー有効時、このモニターは毎フレーム多数のオブジェクトを走査します（Kipfel で約 2 ms/フレーム）。CPU 負荷を減らしますが、プレビューへのプロパティ変更反映が最大 33 ms 遅れる場合があります。"
+msgstr "NDMF の PropertyMonitor によるオブジェクト再チェックを、毎エディター更新ではなく 1 秒に最大 30 回に制限します。NDMF プレビュー有効時、このモニターは毎フレーム多数のオブジェクトを走査します（大規模プロジェクトで約 2 ms/フレーム）。CPU 負荷を減らしますが、プレビューへのプロパティ変更反映が最大 33 ms 遅れる場合があります。"
 
 msgid "label.preferences.header_subtitle"
 msgstr "Unity 標準のツールを置き換える範囲と、エディターがバックグラウンド処理を制限する強さを選択します。"
@@ -95,6 +95,12 @@ msgstr "高度なオブジェクトピッカーを高速化"
 
 msgid "label.preferences.speed_up_advanced_object_picker:tooltip"
 msgstr "Unity の高度なオブジェクトピッカーから、インデックスを使わない Asset Database プロバイダー（[All] タブ）を除外します。このプロバイダーは一致するすべてのアセットを HierarchyProperty.pptrValue で列挙し、アセット本体（Texture フィルターではすべての Texture2D）を読み込みます。インデックス済みの Project と Hierarchy プロバイダーだけが残り、結果がミリ秒で返ります。Unity 組み込みリソースはピッカーに表示されなくなります。"
+
+msgid "label.preferences.fix_asset_previewer_repaint_loop"
+msgstr "Asset Previewer の再描画ループを修正"
+
+msgid "label.preferences.fix_asset_previewer_repaint_loop:tooltip"
+msgstr "Asset Previewer のホバープレビューが毎エディター更新で Project ウィンドウを強制再描画するのを防ぎます。カーソルが Project アイテム上にある間、IMGUI の Project ウィンドウを毎フレーム再描画しており（大規模プロジェクトでは約 9 ms/フレーム、約 0.5 コア）、マウス追従と離脱時の非表示は保ったまま待機中の再描画ループだけを止めます。"
 
 msgid "label.language"
 msgstr "言語"

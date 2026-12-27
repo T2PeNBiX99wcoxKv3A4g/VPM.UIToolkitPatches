@@ -103,6 +103,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "speedUpAdvancedObjectPicker",
                 UiToolkitPatchesPreferences.SpeedUpAdvancedObjectPicker,
                 value => UiToolkitPatchesPreferences.SpeedUpAdvancedObjectPicker = value);
+            BindToggle(tree, "fixAssetPreviewerRepaintLoop",
+                UiToolkitPatchesPreferences.FixAssetPreviewerRepaintLoop,
+                value => UiToolkitPatchesPreferences.FixAssetPreviewerRepaintLoop = value);
 
             var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
             var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;

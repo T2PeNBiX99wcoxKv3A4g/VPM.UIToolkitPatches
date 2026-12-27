@@ -22,6 +22,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             Run(ArmatureLockThrottlePatches.Instance);
             Run(NdmfPropertyMonitorThrottlePatches.Instance);
             Run(AdvancedObjectPickerPatches.Instance);
+            Run(AssetPreviewerRepaintPatches.Instance);
         }
 
         public override void Unload(Harmony harmony)
