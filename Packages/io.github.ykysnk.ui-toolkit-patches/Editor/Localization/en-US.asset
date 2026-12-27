@@ -182,6 +182,16 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.rewrite_project_browser
+    translate: "Rewrite Project Browser (Trial)"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.rewrite_project_browser:tooltip
+    translate: "Replace Unity's IMGUI Project window content with an experimental UI Toolkit view while keeping the native Project window and projectWindowItemOnGUI/projectWindowItemInstanceOnGUI extension callbacks working. The trial omits drag and drop, rename, context menus, and project-wide search; turn off to restore the native Project window."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: Language
     tooltip: Change your target language in the editor.

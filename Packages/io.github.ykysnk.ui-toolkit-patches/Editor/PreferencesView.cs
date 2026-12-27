@@ -112,6 +112,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "fixUnitySearchFolderScore",
                 UiToolkitPatchesPreferences.FixUnitySearchFolderScore,
                 value => UiToolkitPatchesPreferences.FixUnitySearchFolderScore = value);
+            BindToggle(tree, "rewriteProjectBrowser",
+                UiToolkitPatchesPreferences.RewriteProjectBrowser,
+                value => UiToolkitPatchesPreferences.RewriteProjectBrowser = value);
 
             var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
             var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;

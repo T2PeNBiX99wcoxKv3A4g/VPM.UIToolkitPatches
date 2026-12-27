@@ -114,6 +114,12 @@ msgstr "修復 Unity Search 資料夾錯誤"
 msgid "label.preferences.fix_unity_search_folder_score:tooltip"
 msgstr "修復 Unity Search 在對檔案名稱為空的資料夾路徑（例如以 '/' 結尾的路徑）執行僅篩選條件查詢評分時拋出 IndexOutOfRangeException 的問題，避免「Failed to get fetch Project provider items」及僅篩選搜尋遺失結果。"
 
+msgid "label.preferences.rewrite_project_browser"
+msgstr "重寫 Project 瀏覽器（試驗）"
+
+msgid "label.preferences.rewrite_project_browser:tooltip"
+msgstr "將 Unity IMGUI Project 視窗內容替換為實驗性 UI Toolkit 檢視，同時保留原生 Project 視窗及 projectWindowItemOnGUI/projectWindowItemInstanceOnGUI 擴充回調。試驗版暫不支援拖放、重新命名、右鍵選單與全專案搜尋；關閉即可恢復原生 Project 視窗。"
+
 msgid "label.language"
 msgstr "語言"
 

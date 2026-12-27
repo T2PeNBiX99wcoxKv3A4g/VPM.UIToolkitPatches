@@ -114,6 +114,12 @@ msgstr "修复 Unity Search 文件夹错误"
 msgid "label.preferences.fix_unity_search_folder_score:tooltip"
 msgstr "修复 Unity Search 在对文件名为空的文件夹路径（例如以 '/' 结尾的路径）执行仅过滤条件查询评分时抛出 IndexOutOfRangeException 的问题，避免“Failed to get fetch Project provider items”及仅过滤搜索丢失结果。"
 
+msgid "label.preferences.rewrite_project_browser"
+msgstr "重写 Project 浏览器（试验）"
+
+msgid "label.preferences.rewrite_project_browser:tooltip"
+msgstr "将 Unity IMGUI Project 窗口内容替换为实验性 UI Toolkit 视图，同时保留原生 Project 窗口及 projectWindowItemOnGUI/projectWindowItemInstanceOnGUI 扩展回调。试验版暂不支持拖放、重命名、右键菜单和全项目搜索；关闭即可恢复原生 Project 窗口。"
+
 msgid "label.language"
 msgstr "语言"
 

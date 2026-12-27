@@ -35,6 +35,8 @@
   "label.preferences.speed_up_unity_search:tooltip": "从 Unity 默认 Search 索引中排除序列化对象属性（p: 属性查询将不再匹配）。索引会显著变小，构建和更新更快；文件、类型、标签和文件夹搜索仍然有效。切换该选项会在后台重建 Unity Search 索引。",
   "label.preferences.fix_unity_search_folder_score": "修复 Unity Search 文件夹错误",
   "label.preferences.fix_unity_search_folder_score:tooltip": "修复 Unity Search 在对文件名为空的文件夹路径（例如以 '/' 结尾的路径）执行仅过滤条件查询评分时抛出 IndexOutOfRangeException 的问题，避免“Failed to get fetch Project provider items”及仅过滤搜索丢失结果。",
+  "label.preferences.rewrite_project_browser": "重写 Project 浏览器（试验）",
+  "label.preferences.rewrite_project_browser:tooltip": "将 Unity IMGUI Project 窗口内容替换为实验性 UI Toolkit 视图，同时保留原生 Project 窗口及 projectWindowItemOnGUI/projectWindowItemInstanceOnGUI 扩展回调。试验版暂不支持拖放、重命名、右键菜单和全项目搜索；关闭即可恢复原生 Project 窗口。",
   "label.language": "语言",
   "label.language:tooltip": "更改编辑器中的显示语言。",
   "label.prefab_overrides.context_menu.select_in_scene": "在场景中选择",

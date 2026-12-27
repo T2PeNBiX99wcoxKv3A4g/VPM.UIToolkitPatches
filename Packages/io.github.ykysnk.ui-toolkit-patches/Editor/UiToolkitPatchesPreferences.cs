@@ -51,6 +51,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string FixUnitySearchFolderScoreKey =
             "io.github.ykysnk.ui-toolkit-patches.fix-unity-search-folder-score";
 
+        private const string RewriteProjectBrowserKey =
+            "io.github.ykysnk.ui-toolkit-patches.rewrite-project-browser";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         internal const int MinAutoCleanupIntervalSeconds = 15;
         internal const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -73,6 +76,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _fixAssetPreviewerRepaintLoop;
         private static bool _speedUpUnitySearch;
         private static bool _fixUnitySearchFolderScore;
+        private static bool _rewriteProjectBrowser;
 
         static UiToolkitPatchesPreferences()
         {
@@ -105,6 +109,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.GetBool(SpeedUpUnitySearchKey, false);
             _fixUnitySearchFolderScore =
                 EditorPrefs.GetBool(FixUnitySearchFolderScoreKey, false);
+            _rewriteProjectBrowser =
+                EditorPrefs.GetBool(RewriteProjectBrowserKey, false);
         }
 
         internal static bool OverrideStateMachineInspector
@@ -286,6 +292,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        internal static bool RewriteProjectBrowser
+        {
+            get => _rewriteProjectBrowser;
+            set
+            {
+                if (_rewriteProjectBrowser == value) return;
+                _rewriteProjectBrowser = value;
+                EditorPrefs.SetBool(RewriteProjectBrowserKey, value);
+                if (!value) ProjectBrowserRewriteView.DisposeAll();
+                Loader.SyncPatches();
+                EditorApplication.RepaintProjectWindow();
+            }
+        }
+
         [SettingsProvider]
         internal static SettingsProvider CreateSettingsProvider()
         {
@@ -297,7 +317,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 {
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
                     "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Armature Lock", "NDMF",
-                    "Property Monitor", "Update Loop", "Unity Search", "Search Index"
+                    "Property Monitor", "Update Loop", "Unity Search", "Search Index", "Project Browser"
                 }
             };
         }
