@@ -25,6 +25,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             Run(AssetPreviewerRepaintPatches.Instance);
             Run(UnitySearchPatches.Instance);
             Run(ProjectBrowserRewritePatches.Instance);
+            Run(LilEditorToolboxSuffixPatches.Instance);
         }
 
         public override void Unload(Harmony harmony)

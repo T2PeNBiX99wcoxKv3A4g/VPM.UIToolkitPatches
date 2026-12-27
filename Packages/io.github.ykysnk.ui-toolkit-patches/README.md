@@ -111,9 +111,10 @@ Performance and memory options (all disabled by default):
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
   IMGUIContainer overlay with matching item rects, so plugin overlays still draw. Trial limitations: OS file drag-in, dragging out to other windows and inline rename are not implemented yet; turn off to restore the native Project window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
-  `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions. This
-  setting only controls the rewritten browser's own labels; `projectWindowItemOnGUI` callbacks such as
-  EditorToolbox's suffix and prefab badges still draw independently.
+  `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions. While the
+  rewritten Project Browser is active, lilEditorToolbox's extension drawer is patched to skip rendering its own file
+  extension while still advancing the label rect by the extension width, so its prefab/material badges keep the same
+  position. Other `projectWindowItemOnGUI` callbacks and lilEditorToolbox components are untouched.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped
