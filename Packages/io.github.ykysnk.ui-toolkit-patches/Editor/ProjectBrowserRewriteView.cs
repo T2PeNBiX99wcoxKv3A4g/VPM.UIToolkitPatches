@@ -76,6 +76,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly ScrollView _assetScroll;
         private readonly IMGUIContainer _callbackOverlay;
         private readonly TextField _searchField;
+        private readonly Button _searchClearButton;
         private readonly Image _bottomPathIcon;
         private readonly Label _bottomPathLabel;
         private readonly Button _createButton;
@@ -88,6 +89,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly Slider _iconSizeSlider;
         private readonly List<RowData> _rows = new();
         private readonly List<SavedSearchState> _savedSearches = new();
+        private readonly List<FavoritePathState> _favoritePaths = new();
         private readonly Dictionary<string, List<string>> _subFolders = new(StringComparer.Ordinal);
         private readonly Dictionary<string, Texture> _folderIcons = new(StringComparer.Ordinal);
         private readonly Dictionary<string, int> _folderIds = new(StringComparer.Ordinal);
@@ -107,6 +109,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _syncingTreeSelection;
         private int _nextFolderId = 1;
         private int _favoritesRootId;
+        private SearchScope _searchScope = SearchScope.All;
         private bool _dragPointerDown;
         private bool _dragging;
         private Vector2 _dragStartPosition;
@@ -115,15 +118,27 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private VisualElement? _dragGhost;
         private Label? _dragGhostLabel;
         private IVisualElementScheduledItem? _searchSchedule;
+        private IVisualElementScheduledItem? _previewSchedule;
 
         private delegate bool ImportLogCountsDelegate(GUID guid, out int errors, out int warnings);
         private static readonly ImportLogCountsDelegate? ImportLogCounts = CreateImportLogCounts();
+
+        private enum SearchScope
+        {
+            All,
+            Packages,
+            Assets,
+            SelectedFolder
+        }
 
         private sealed class FolderNode
         {
             public string Path = string.Empty;
             public bool IsSaved;
             public bool IsFavoritesRoot;
+            public bool IsPathFavorite;
+            public bool FavoriteIsFolder;
+            public string FavoritePath = string.Empty;
             public int FavoriteId;
             public SavedSearchState? Saved;
         }
@@ -131,10 +146,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private sealed class RowData
         {
             public VisualElement Row = null!;
+            public Image? Image;
             public string Path = string.Empty;
             public string Guid = string.Empty;
             public int InstanceId;
             public int RowIndex;
+            public Object? PreviewAsset;
+            public bool PreviewPending;
         }
 
         private sealed class DropTarget
@@ -160,11 +178,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public SavedSearchState[] items = Array.Empty<SavedSearchState>();
         }
 
+        [Serializable]
+        private sealed class FavoritePathState
+        {
+            public string path = string.Empty;
+            public bool isFolder;
+        }
+
+        [Serializable]
+        private sealed class FavoritePathCollection
+        {
+            public FavoritePathState[] items = Array.Empty<FavoritePathState>();
+        }
+
         private ProjectBrowserRewriteView(EditorWindow window)
         {
             _window = window;
             _currentFolder = ResolveInitialFolder();
             LoadSavedSearches();
+            LoadFavoritePaths();
 
             _overlay = new VisualElement { name = "utkp-project-browser-rewrite" };
             _overlay.style.position = Position.Absolute;
@@ -241,9 +273,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _searchField.RegisterValueChangedCallback(evt =>
             {
                 _searchText = evt.newValue ?? string.Empty;
+                UpdateToolbarStates();
                 ScheduleSearch();
             });
             searchBox.Add(_searchField);
+
+            _searchClearButton = CreateEmbeddedIconButton(
+                EditorGUIUtility.IconContent("clear").image, "Clear search", ClearSearch);
+            _searchClearButton.style.width = 20f;
+            searchBox.Add(_searchClearButton);
 
             var searchJumpButton = CreateEmbeddedIconButton(
                 EditorGUIUtility.IconContent("SearchJump Icon").image, "Open in Search", OpenAdvancedSearch);
@@ -538,6 +576,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _disposed = true;
             _searchSchedule?.Pause();
             _searchSchedule = null;
+            _previewSchedule?.Pause();
+            _previewSchedule = null;
             if (_refreshQueued)
             {
                 _refreshQueued = false;
@@ -624,12 +664,23 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             folder = folder.Replace('\\', '/').TrimEnd('/');
             if (!Directory.Exists(ToAbsolutePath(folder))) return;
 
+            if (IsSearching) ClearSearchFields();
             _currentFolder = folder;
             _selectedPath = string.Empty;
             var folderObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(folder);
             if (folderObject != null) Selection.activeObject = folderObject;
             if (!fromTree) SyncTreeSelection(folder);
             RefreshAssets();
+        }
+
+        private void ClearSearchFields()
+        {
+            _searchField.SetValueWithoutNotify(string.Empty);
+            _searchText = string.Empty;
+            _typeFilter = string.Empty;
+            _labelFilter = string.Empty;
+            _logFilter = string.Empty;
+            _searchScope = SearchScope.All;
         }
 
         private void RefreshTree()
@@ -651,6 +702,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     Path = "saved:" + savedId,
                     IsSaved = true,
                     Saved = saved
+                }));
+            }
+            foreach (var favorite in _favoritePaths)
+            {
+                var favoriteNodeId = _nextFolderId++;
+                favoriteChildren.Add(new TreeViewItemData<FolderNode>(favoriteNodeId, new FolderNode
+                {
+                    Path = "favorite-path:" + favoriteNodeId,
+                    IsPathFavorite = true,
+                    FavoritePath = favorite.path,
+                    FavoriteIsFolder = favorite.isFolder
                 }));
             }
 
@@ -820,7 +882,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (evt.button != 0 || evt.clickCount < 2) return;
                 if (row.userData is FolderNode node)
                 {
-                    if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
+                    if (node.IsPathFavorite) OpenFavoritePath(node);
+                    else if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
                     else if (!node.IsFavoritesRoot) SelectFolder(node.Path, true);
                 }
             });
@@ -845,10 +908,19 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var icon = element.ElementAt(0) as Image;
             var label = element.ElementAt(1) as Label;
             if (icon == null || label == null) return;
+            element.tooltip = node.Path;
             if (node.IsFavoritesRoot)
             {
                 icon.image = EditorGUIUtility.IconContent("Favorite").image;
                 label.text = "Favorites";
+            }
+            else if (node.IsPathFavorite)
+            {
+                icon.image = node.FavoriteIsFolder
+                    ? GetFolderIcon(node.FavoritePath)
+                    : GetFileIcon(node.FavoritePath, LoadAssetObject(node.FavoritePath, false));
+                var favoriteName = Path.GetFileName(node.FavoritePath);
+                label.text = string.IsNullOrEmpty(favoriteName) ? node.FavoritePath : favoriteName;
             }
             else if (node.IsSaved && node.Saved != null)
             {
@@ -870,13 +942,27 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (index < 0) return;
             var node = _folderTree.GetItemDataForIndex<FolderNode>(index);
             if (node == null || node.IsFavoritesRoot) return;
-            if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
+            if (node.IsPathFavorite) OpenFavoritePath(node);
+            else if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
             else SelectFolder(node.Path, true);
         }
 
         private void ShowTreeContextMenu(VisualElement row, FolderNode node, Vector2 position)
         {
             if (node.IsFavoritesRoot) return;
+            if (node.IsPathFavorite)
+            {
+                var pathMenu = new GenericMenu();
+                pathMenu.AddItem(new GUIContent("Delete"), false, () =>
+                {
+                    _favoritePaths.RemoveAll(item =>
+                        string.Equals(item.path, node.FavoritePath, StringComparison.OrdinalIgnoreCase));
+                    PersistFavoritePaths();
+                    RefreshTree();
+                });
+                pathMenu.ShowAsContext();
+                return;
+            }
             if (node.IsSaved && node.Saved != null)
             {
                 var menu = new GenericMenu();
@@ -911,6 +997,106 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             ShowAssetsMenu(position);
         }
 
+        [MenuItem("Assets/Add to Favorites", true)]
+        private static bool ValidateAddSelectionToFavorites()
+        {
+            return Selection.assetGUIDs != null && Selection.assetGUIDs.Length > 0;
+        }
+
+        [MenuItem("Assets/Add to Favorites", false, 1400)]
+        private static void AddSelectionToFavorites()
+        {
+            var paths = new List<FavoritePathState>();
+            foreach (var guid in Selection.assetGUIDs)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (string.IsNullOrEmpty(path)) continue;
+                if (!AssetDatabase.IsValidFolder(path) && !File.Exists(ToAbsolutePath(path))) continue;
+                paths.Add(new FavoritePathState { path = path, isFolder = AssetDatabase.IsValidFolder(path) });
+            }
+            if (paths.Count == 0) return;
+
+            var key = FavoritePathsPrefsKey;
+            var existing = LoadFavoritePathsFromPrefs();
+            foreach (var path in paths)
+            {
+                if (existing.Exists(item =>
+                        string.Equals(item.path, path.path, StringComparison.OrdinalIgnoreCase))) continue;
+                existing.Add(path);
+            }
+            EditorPrefs.SetString(key, JsonUtility.ToJson(new FavoritePathCollection { items = existing.ToArray() }));
+            foreach (var view in Views.Values)
+                view.ReloadFavoritePaths();
+        }
+
+        private static string FavoritePathsPrefsKey =>
+            SavedSearchPrefsPrefix + "favorites." + ProjectRoot.GetHashCode();
+
+        private static List<FavoritePathState> LoadFavoritePathsFromPrefs()
+        {
+            try
+            {
+                var json = EditorPrefs.GetString(FavoritePathsPrefsKey, string.Empty);
+                if (string.IsNullOrEmpty(json)) return new List<FavoritePathState>();
+                var collection = JsonUtility.FromJson<FavoritePathCollection>(json);
+                return collection?.items != null
+                    ? new List<FavoritePathState>(collection.items)
+                    : new List<FavoritePathState>();
+            }
+            catch (Exception)
+            {
+                return new List<FavoritePathState>();
+            }
+        }
+
+        private void LoadFavoritePaths()
+        {
+            _favoritePaths.Clear();
+            _favoritePaths.AddRange(LoadFavoritePathsFromPrefs());
+        }
+
+        private void ReloadFavoritePaths()
+        {
+            if (_disposed) return;
+            LoadFavoritePaths();
+            RefreshTree();
+        }
+
+        private void PersistFavoritePaths()
+        {
+            try
+            {
+                EditorPrefs.SetString(FavoritePathsPrefsKey,
+                    JsonUtility.ToJson(new FavoritePathCollection { items = _favoritePaths.ToArray() }));
+            }
+            catch (Exception)
+            {
+                // Best effort persistence.
+            }
+        }
+
+        private void OpenFavoritePath(FolderNode node)
+        {
+            if (string.IsNullOrEmpty(node.FavoritePath)) return;
+            if (IsSearching) ClearSearchFields();
+            if (node.FavoriteIsFolder)
+            {
+                _currentFolder = node.FavoritePath.TrimEnd('/');
+                _selectedPath = string.Empty;
+                var folderObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_currentFolder);
+                if (folderObject != null) Selection.activeObject = folderObject;
+            }
+            else
+            {
+                _currentFolder = Path.GetDirectoryName(node.FavoritePath)?.Replace('\\', '/') ?? "Assets";
+                _selectedPath = node.FavoritePath;
+                var asset = AssetDatabase.LoadMainAssetAtPath(node.FavoritePath);
+                if (asset != null) Selection.activeObject = asset;
+            }
+            UpdateToolbarStates();
+            RefreshAssets();
+        }
+
         private void ApplySavedSearch(SavedSearchState saved)
         {
             _searchField.SetValueWithoutNotify(saved.query ?? string.Empty);
@@ -918,6 +1104,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _typeFilter = saved.type ?? string.Empty;
             _labelFilter = saved.label ?? string.Empty;
             _logFilter = saved.log ?? string.Empty;
+            _searchScope = SearchScope.All;
             UpdateToolbarStates();
             RefreshAssets();
         }
@@ -925,6 +1112,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RefreshAssets()
         {
             if (_disposed) return;
+            _previewSchedule?.Pause();
+            _previewSchedule = null;
             _listContent.Clear();
             _rows.Clear();
 
@@ -954,6 +1143,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             UpdateBottomBar();
             UpdateToolbarStates();
             _callbackOverlay.MarkDirtyRepaint();
+            if (_rows.Any(entry => entry.PreviewPending))
+                _previewSchedule = _overlay.schedule.Execute(RefreshGridPreviews).Every(120);
         }
 
         private List<(string Path, bool IsFolder)> CollectFolderEntries(string filter)
@@ -994,7 +1185,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             string[] guids;
             try
             {
-                guids = AssetDatabase.FindAssets(query);
+                switch (_searchScope)
+                {
+                    case SearchScope.Packages:
+                        guids = AssetDatabase.FindAssets(query, new[] { "Packages" });
+                        break;
+                    case SearchScope.Assets:
+                        guids = AssetDatabase.FindAssets(query, new[] { "Assets" });
+                        break;
+                    case SearchScope.SelectedFolder:
+                        guids = AssetDatabase.FindAssets(query, new[] { _currentFolder });
+                        break;
+                    default:
+                        guids = AssetDatabase.FindAssets(query);
+                        break;
+                }
             }
             catch (Exception)
             {
@@ -1050,15 +1255,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _breadcrumbBar.Clear();
             if (IsSearching)
             {
-                var searchLabel = new Label("Search: " + (string.IsNullOrWhiteSpace(_searchText) ? "Filters" : _searchText));
+                var searchLabel = new Label("Search:") { pickingMode = PickingMode.Ignore };
                 searchLabel.style.color = TextColor;
                 searchLabel.style.fontSize = 12f;
+                searchLabel.style.marginRight = 6f;
                 _breadcrumbBar.Add(searchLabel);
-                var clearButton = new Button(() => ClearSearch()) { text = "Clear" };
-                StyleSmallButton(clearButton);
-                clearButton.style.width = 40f;
-                clearButton.style.marginLeft = 6f;
-                _breadcrumbBar.Add(clearButton);
+                AddSearchScopeButton(SearchScope.All, "All");
+                AddSearchScopeButton(SearchScope.Packages, "In Packages");
+                AddSearchScopeButton(SearchScope.Assets, "In Assets");
+                AddSearchScopeButton(SearchScope.SelectedFolder, "Selected folder");
                 return;
             }
 
@@ -1099,14 +1304,41 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ClearSearch()
         {
-            _searchField.SetValueWithoutNotify(string.Empty);
-            _searchText = string.Empty;
-            _typeFilter = string.Empty;
-            _labelFilter = string.Empty;
-            _logFilter = string.Empty;
+            ClearSearchFields();
             UpdateToolbarStates();
             RefreshTree();
             RefreshAssets();
+        }
+
+        private void AddSearchScopeButton(SearchScope scope, string text)
+        {
+            var active = _searchScope == scope;
+            var button = new Button(() =>
+            {
+                _searchScope = scope;
+                RefreshBreadcrumbs();
+                RefreshAssets();
+            })
+            {
+                text = text
+            };
+            button.style.height = 18f;
+            button.style.marginLeft = 2f;
+            button.style.marginRight = 0f;
+            button.style.marginTop = 0f;
+            button.style.marginBottom = 0f;
+            button.style.paddingLeft = 6f;
+            button.style.paddingRight = 6f;
+            button.style.paddingTop = 0f;
+            button.style.paddingBottom = 0f;
+            button.style.borderLeftWidth = 0f;
+            button.style.borderRightWidth = 0f;
+            button.style.borderTopWidth = 0f;
+            button.style.borderBottomWidth = 0f;
+            button.style.backgroundColor = active ? ActiveButtonColor : Transparent;
+            button.style.color = active ? Color.white : TextColor;
+            button.style.fontSize = 11f;
+            _breadcrumbBar.Add(button);
         }
 
         private void ToggleHiddenPackages()
@@ -1136,6 +1368,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             SetActive(_logButton, _logFilter.Length != 0);
             SetActive(_hiddenPackagesButton, _skipHiddenPackages);
             _saveSearchButton.SetEnabled(IsSearching);
+            _searchClearButton.style.display =
+                string.IsNullOrEmpty(_searchField.value) ? DisplayStyle.None : DisplayStyle.Flex;
             var count = HiddenPackagesCount != null ? HiddenPackagesCount() : 0;
             _hiddenPackagesLabel.text = count.ToString();
         }
@@ -1180,6 +1414,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 image.style.marginBottom = 2f;
             }
             row.Add(image);
+
+            var previewPending = false;
+            if (gridMode && !isFolder && asset != null)
+            {
+                var preview = AssetPreview.GetAssetPreview(asset);
+                if (preview != null) image.image = preview;
+                else previewPending = true;
+            }
 
             var label = new Label(Path.GetFileName(path));
             label.style.color = TextColor;
@@ -1241,10 +1483,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _rows.Add(new RowData
             {
                 Row = row,
+                Image = image,
                 Path = path,
                 Guid = guid,
                 InstanceId = instanceId,
-                RowIndex = rowIndex
+                RowIndex = rowIndex,
+                PreviewAsset = gridMode && !isFolder ? asset : null,
+                PreviewPending = previewPending
             });
         }
 
@@ -1767,6 +2012,36 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var error = AssetDatabase.MoveAsset(sourcePath, destination);
             if (!string.IsNullOrEmpty(error)) Debug.LogWarning("UI Toolkit Patches: " + error);
+        }
+
+        private void RefreshGridPreviews()
+        {
+            if (_disposed) return;
+            var stillLoading = false;
+            foreach (var entry in _rows)
+            {
+                if (!entry.PreviewPending || entry.PreviewAsset == null || entry.Image == null) continue;
+                var preview = AssetPreview.GetAssetPreview(entry.PreviewAsset);
+                if (preview != null)
+                {
+                    entry.Image.image = preview;
+                    entry.PreviewPending = false;
+                    continue;
+                }
+
+                if (AssetPreview.IsLoadingAssetPreview(entry.PreviewAsset.GetInstanceID()))
+                {
+                    stillLoading = true;
+                }
+                else
+                {
+                    entry.PreviewPending = false;
+                }
+            }
+
+            if (stillLoading) return;
+            _previewSchedule?.Pause();
+            _previewSchedule = null;
         }
 
         private void DrawTreeExtensionCallbacks()

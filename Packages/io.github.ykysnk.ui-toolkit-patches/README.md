@@ -92,7 +92,10 @@ Performance and memory options (all disabled by default):
 - **Rewrite Project Browser (Trial)** (default off): replaces the Project window's IMGUI content with a UI Toolkit
   view while keeping the native Project window as the host, so focus, layout, the Project tab, and UI Toolkit toolbar
   extensions attached to the Project window keep working. Includes the native Favorites saved-search tree (All Materials,
-  All Models, All Prefabs from `SavedSearchFilters` plus custom saved searches), left-tree icons and hierarchy lines
+  All Models, All Prefabs from `SavedSearchFilters`, custom saved searches, and bookmarked assets/folders added from the
+  native `Assets/Add to Favorites` menu), a persistent search scope bar (All / In Packages / In Assets / Selected
+  folder), an in-field clear button, and project-wide or scoped search via `AssetDatabase.FindAssets`; clicking a
+  folder while searching exits search and browses that folder. left-tree icons and hierarchy lines
   from EditorToolbox via `projectWindowItemOnGUI`, empty-folder outline icons, a thin draggable pane divider, the framed
   Create (+) menu with a dropdown arrow, a project search box with an inline magnifier and
   advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight,
@@ -100,7 +103,8 @@ Performance and memory options (all disabled by default):
   toggle with the hidden package count, resizable two-column folder tree built on UI Toolkit `TreeView`,
   breadcrumb bar, asset list with selection and open, alternating native dark row stripes (#333/#373), empty-folder hint,
   bottom selected-path bar with an item icon and an icon-size slider (leftmost is list/tree mode; dragging right
-  switches to icon grid), and Unity's native `Assets/` context menu for rows, the folder tree and empty areas.
+  switches to icon grid; grid cells load async `AssetPreview` thumbnails for models, materials and other assets), and
+  Unity's native `Assets/` context menu for rows, the folder tree and empty areas.
   Assets and folders can be dragged onto folder rows in the tree/list or breadcrumb segments to move them with
   `AssetDatabase.MoveAsset`. Extension callbacks
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
