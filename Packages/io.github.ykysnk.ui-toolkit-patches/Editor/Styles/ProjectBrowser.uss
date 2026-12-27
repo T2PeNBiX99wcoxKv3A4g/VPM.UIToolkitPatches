@@ -23,9 +23,9 @@
 .utkp-pb-embedded-icon { position: absolute; left: 3px; top: 2px; width: 16px; height: 16px; }
 .utkp-pb-search-clear { width: 20px; }
 .utkp-pb-main { flex-grow: 1; flex-shrink: 1; flex-direction: row; }
-.utkp-pb-tree { flex-shrink: 0; background-color: rgb(56, 56, 56); }
-.utkp-pb-tree-host { flex-grow: 1; flex-shrink: 1; }
-.utkp-pb-treeview { flex-grow: 1; flex-shrink: 1; background-color: rgba(0,0,0,0); }
+.utkp-pb-tree { flex-shrink: 0; overflow: hidden; background-color: rgb(56, 56, 56); }
+.utkp-pb-tree-host { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
+.utkp-pb-treeview { flex-grow: 1; flex-shrink: 1; overflow: hidden; background-color: rgba(0,0,0,0); }
 .utkp-pb-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-splitter { width: 4px; flex-shrink: 0; background-color: rgba(0,0,0,0); border-left-width: 1px; border-left-color: rgb(34, 34, 34); }
@@ -58,9 +58,10 @@
 .utkp-pb-list-row .utkp-pb-row-icon { margin-right: 1px; }
 .utkp-pb-grid-cell .utkp-pb-row-icon { margin-right: 0; margin-bottom: 2px; }
 .utkp-pb-row-label { color: rgb(210, 210, 210); font-size: 12px; }
+.utkp-pb-list-row .utkp-pb-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
 .utkp-pb-grid-cell .utkp-pb-row-label { font-size: 11px; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .utkp-pb-row-location { color: rgb(150, 150, 150); font-size: 11px; }
-.utkp-pb-tree-row { flex-direction: row; align-items: center; flex-grow: 1; height: 16px; }
-.utkp-pb-tree-label { color: rgb(210, 210, 210); font-size: 12px; }
+.utkp-pb-tree-row { flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
+.utkp-pb-tree-label { color: rgb(210, 210, 210); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
 .utkp-pb-drag-ghost { position: absolute; height: 20px; padding-left: 6px; padding-right: 6px; background-color: rgba(61,61,61,0.95); border-width: 1px; border-color: rgb(34,34,34); }
 .utkp-pb-drag-ghost-label { color: rgb(210, 210, 210); font-size: 11px; }

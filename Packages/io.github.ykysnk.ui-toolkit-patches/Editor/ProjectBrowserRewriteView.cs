@@ -7,9 +7,11 @@ using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using io.github.ykysnk.utils.NonUdon.ReflectionDelegate;
 using UnityEditor;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace io.github.ykysnk.UIToolkitPatches.Editor
 {
@@ -24,15 +26,40 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string UxmlGuid = "24f3b4e14cdf4c87b3c3cbbed242795b";
         private const string SavedSearchPrefsPrefix = "io.github.ykysnk.ui-toolkit-patches.project-browser.saved-searches.";
         private const float DefaultTreeWidth = 215f;
+        private const string TreeExpansionPrefsPrefix =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser.expanded-folders.";
         private static readonly string ProjectRoot =
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
 
-        private static readonly string[] AssetTypes =
+        private static readonly (string Label, string[] Types)[] PopupTypeItems =
         {
-            "AnimationClip", "AudioClip", "ComputeShader", "Font", "GUISkin", "Material", "Mesh", "Model",
-            "PhysicMaterial", "Prefab", "Scene", "Script", "Shader", "Sprite", "TextAsset", "Texture2D",
-            "VideoClip"
+            ("Animation Clip", new[] { "AnimationClip" }),
+            ("Audio Clip", new[] { "AudioClip" }),
+            ("Audio Mixer", new[] { "AudioMixer" }),
+            ("Compute Shader", new[] { "ComputeShader" }),
+            ("Font", new[] { "Font" }),
+            ("GUI Skin", new[] { "GUISkin" }),
+            ("Material", new[] { "Material" }),
+            ("Mesh", new[] { "Mesh" }),
+            ("Model", new[] { "Model" }),
+            ("Physic Material", new[] { "PhysicMaterial" }),
+            ("Prefab", new[] { "Prefab" }),
+            ("Scene", new[] { "Scene" }),
+            ("Script", new[] { "Script" }),
+            ("Shader", new[] { "Shader" }),
+            ("Sprite", new[] { "Sprite" }),
+            ("Texture", new[] { "Texture" }),
+            ("Video Clip", new[] { "VideoClip" }),
+            ("Visual Effect Asset", new[] { "VisualEffectAsset", "VisualEffectSubgraph" })
         };
+
+        private static readonly Type? PopupListType = ReflectionUtils.FindType("UnityEditor.PopupList");
+        private static readonly Type? PopupListInputDataType =
+            ReflectionUtils.FindType("UnityEditor.PopupList+InputData");
+        private static readonly Type? PopupListListElementType =
+            ReflectionUtils.FindType("UnityEditor.PopupList+ListElement");
+        private static readonly Type? PopupListSelectCallbackType =
+            ReflectionUtils.FindType("UnityEditor.PopupList+OnSelectCallback");
 
         private static readonly Dictionary<EditorWindow, ProjectBrowserRewriteView> Views = new();
         private static readonly Type? FolderIconStoreType =
@@ -77,6 +104,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly Dictionary<string, List<string>> _subFolders = new(StringComparer.Ordinal);
         private readonly Dictionary<string, Texture> _folderIcons = new(StringComparer.Ordinal);
         private readonly Dictionary<string, int> _folderIds = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _folderDisplayNames = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, PackageInfo> _packagesByName = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _expandedFolders = new(StringComparer.OrdinalIgnoreCase);
 
         private string _currentFolder;
         private string _selectedPath = string.Empty;
@@ -91,6 +121,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _disposed;
         private bool _resizingTree;
         private bool _syncingTreeSelection;
+        private bool _hasStoredTreeExpansion;
+        private bool _restoringTreeExpansion;
+        private bool _nativeDragActive;
         private int _nextFolderId = 1;
         private int _favoritesRootId;
         private SearchScope _searchScope = SearchScope.All;
@@ -103,6 +136,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private Label? _dragGhostLabel;
         private IVisualElementScheduledItem? _searchSchedule;
         private IVisualElementScheduledItem? _previewSchedule;
+        private PopupMenuKind _popupMenuKind;
+        private object? _popupInputData;
+        private Delegate? _popupSelectCallback;
 
         private delegate bool ImportLogCountsDelegate(GUID guid, out int errors, out int warnings);
         private static readonly ImportLogCountsDelegate? ImportLogCounts = CreateImportLogCounts();
@@ -115,6 +151,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             SelectedFolder
         }
 
+        private enum PopupMenuKind
+        {
+            Type,
+            Label,
+            Log
+        }
+
         private sealed class FolderNode
         {
             public string Path = string.Empty;
@@ -125,6 +168,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public string FavoritePath = string.Empty;
             public int FavoriteId;
             public SavedSearchState? Saved;
+            public string DisplayName = string.Empty;
         }
 
         private sealed class RowData
@@ -175,9 +219,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public FavoritePathState[] items = Array.Empty<FavoritePathState>();
         }
 
+        [Serializable]
+        private sealed class ExpandedFolderCollection
+        {
+            public string[] paths = Array.Empty<string>();
+        }
+
         private ProjectBrowserRewriteView(EditorWindow window)
         {
             _window = window;
+            RefreshPackageRegistry();
+            LoadExpandedFolders();
             _currentFolder = ResolveInitialFolder();
             LoadSavedSearches();
             LoadFavoritePaths();
@@ -316,6 +368,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.RegisterCallback<PointerMoveEvent>(UpdateDrag);
             _overlay.RegisterCallback<PointerUpEvent>(OnOverlayPointerUp);
             _overlay.RegisterCallback<PointerCancelEvent>(OnOverlayPointerCancel);
+            _overlay.RegisterCallback<DragEnterEvent>(OnOverlayDragEnter);
+            _overlay.RegisterCallback<DragLeaveEvent>(OnOverlayDragLeave);
+            _overlay.RegisterCallback<DragUpdatedEvent>(OnOverlayDragUpdated);
+            _overlay.RegisterCallback<DragPerformEvent>(OnOverlayDragPerform);
+            _overlay.RegisterCallback<DragExitedEvent>(OnOverlayDragExited);
+            _overlay.schedule.Execute(CaptureTreeExpansion).Every(250);
+            _overlay.schedule.Execute(SyncNativeDragState).Every(100);
             EditorApplication.projectChanged += OnProjectChanged;
             Selection.selectionChanged += OnSelectionChanged;
 
@@ -378,16 +437,69 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static bool IsInVisiblePackage(string path)
         {
-            if (PackageManagerUtilityType == null) return true;
             try
             {
-                if (Reflect.For(PackageManagerUtilityType).Method("IsPathInVisiblePackage", path)
-                    .TryInvoke<bool>(out var visible)) return visible;
-                return true;
+                var info = PackageInfo.FindForAssetPath(path);
+                if (info == null) return true;
+                if (info.type == "module") return false;
+                if (info.type == "feature" && info.source != PackageSource.Embedded) return false;
+                return !(Reflect.For(info).Property("hideInEditor").TryGet<bool>(out var hidden) && hidden);
             }
             catch (Exception)
             {
                 return true;
+            }
+        }
+
+        private void RefreshPackageRegistry()
+        {
+            _packagesByName.Clear();
+            try
+            {
+                foreach (var package in PackageInfo.GetAllRegisteredPackages())
+                {
+                    if (package == null || string.IsNullOrEmpty(package.name)) continue;
+                    _packagesByName[package.name] = package;
+                }
+            }
+            catch (Exception)
+            {
+                // Package manager information is best-effort.
+            }
+        }
+
+        private static PackageInfo[] GetVisiblePackages(bool skipHiddenPackages)
+        {
+            if (PackageManagerUtilityType != null)
+            {
+                try
+                {
+                    if (Reflect.For(PackageManagerUtilityType).Method("GetAllVisiblePackages", skipHiddenPackages)
+                        .TryInvoke<PackageInfo[]>(out var packages) && packages != null)
+                        return packages;
+                }
+                catch (Exception)
+                {
+                    // Fall back to the public package list below.
+                }
+            }
+
+            try
+            {
+                return PackageInfo.GetAllRegisteredPackages()
+                    .Where(package => package != null && package.type != "module" &&
+                                      !(package.type == "feature" && package.source != PackageSource.Embedded))
+                    .Where(package => !skipHiddenPackages ||
+                                      !(Reflect.For(package).Property("hideInEditor").TryGet<bool>(out var hidden) &&
+                                        hidden))
+                    .OrderBy(package =>
+                        string.IsNullOrEmpty(package.displayName) ? package.name : package.displayName,
+                        StringComparer.InvariantCultureIgnoreCase)
+                    .ToArray();
+            }
+            catch (Exception)
+            {
+                return Array.Empty<PackageInfo>();
             }
         }
 
@@ -400,6 +512,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnDetachedFromPanel(DetachFromPanelEvent evt)
         {
             if (_disposed) return;
+            CaptureTreeExpansion();
             _disposed = true;
             EditorApplication.projectChanged -= OnProjectChanged;
             Selection.selectionChanged -= OnSelectionChanged;
@@ -410,6 +523,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void Dispose()
         {
             if (_disposed) return;
+            CaptureTreeExpansion();
             _disposed = true;
             _searchSchedule?.Pause();
             _searchSchedule = null;
@@ -469,9 +583,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             _refreshQueued = false;
             if (_disposed) return;
+            RefreshPackageRegistry();
             _subFolders.Clear();
             _folderIcons.Clear();
-            if (!Directory.Exists(ToAbsolutePath(_currentFolder))) _currentFolder = "Assets";
+            if (!Directory.Exists(ToAbsolutePath(_currentFolder)) ||
+                (_skipHiddenPackages && IsHiddenPackagePath(_currentFolder))) _currentFolder = "Assets";
 
             RefreshTree();
             RefreshAssets();
@@ -479,10 +595,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void SpreadRefresh()
         {
+            RefreshPackageRegistry();
             _subFolders.Clear();
             _folderIcons.Clear();
             RefreshTree();
             RefreshAssets();
+        }
+
+        private static bool IsHiddenPackagePath(string path)
+        {
+            return path.StartsWith("Packages/", StringComparison.Ordinal) && !IsInVisiblePackage(path);
         }
 
         private void ScheduleSearch()
@@ -523,6 +645,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RefreshTree()
         {
             if (_disposed) return;
+            CaptureTreeExpansion();
             _folderIds.Clear();
             _nextFolderId = 1;
             _favoritesRootId = 0;
@@ -562,11 +685,33 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }, favoriteChildren));
 
             roots.Add(BuildFolderNode("Assets"));
-            if (Directory.Exists(ToAbsolutePath("Packages"))) roots.Add(BuildFolderNode("Packages"));
+            if (Directory.Exists(Path.Combine(ProjectRoot, "Packages")) ||
+                GetVisiblePackages(false).Length > 0)
+                roots.Add(BuildFolderNode("Packages"));
 
             _folderTree.SetRootItems(roots);
-            if (_favoritesRootId > 0) _folderTree.ExpandItem(_favoritesRootId, false);
-            SyncTreeSelection(_currentFolder);
+            _restoringTreeExpansion = true;
+            try
+            {
+                if (_hasStoredTreeExpansion)
+                {
+                    foreach (var pair in _folderIds.OrderBy(pair => pair.Key.Length))
+                    {
+                        if (_expandedFolders.Contains(pair.Key))
+                            _folderTree.ExpandItem(pair.Value, false);
+                    }
+                }
+                else if (_favoritesRootId > 0)
+                {
+                    _folderTree.ExpandItem(_favoritesRootId, false);
+                }
+            }
+            finally
+            {
+                _restoringTreeExpansion = false;
+            }
+
+            SyncTreeSelection(_currentFolder, !_hasStoredTreeExpansion);
             _treeCallbackOverlay?.MarkDirtyRepaint();
         }
 
@@ -665,29 +810,42 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var children = new List<TreeViewItemData<FolderNode>>();
             foreach (var child in GetSubFolders(folder))
                 children.Add(BuildFolderNode(child));
-            return new TreeViewItemData<FolderNode>(id, new FolderNode { Path = folder }, children);
+            _folderDisplayNames.TryGetValue(folder, out var displayName);
+            return new TreeViewItemData<FolderNode>(id,
+                new FolderNode { Path = folder, DisplayName = displayName ?? string.Empty }, children);
         }
 
-        private void SyncTreeSelection(string folder)
+        private void SyncTreeSelection(string folder, bool expandAncestors = true)
         {
             if (!_folderIds.TryGetValue(folder, out var id)) return;
             _syncingTreeSelection = true;
             try
             {
-                var path = folder;
-                var ancestors = new List<string>();
-                while (!string.IsNullOrEmpty(path))
+                if (expandAncestors)
                 {
-                    ancestors.Add(path);
-                    var slash = path.LastIndexOf('/');
-                    if (slash <= 0) break;
-                    path = path.Substring(0, slash);
-                }
+                    _restoringTreeExpansion = true;
+                    try
+                    {
+                        var path = folder;
+                        var ancestors = new List<string>();
+                        while (!string.IsNullOrEmpty(path))
+                        {
+                            ancestors.Add(path);
+                            var slash = path.LastIndexOf('/');
+                            if (slash <= 0) break;
+                            path = path.Substring(0, slash);
+                        }
 
-                for (var index = ancestors.Count - 1; index >= 0; index--)
-                {
-                    if (_folderIds.TryGetValue(ancestors[index], out var ancestorId))
-                        _folderTree.ExpandItem(ancestorId, false);
+                        for (var index = ancestors.Count - 1; index >= 0; index--)
+                        {
+                            if (_folderIds.TryGetValue(ancestors[index], out var ancestorId))
+                                _folderTree.ExpandItem(ancestorId, false);
+                        }
+                    }
+                    finally
+                    {
+                        _restoringTreeExpansion = false;
+                    }
                 }
 
                 _folderTree.SetSelectionByIdWithoutNotify(new[] { id });
@@ -695,6 +853,66 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             finally
             {
                 _syncingTreeSelection = false;
+            }
+        }
+
+        private void LoadExpandedFolders()
+        {
+            try
+            {
+                var key = TreeExpansionPrefsPrefix + ProjectRoot.GetHashCode();
+                _hasStoredTreeExpansion = EditorPrefs.HasKey(key);
+                if (!_hasStoredTreeExpansion) return;
+                var json = EditorPrefs.GetString(key, string.Empty);
+                if (string.IsNullOrEmpty(json)) return;
+                var collection = JsonUtility.FromJson<ExpandedFolderCollection>(json);
+                if (collection?.paths == null) return;
+                foreach (var path in collection.paths)
+                    if (!string.IsNullOrEmpty(path)) _expandedFolders.Add(path);
+            }
+            catch (Exception)
+            {
+                // Ignore malformed expansion state.
+            }
+        }
+
+        private void CaptureTreeExpansion()
+        {
+            if (_disposed || _restoringTreeExpansion || _folderIds.Count == 0) return;
+            try
+            {
+                var current = new HashSet<string>(_expandedFolders, StringComparer.OrdinalIgnoreCase);
+                foreach (var pair in _folderIds)
+                {
+                    if (_folderTree.IsExpanded(pair.Value)) current.Add(pair.Key);
+                    else current.Remove(pair.Key);
+                }
+
+                if (current.SetEquals(_expandedFolders)) return;
+                _expandedFolders.Clear();
+                foreach (var path in current) _expandedFolders.Add(path);
+                PersistExpandedFolders();
+            }
+            catch (Exception)
+            {
+                // Expansion persistence is best-effort.
+            }
+        }
+
+        private void PersistExpandedFolders()
+        {
+            try
+            {
+                var key = TreeExpansionPrefsPrefix + ProjectRoot.GetHashCode();
+                EditorPrefs.SetString(key, JsonUtility.ToJson(new ExpandedFolderCollection
+                {
+                    paths = _expandedFolders.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToArray()
+                }));
+                _hasStoredTreeExpansion = true;
+            }
+            catch (Exception)
+            {
+                // Saving expansion state is best-effort.
             }
         }
 
@@ -764,7 +982,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             else
             {
                 icon.image = GetFolderIcon(node.Path);
-                var name = Path.GetFileName(node.Path);
+                var name = string.IsNullOrEmpty(node.DisplayName) ? Path.GetFileName(node.Path) : node.DisplayName;
                 label.text = string.IsNullOrEmpty(name) ? node.Path : name;
             }
         }
@@ -845,7 +1063,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 if (string.IsNullOrEmpty(path)) continue;
-                if (!AssetDatabase.IsValidFolder(path) && !File.Exists(ToAbsolutePath(path))) continue;
+                if (!AssetDatabase.IsValidFolder(path) && AssetDatabase.LoadMainAssetAtPath(path) == null) continue;
                 paths.Add(new FavoritePathState { path = path, isFolder = AssetDatabase.IsValidFolder(path) });
             }
             if (paths.Count == 0) return;
@@ -958,8 +1176,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             entries.Sort((left, right) =>
             {
                 if (left.IsFolder != right.IsFolder) return left.IsFolder ? -1 : 1;
-                var byName = string.Compare(Path.GetFileName(left.Path), Path.GetFileName(right.Path),
-                    StringComparison.OrdinalIgnoreCase);
+                var byName = string.Compare(GetAssetDisplayName(left.Path, left.IsFolder),
+                    GetAssetDisplayName(right.Path, right.IsFolder), StringComparison.OrdinalIgnoreCase);
                 return byName != 0
                     ? byName
                     : string.Compare(left.Path, right.Path, StringComparison.OrdinalIgnoreCase);
@@ -1148,7 +1366,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void ToggleHiddenPackages()
         {
             _skipHiddenPackages = !_skipHiddenPackages;
-            _subFolders.Clear();
+            _subFolders.Remove("Packages");
+            _folderDisplayNames.Clear();
+            if (_skipHiddenPackages && IsHiddenPackagePath(_currentFolder))
+            {
+                _currentFolder = "Assets";
+                _selectedPath = string.Empty;
+            }
             UpdateToolbarStates();
             RefreshTree();
             RefreshAssets();
@@ -1177,10 +1401,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _hiddenPackagesLabel.text = count.ToString();
         }
 
-        private static string GetAssetDisplayName(string path, bool isFolder)
+        private string GetAssetDisplayName(string path, bool isFolder)
         {
             if (isFolder)
             {
+                if (_folderDisplayNames.TryGetValue(path, out var displayName) &&
+                    !string.IsNullOrEmpty(displayName)) return displayName;
                 var folderName = Path.GetFileName(path);
                 return string.IsNullOrEmpty(folderName) ? path : folderName;
             }
@@ -1349,36 +1575,27 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ShowTypeMenu()
         {
-            var menu = new GenericMenu();
-            menu.AddItem(new GUIContent("All Types"), _typeFilter.Length == 0, () =>
+            if (PopupListType == null || PopupListInputDataType == null || PopupListListElementType == null) return;
+            var data = CreatePopupInputData(closeOnSelection: false, allowCustom: false, enableAutoCompletion: true,
+                sortAlphabetically: false, maxCount: 0);
+            if (data == null) return;
+            foreach (var item in PopupTypeItems)
             {
-                _typeFilter = string.Empty;
-                UpdateToolbarStates();
-                RefreshAssets();
-            });
-            foreach (var type in AssetTypes)
-            {
-                var captured = type;
-                menu.AddItem(new GUIContent(type), _typeFilter == type, () =>
-                {
-                    _typeFilter = captured;
-                    UpdateToolbarStates();
-                    RefreshAssets();
-                });
+                var selected = _typeFilter.Length != 0 &&
+                               item.Types.Contains(_typeFilter, StringComparer.Ordinal);
+                AddPopupElement(data, item.Label, item.Types, selected, 0f);
             }
 
-            menu.ShowAsContext();
+            ShowPopupList(data, PopupMenuKind.Type, _typeButton.worldBound);
         }
 
         private void ShowLabelMenu()
         {
-            var menu = new GenericMenu();
-            menu.AddItem(new GUIContent("All Labels"), _labelFilter.Length == 0, () =>
-            {
-                _labelFilter = string.Empty;
-                UpdateToolbarStates();
-                RefreshAssets();
-            });
+            if (PopupListType == null || PopupListInputDataType == null || PopupListListElementType == null) return;
+            var data = CreatePopupInputData(closeOnSelection: false, allowCustom: true, enableAutoCompletion: true,
+                sortAlphabetically: true, maxCount: 15);
+            if (data == null) return;
+
             Dictionary<string, float> labels;
             try
             {
@@ -1391,42 +1608,154 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 labels = new Dictionary<string, float>();
             }
 
-            foreach (var label in labels.Keys.OrderBy(key => key, StringComparer.OrdinalIgnoreCase))
+            var filterPresent = false;
+            foreach (var pair in labels)
             {
-                var captured = label;
-                menu.AddItem(new GUIContent(label), _labelFilter == label, () =>
-                {
-                    _labelFilter = captured;
-                    UpdateToolbarStates();
-                    RefreshAssets();
-                });
+                var selected = string.Equals(_labelFilter, pair.Key, StringComparison.OrdinalIgnoreCase);
+                filterPresent |= selected;
+                AddPopupElement(data, pair.Key, new[] { pair.Key }, selected, pair.Value);
             }
 
-            menu.ShowAsContext();
+            if (_labelFilter.Length != 0 && !filterPresent)
+                AddPopupElement(data, _labelFilter, new[] { _labelFilter }, true, 0f);
+
+            ShowPopupList(data, PopupMenuKind.Label, _labelButton.worldBound);
         }
 
         private void ShowLogMenu()
         {
-            var menu = new GenericMenu();
-            menu.AddItem(new GUIContent("All Import Logs"), _logFilter.Length == 0, () =>
+            if (PopupListType == null || PopupListInputDataType == null || PopupListListElementType == null) return;
+            var data = CreatePopupInputData(closeOnSelection: false, allowCustom: false, enableAutoCompletion: true,
+                sortAlphabetically: true, maxCount: 2);
+            if (data == null) return;
+            AddPopupElement(data, "Warnings", new[] { "Warning" }, _logFilter == "Warnings", 0f);
+            AddPopupElement(data, "Errors", new[] { "Error" }, _logFilter == "Errors", 0f);
+            ShowPopupList(data, PopupMenuKind.Log, _logButton.worldBound);
+        }
+
+        private static object? CreatePopupInputData(bool closeOnSelection, bool allowCustom,
+            bool enableAutoCompletion, bool sortAlphabetically, int maxCount)
+        {
+            if (PopupListInputDataType == null) return null;
+            try
             {
-                _logFilter = string.Empty;
+                if (!ReflectionUtils.TryInstantiate<object>(PopupListInputDataType, null, out var data) ||
+                    data == null) return null;
+                var access = Reflect.For(data);
+                access.Field("m_CloseOnSelection").Set(closeOnSelection);
+                access.Field("m_AllowCustom").Set(allowCustom);
+                access.Field("m_EnableAutoCompletion").Set(enableAutoCompletion);
+                access.Field("m_SortAlphabetically").Set(sortAlphabetically);
+                access.Field("m_MaxCount").Set(maxCount);
+                return data;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private static void AddPopupElement(object data, string label, string[] types, bool selected, float score)
+        {
+            if (PopupListListElementType == null) return;
+            try
+            {
+                if (!ReflectionUtils.TryInstantiate<object>(PopupListListElementType,
+                        new object?[] { label, types, selected, score }, out var element) || element == null)
+                    return;
+                if (!Reflect.For(data).Field("m_ListElements").TryGet<IList>(out var list) || list == null) return;
+                list.Add(element);
+            }
+            catch (Exception)
+            {
+                // A malformed menu item is skipped.
+            }
+        }
+
+        private void ShowPopupList(object data, PopupMenuKind kind, Rect windowLocalRect)
+        {
+            if (PopupListType == null || PopupListSelectCallbackType == null) return;
+            _popupMenuKind = kind;
+            _popupInputData = data;
+            try
+            {
+                var method = ReflectionUtils.FindMethod(typeof(ProjectBrowserRewriteView),
+                    nameof(OnPopupListSelect));
+                if (method == null) return;
+                _popupSelectCallback = Delegate.CreateDelegate(PopupListSelectCallbackType, this, method, false);
+                if (_popupSelectCallback == null) return;
+                Reflect.For(data).Field("m_OnSelectCallback").Set(_popupSelectCallback);
+                if (!ReflectionUtils.TryInstantiate<PopupWindowContent>(PopupListType, new object?[] { data },
+                        out var popup) || popup == null) return;
+
+                var activatorRect = windowLocalRect;
+                var windowPosition = _window.position;
+                activatorRect.x += windowPosition.x;
+                activatorRect.y += windowPosition.y;
+                try
+                {
+                    var guiOffset = GUIUtility.GUIToScreenPoint(Vector2.zero);
+                    activatorRect.x -= guiOffset.x;
+                    activatorRect.y -= guiOffset.y;
+                }
+                catch (Exception)
+                {
+                    // If no IMGUI view is active, keep the window-local rect as a best effort.
+                }
+
+                UnityEditor.PopupWindow.Show(activatorRect, popup);
+            }
+            catch (Exception)
+            {
+                // Keep the Project window usable if Unity changes its internal PopupList API.
+            }
+        }
+
+        private void OnPopupListSelect(object element)
+        {
+            if (_popupInputData == null || element == null) return;
+            try
+            {
+                var selectedProperty = Reflect.For(element).Property("selected");
+                var wasSelected = selectedProperty.TryGet<bool>(out var current) && current;
+                if (Reflect.For(_popupInputData).Field("m_ListElements").TryGet<IList>(out var elements) &&
+                    elements != null)
+                {
+                    foreach (var other in elements)
+                    {
+                        if (other == null || ReferenceEquals(other, element)) continue;
+                        Reflect.For(other).Property("selected").Set(false);
+                    }
+                }
+
+                var selected = !wasSelected;
+                selectedProperty.Set(selected);
+                var text = Reflect.For(element).Property("text").TryGet<string>(out var label)
+                    ? label ?? string.Empty
+                    : string.Empty;
+                var types = Reflect.For(element).Property("types").TryGet<IEnumerable<string>>(out var typeValues)
+                    ? (typeValues ?? Enumerable.Empty<string>()).Where(value => !string.IsNullOrEmpty(value)).ToArray()
+                    : Array.Empty<string>();
+                switch (_popupMenuKind)
+                {
+                    case PopupMenuKind.Type:
+                        _typeFilter = selected ? types.FirstOrDefault() ?? string.Empty : string.Empty;
+                        break;
+                    case PopupMenuKind.Label:
+                        _labelFilter = selected ? types.FirstOrDefault() ?? text : string.Empty;
+                        break;
+                    case PopupMenuKind.Log:
+                        _logFilter = selected ? text : string.Empty;
+                        break;
+                }
+
                 UpdateToolbarStates();
                 RefreshAssets();
-            });
-            menu.AddItem(new GUIContent("Warnings"), _logFilter == "Warnings", () =>
+            }
+            catch (Exception)
             {
-                _logFilter = "Warnings";
-                UpdateToolbarStates();
-                RefreshAssets();
-            });
-            menu.AddItem(new GUIContent("Errors"), _logFilter == "Errors", () =>
-            {
-                _logFilter = "Errors";
-                UpdateToolbarStates();
-                RefreshAssets();
-            });
-            menu.ShowAsContext();
+                // Ignore malformed PopupList elements.
+            }
         }
 
         private void SaveCurrentSearch()
@@ -1546,30 +1875,120 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if ((position - _dragStartPosition).sqrMagnitude < 25f) return;
                 _dragging = true;
-                _dragGhost = new VisualElement { pickingMode = PickingMode.Ignore };
-                _dragGhost.AddToClassList("utkp-pb-drag-ghost");
-                _dragGhostLabel = new Label(Path.GetFileName(_dragCandidatePath));
-                _dragGhostLabel.AddToClassList("utkp-pb-drag-ghost-label");
-                _dragGhost.Add(_dragGhostLabel);
-                _overlay.Add(_dragGhost);
+                EnsureDragGhost();
+                StartNativeDrag();
             }
 
+            UpdateDragVisual(position);
+        }
+
+        private void EnsureDragGhost()
+        {
+            if (_dragGhost != null) return;
+            _dragGhost = new VisualElement { pickingMode = PickingMode.Ignore };
+            _dragGhost.AddToClassList("utkp-pb-drag-ghost");
+            _dragGhostLabel = new Label(GetAssetDisplayName(_dragCandidatePath, _dragCandidateIsFolder));
+            _dragGhostLabel.AddToClassList("utkp-pb-drag-ghost-label");
+            _dragGhost.Add(_dragGhostLabel);
+            _overlay.Add(_dragGhost);
+        }
+
+        private void StartNativeDrag()
+        {
+            if (_nativeDragActive || string.IsNullOrEmpty(_dragCandidatePath)) return;
+            var asset = LoadAssetObject(_dragCandidatePath, _dragCandidateIsFolder);
+            if (asset == null) return;
+            try
+            {
+                DragAndDrop.PrepareStartDrag();
+                DragAndDrop.objectReferences = new[] { asset };
+                DragAndDrop.paths = new[] { _dragCandidatePath };
+                var currentEvent = Event.current;
+                if (currentEvent != null &&
+                    (currentEvent.type == EventType.MouseDown || currentEvent.type == EventType.MouseDrag))
+                {
+                    DragAndDrop.StartDrag(GetAssetDisplayName(_dragCandidatePath, _dragCandidateIsFolder));
+                    _nativeDragActive = true;
+                }
+            }
+            catch (Exception)
+            {
+                _nativeDragActive = false;
+            }
+        }
+
+        private void UpdateDragVisual(Vector2 panelPosition)
+        {
             var overlayBounds = _overlay.worldBound;
-            var localX = position.x - overlayBounds.x;
-            var localY = position.y - overlayBounds.y;
             if (_dragGhost != null)
             {
-                _dragGhost.style.left = localX + 10f;
-                _dragGhost.style.top = localY + 8f;
+                _dragGhost.style.display = DisplayStyle.Flex;
+                _dragGhost.style.left = panelPosition.x - overlayBounds.x + 10f;
+                _dragGhost.style.top = panelPosition.y - overlayBounds.y + 8f;
             }
 
-            var target = FindDropTarget(position);
+            var target = FindDropTarget(panelPosition);
             if (_dragGhostLabel != null)
             {
+                var sourceName = GetAssetDisplayName(_dragCandidatePath, _dragCandidateIsFolder);
                 _dragGhostLabel.text = string.IsNullOrEmpty(target)
-                    ? Path.GetFileName(_dragCandidatePath)
-                    : "Move " + Path.GetFileName(_dragCandidatePath) + " to " + Path.GetFileName(target.TrimEnd('/'));
+                    ? sourceName
+                    : "Move " + sourceName + " to " + GetAssetDisplayName(target.TrimEnd('/'), true);
             }
+        }
+
+        private void OnOverlayDragEnter(DragEnterEvent evt)
+        {
+            if (_disposed || !_nativeDragActive) return;
+            UpdateDragVisual(new Vector2(evt.mousePosition.x, evt.mousePosition.y));
+        }
+
+        private void OnOverlayDragLeave(DragLeaveEvent evt)
+        {
+            if (_disposed || !_nativeDragActive || _dragGhost == null) return;
+            _dragGhost.style.display = DisplayStyle.None;
+        }
+
+        private void OnOverlayDragUpdated(DragUpdatedEvent evt)
+        {
+            if (_disposed || !_nativeDragActive) return;
+            var position = new Vector2(evt.mousePosition.x, evt.mousePosition.y);
+            UpdateDragVisual(position);
+            var target = FindDropTarget(position);
+            DragAndDrop.visualMode = string.IsNullOrEmpty(target)
+                ? DragAndDropVisualMode.None
+                : DragAndDropVisualMode.Move;
+            evt.StopPropagation();
+        }
+
+        private void OnOverlayDragPerform(DragPerformEvent evt)
+        {
+            if (_disposed || !_nativeDragActive) return;
+            var position = new Vector2(evt.mousePosition.x, evt.mousePosition.y);
+            var target = FindDropTarget(position);
+            if (!string.IsNullOrEmpty(target) && !string.IsNullOrEmpty(_dragCandidatePath))
+            {
+                PerformDrop(_dragCandidatePath, target);
+                DragAndDrop.AcceptDrag();
+            }
+
+            ClearDragState();
+            evt.StopPropagation();
+        }
+
+        private void OnOverlayDragExited(DragExitedEvent evt)
+        {
+            if (_disposed || !_nativeDragActive) return;
+            if (DragAndDrop.objectReferences == null || DragAndDrop.objectReferences.Length == 0)
+                ClearDragState();
+            else if (_dragGhost != null) _dragGhost.style.display = DisplayStyle.None;
+        }
+
+        private void SyncNativeDragState()
+        {
+            if (_disposed || !_nativeDragActive) return;
+            if (DragAndDrop.objectReferences == null || DragAndDrop.objectReferences.Length == 0)
+                ClearDragState();
         }
 
         private void OnOverlayPointerUp(PointerUpEvent evt)
@@ -1577,6 +1996,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!_dragPointerDown && !_dragging) return;
             if (_dragging)
             {
+                if (_nativeDragActive) return;
                 var target = FindDropTarget(new Vector2(evt.position.x, evt.position.y));
                 if (!string.IsNullOrEmpty(target))
                     PerformDrop(_dragCandidatePath, target);
@@ -1593,6 +2013,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             _dragPointerDown = false;
             _dragging = false;
+            _nativeDragActive = false;
             _dragCandidatePath = string.Empty;
             _dragCandidateIsFolder = false;
             try
@@ -1605,6 +2026,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             _dragGhost = null;
             _dragGhostLabel = null;
+            try
+            {
+                DragAndDrop.objectReferences = Array.Empty<Object>();
+                DragAndDrop.paths = Array.Empty<string>();
+                DragAndDrop.visualMode = DragAndDropVisualMode.None;
+            }
+            catch (Exception)
+            {
+                // DragAndDrop state can only be cleared during editor callbacks.
+            }
         }
 
         private string FindDropTarget(Vector2 panelPosition)
@@ -1783,6 +2214,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private List<string> GetSubFolders(string folder)
         {
+            if (folder == "Packages") return GetPackageRootFolders();
             if (_subFolders.TryGetValue(folder, out var cached)) return cached;
             var folders = new List<string>();
             var absolutePath = ToAbsolutePath(folder);
@@ -1814,7 +2246,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return folders;
         }
 
-        private static List<string> GetFiles(string folder)
+        private List<string> GetFiles(string folder)
         {
             var files = new List<string>();
             try
@@ -1838,8 +2270,44 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return files;
         }
 
-        private static string ToAbsolutePath(string folder)
+        private List<string> GetPackageRootFolders()
         {
+            if (_subFolders.TryGetValue("Packages", out var cached)) return cached;
+            var folders = new List<string>();
+            foreach (var package in GetVisiblePackages(_skipHiddenPackages))
+            {
+                if (package == null || string.IsNullOrEmpty(package.name)) continue;
+                var path = string.IsNullOrEmpty(package.assetPath)
+                    ? "Packages/" + package.name
+                    : package.assetPath.Replace('\\', '/').TrimEnd('/');
+                if (!path.StartsWith("Packages/", StringComparison.Ordinal))
+                    path = "Packages/" + package.name;
+                var displayName = string.IsNullOrEmpty(package.displayName) ? package.name : package.displayName;
+                _folderDisplayNames[path] = displayName;
+                if (!folders.Contains(path, StringComparer.OrdinalIgnoreCase)) folders.Add(path);
+            }
+
+            _subFolders["Packages"] = folders;
+            return folders;
+        }
+
+        private string ToAbsolutePath(string folder)
+        {
+            if (folder.StartsWith("Packages/", StringComparison.Ordinal))
+            {
+                var rest = folder.Substring("Packages/".Length);
+                var slash = rest.IndexOf('/');
+                var packageName = slash < 0 ? rest : rest.Substring(0, slash);
+                if (_packagesByName.TryGetValue(packageName, out var package) &&
+                    !string.IsNullOrEmpty(package.resolvedPath))
+                {
+                    var subPath = slash < 0 ? string.Empty : rest.Substring(slash + 1);
+                    return string.IsNullOrEmpty(subPath)
+                        ? package.resolvedPath
+                        : Path.Combine(package.resolvedPath, subPath.Replace('/', Path.DirectorySeparatorChar));
+                }
+            }
+
             return Path.Combine(ProjectRoot, folder.Replace('/', Path.DirectorySeparatorChar));
         }
     }

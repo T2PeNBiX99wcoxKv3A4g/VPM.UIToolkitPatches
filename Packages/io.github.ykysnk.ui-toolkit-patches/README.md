@@ -99,17 +99,20 @@ Performance and memory options (all disabled by default):
   folder while searching exits search and browses that folder. left-tree icons and hierarchy lines
   from EditorToolbox via `projectWindowItemOnGUI`, empty-folder outline icons, a thin draggable pane divider, the framed
   Create (+) menu with a dropdown arrow, a project search box with an inline magnifier and
-  advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight,
-  Save search, hidden packages visibility
-  toggle with the hidden package count, resizable two-column folder tree built on UI Toolkit `TreeView`,
+  advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight and
+  native searchable `PopupList` menus, Save search, hidden packages visibility toggle with the hidden package count,
+  resizable two-column folder tree built on UI Toolkit `TreeView` (Assets/Packages expansion state persisted),
+  registered package nodes shown by package display name,
   breadcrumb bar, asset list with selection and open, alternating native dark row stripes (#333/#373), empty-folder hint,
   bottom selected-path bar with an item icon and an icon-size slider (leftmost is list/tree mode; dragging right
   switches to icon grid; grid cells load async `AssetPreview` thumbnails for models, materials and other assets), and
   Unity's native `Assets/` context menu for rows, the folder tree and empty areas.
   Assets and folders can be dragged onto folder rows in the tree/list or breadcrumb segments to move them with
-  `AssetDatabase.MoveAsset`. Extension callbacks
+  `AssetDatabase.MoveAsset`; drags also start a native `DragAndDrop` operation, so tools such as Editor Patcher's
+  Object Shelf tray can react to and accept the dragged asset. Extension callbacks
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
-  IMGUIContainer overlay with matching item rects, so plugin overlays still draw. Trial limitations: OS file drag-in, dragging out to other windows and inline rename are not implemented yet; turn off to restore the native Project window.
+  IMGUIContainer overlay with matching item rects, so plugin overlays still draw. Trial limitations: OS file drag-in
+  and inline rename are not implemented yet; turn off to restore the native Project window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
   `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions. While the
   rewritten Project Browser is active, lilEditorToolbox's extension drawer is patched to skip rendering its own file
