@@ -71,6 +71,14 @@
                         <ui:Label text="label.preferences.fix_asset_previewer_repaint_loop:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>
                     <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="speedUpUnitySearch" text="label.preferences.speed_up_unity_search" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.speed_up_unity_search:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="fixUnitySearchFolderScore" text="label.preferences.fix_unity_search_folder_score" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.fix_unity_search_folder_score:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
                         <ui:Toggle name="limitEditorUpdateRate" text="label.preferences.limit_editor_update_rate" class="utkp-toggle"/>
                         <ui:Label text="label.preferences.limit_editor_update_rate:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>

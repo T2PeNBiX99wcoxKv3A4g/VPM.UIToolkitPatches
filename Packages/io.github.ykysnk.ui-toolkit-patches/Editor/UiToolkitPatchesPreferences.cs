@@ -45,6 +45,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string FixAssetPreviewerRepaintLoopKey =
             "io.github.ykysnk.ui-toolkit-patches.fix-asset-previewer-repaint-loop";
 
+        private const string SpeedUpUnitySearchKey =
+            "io.github.ykysnk.ui-toolkit-patches.speed-up-unity-search";
+
+        private const string FixUnitySearchFolderScoreKey =
+            "io.github.ykysnk.ui-toolkit-patches.fix-unity-search-folder-score";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         internal const int MinAutoCleanupIntervalSeconds = 15;
         internal const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -65,6 +71,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _throttleNdmfPropertyMonitor;
         private static bool _speedUpAdvancedObjectPicker;
         private static bool _fixAssetPreviewerRepaintLoop;
+        private static bool _speedUpUnitySearch;
+        private static bool _fixUnitySearchFolderScore;
 
         static UiToolkitPatchesPreferences()
         {
@@ -93,6 +101,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.GetBool(SpeedUpAdvancedObjectPickerKey, false);
             _fixAssetPreviewerRepaintLoop =
                 EditorPrefs.GetBool(FixAssetPreviewerRepaintLoopKey, false);
+            _speedUpUnitySearch =
+                EditorPrefs.GetBool(SpeedUpUnitySearchKey, false);
+            _fixUnitySearchFolderScore =
+                EditorPrefs.GetBool(FixUnitySearchFolderScoreKey, false);
         }
 
         internal static bool OverrideStateMachineInspector
@@ -249,6 +261,31 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        internal static bool SpeedUpUnitySearch
+        {
+            get => _speedUpUnitySearch;
+            set
+            {
+                if (_speedUpUnitySearch == value) return;
+                _speedUpUnitySearch = value;
+                EditorPrefs.SetBool(SpeedUpUnitySearchKey, value);
+                Loader.SyncPatches();
+                UnitySearchPatches.ReloadDefaultIndex();
+            }
+        }
+
+        internal static bool FixUnitySearchFolderScore
+        {
+            get => _fixUnitySearchFolderScore;
+            set
+            {
+                if (_fixUnitySearchFolderScore == value) return;
+                _fixUnitySearchFolderScore = value;
+                EditorPrefs.SetBool(FixUnitySearchFolderScoreKey, value);
+                Loader.SyncPatches();
+            }
+        }
+
         [SettingsProvider]
         internal static SettingsProvider CreateSettingsProvider()
         {
@@ -260,7 +297,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 {
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
                     "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Armature Lock", "NDMF",
-                    "Property Monitor", "Update Loop"
+                    "Property Monitor", "Update Loop", "Unity Search", "Search Index"
                 }
             };
         }

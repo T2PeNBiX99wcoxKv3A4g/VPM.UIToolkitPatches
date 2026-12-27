@@ -102,6 +102,18 @@ msgstr "Fix Asset Previewer Repaint Loop"
 msgid "label.preferences.fix_asset_previewer_repaint_loop:tooltip"
 msgstr "Stop Asset Previewer's hover preview from forcing a Project window repaint on every editor update. While the cursor rests on a Project item, Asset Previewer repaints the IMGUI Project window every frame (~9 ms/frame in large projects, about half a core); this keeps the preview following the mouse and hiding on leave, without the idle repaint loop."
 
+msgid "label.preferences.speed_up_unity_search"
+msgstr "Speed Up Unity Search Index"
+
+msgid "label.preferences.speed_up_unity_search:tooltip"
+msgstr "Exclude serialized object properties from Unity's default Search index (p: property queries stop matching). The index becomes much smaller and faster to build and update; file, type, label, and folder searches keep working. Toggling rebuilds the Unity Search index in the background."
+
+msgid "label.preferences.fix_unity_search_folder_score"
+msgstr "Fix Unity Search Folder Error"
+
+msgid "label.preferences.fix_unity_search_folder_score:tooltip"
+msgstr "Fix Unity Search throwing IndexOutOfRangeException when a filter-only query scores a folder path whose file name is empty (for example paths ending with '/'). This prevents 'Failed to get fetch Project provider items' and missing results in filter-only searches."
+
 msgid "label.language"
 msgstr "Language"
 

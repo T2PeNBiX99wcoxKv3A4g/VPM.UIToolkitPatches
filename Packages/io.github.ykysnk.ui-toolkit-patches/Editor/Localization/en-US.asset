@@ -162,6 +162,26 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.speed_up_unity_search
+    translate: "Speed Up Unity Search Index"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.speed_up_unity_search:tooltip
+    translate: "Exclude serialized object properties from Unity's default Search index (p: property queries stop matching). The index becomes much smaller and faster to build and update; file, type, label, and folder searches keep working. Toggling rebuilds the Unity Search index in the background."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.fix_unity_search_folder_score
+    translate: "Fix Unity Search Folder Error"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.fix_unity_search_folder_score:tooltip
+    translate: "Fix Unity Search throwing IndexOutOfRangeException when a filter-only query scores a folder path whose file name is empty (for example paths ending with '/'). This prevents 'Failed to get fetch Project provider items' and missing results in filter-only searches."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: Language
     tooltip: Change your target language in the editor.

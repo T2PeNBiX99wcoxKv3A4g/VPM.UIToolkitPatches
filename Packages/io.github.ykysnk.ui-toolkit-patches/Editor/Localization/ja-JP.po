@@ -102,6 +102,18 @@ msgstr "Asset Previewer の再描画ループを修正"
 msgid "label.preferences.fix_asset_previewer_repaint_loop:tooltip"
 msgstr "Asset Previewer のホバープレビューが毎エディター更新で Project ウィンドウを強制再描画するのを防ぎます。カーソルが Project アイテム上にある間、IMGUI の Project ウィンドウを毎フレーム再描画しており（大規模プロジェクトでは約 9 ms/フレーム、約 0.5 コア）、マウス追従と離脱時の非表示は保ったまま待機中の再描画ループだけを止めます。"
 
+msgid "label.preferences.speed_up_unity_search"
+msgstr "Unity Search インデックスを高速化"
+
+msgid "label.preferences.speed_up_unity_search:tooltip"
+msgstr "Unity の既定の Search インデックスからシリアライズされたオブジェクトプロパティを除外します（p: プロパティクエリは一致しなくなります）。インデックスは大幅に小さくなり、構築・更新が速くなります。ファイル、型、ラベル、フォルダの検索は引き続き動作します。切り替えると Unity Search インデックスがバックグラウンドで再構築されます。"
+
+msgid "label.preferences.fix_unity_search_folder_score"
+msgstr "Unity Search のフォルダエラーを修正"
+
+msgid "label.preferences.fix_unity_search_folder_score:tooltip"
+msgstr "ファイル名が空になるフォルダパス（末尾が '/' のパスなど）をフィルターのみのクエリが採点する際に、Unity Search が IndexOutOfRangeException を投げる問題を修正します。フィルターのみの検索で 'Failed to get fetch Project provider items' や結果欠落が発生するのを防ぎます。"
+
 msgid "label.language"
 msgstr "言語"
 

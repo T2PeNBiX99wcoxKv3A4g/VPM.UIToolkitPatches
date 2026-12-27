@@ -102,6 +102,18 @@ msgstr "修復 Asset Previewer 重繪迴圈"
 msgid "label.preferences.fix_asset_previewer_repaint_loop:tooltip"
 msgstr "阻止 Asset Previewer 的懸停預覽在每個編輯器更新時強制重繪 Project 視窗。游標停在 Project 項目上時，它會每影格重繪 IMGUI Project 視窗（大型專案中約 9 毫秒/影格，約半個核心）；修復後預覽仍跟隨滑鼠並在移開時隱藏，但不再閒置循環重繪。"
 
+msgid "label.preferences.speed_up_unity_search"
+msgstr "加速 Unity Search 索引"
+
+msgid "label.preferences.speed_up_unity_search:tooltip"
+msgstr "從 Unity 預設 Search 索引中排除序列化物件屬性（p: 屬性查詢將不再符合）。索引會大幅變小，建置與更新更快；檔案、類型、標籤與資料夾搜尋仍可運作。切換此選項會在背景重建 Unity Search 索引。"
+
+msgid "label.preferences.fix_unity_search_folder_score"
+msgstr "修復 Unity Search 資料夾錯誤"
+
+msgid "label.preferences.fix_unity_search_folder_score:tooltip"
+msgstr "修復 Unity Search 在對檔案名稱為空的資料夾路徑（例如以 '/' 結尾的路徑）執行僅篩選條件查詢評分時拋出 IndexOutOfRangeException 的問題，避免「Failed to get fetch Project provider items」及僅篩選搜尋遺失結果。"
+
 msgid "label.language"
 msgstr "語言"
 

@@ -81,6 +81,14 @@ Performance and memory options (all disabled by default):
   Unity's IMGUI Project window to repaint on every editor update while the cursor rests over an item. In a large
   project the Project window repaint costs ~9 ms/frame (~half a core); the preview still follows mouse movement and
   hides when the cursor leaves.
+- **Speed Up Unity Search Index** (default off): excludes serialized object properties from Unity's default Search
+  index (`UserSettings/Search.index`). Property indexing walks every serialized object property of every asset and
+  makes the index much larger and slower to build and refresh; file, type, label, and folder searches keep working,
+  but `p:` property queries no longer match assets. Toggling the option reloads the default Unity Search index and
+  builds the index artifact for the selected mode in the background.
+- **Fix Unity Search Folder Error** (default off): fixes Unity's `AssetProvider.ComputeSearchDocumentScore` throwing
+  `IndexOutOfRangeException` on folder paths that end with `/` during filter-only queries; leaves the folder's score
+  unchanged instead and prevents `Failed to get fetch Project provider items` from aborting the Project results.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped

@@ -106,6 +106,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "fixAssetPreviewerRepaintLoop",
                 UiToolkitPatchesPreferences.FixAssetPreviewerRepaintLoop,
                 value => UiToolkitPatchesPreferences.FixAssetPreviewerRepaintLoop = value);
+            BindToggle(tree, "speedUpUnitySearch",
+                UiToolkitPatchesPreferences.SpeedUpUnitySearch,
+                value => UiToolkitPatchesPreferences.SpeedUpUnitySearch = value);
+            BindToggle(tree, "fixUnitySearchFolderScore",
+                UiToolkitPatchesPreferences.FixUnitySearchFolderScore,
+                value => UiToolkitPatchesPreferences.FixUnitySearchFolderScore = value);
 
             var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
             var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;

@@ -162,6 +162,26 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.speed_up_unity_search
+    translate: "\u52A0\u901F Unity Search \u7D22\u5F15"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.speed_up_unity_search:tooltip
+    translate: "\u4ECE Unity \u9ED8\u8BA4 Search \u7D22\u5F15\u4E2D\u6392\u9664\u5E8F\u5217\u5316\u5BF9\u8C61\u5C5E\u6027\uFF08p: \u5C5E\u6027\u67E5\u8BE2\u5C06\u4E0D\u518D\u5339\u914D\uFF09\u3002\u7D22\u5F15\u4F1A\u663E\u8457\u53D8\u5C0F\uFF0C\u6784\u5EFA\u548C\u66F4\u65B0\u66F4\u5FEB\uFF1B\u6587\u4EF6\u3001\u7C7B\u578B\u3001\u6807\u7B7E\u548C\u6587\u4EF6\u5939\u641C\u7D22\u4ECD\u7136\u6709\u6548\u3002\u5207\u6362\u8BE5\u9009\u9879\u4F1A\u5728\u540E\u53F0\u91CD\u5EFA Unity Search \u7D22\u5F15\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.fix_unity_search_folder_score
+    translate: "\u4FEE\u590D Unity Search \u6587\u4EF6\u5939\u9519\u8BEF"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.fix_unity_search_folder_score:tooltip
+    translate: "\u4FEE\u590D Unity Search \u5728\u5BF9\u6587\u4EF6\u540D\u4E3A\u7A7A\u7684\u6587\u4EF6\u5939\u8DEF\u5F84\uFF08\u4F8B\u5982\u4EE5 '/' \u7ED3\u5C3E\u7684\u8DEF\u5F84\uFF09\u6267\u884C\u4EC5\u8FC7\u6EE4\u6761\u4EF6\u67E5\u8BE2\u8BC4\u5206\u65F6\u629B\u51FA IndexOutOfRangeException \u7684\u95EE\u9898\uFF0C\u907F\u514D\u201CFailed to get fetch Project provider items\u201D\u53CA\u4EC5\u8FC7\u6EE4\u641C\u7D22\u4E22\u5931\u7ED3\u679C\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: "\u8BED\u8A00"
     tooltip: "\u66F4\u6539\u7F16\u8F91\u5668\u4E2D\u7684\u663E\u793A\u8BED\u8A00\u3002"
