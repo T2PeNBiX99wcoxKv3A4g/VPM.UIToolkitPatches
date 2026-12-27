@@ -95,11 +95,13 @@ Performance and memory options (all disabled by default):
   advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight,
   Save search, hidden packages visibility
   toggle with the hidden package count, resizable two-column folder tree built on UI Toolkit `TreeView`,
-  breadcrumb bar, asset list with selection and open, empty-folder hint, bottom selected-path bar with an item icon and an
-  icon-size slider (leftmost is list/tree mode; dragging right switches to icon grid), and Unity's native `Assets/` context menu for rows, the folder tree and empty areas. Extension callbacks
+  breadcrumb bar, asset list with selection and open, alternating native dark row stripes (#333/#373), empty-folder hint,
+  bottom selected-path bar with an item icon and an icon-size slider (leftmost is list/tree mode; dragging right
+  switches to icon grid), and Unity's native `Assets/` context menu for rows, the folder tree and empty areas.
+  Assets and folders can be dragged onto folder rows in the tree/list or breadcrumb segments to move them with
+  `AssetDatabase.MoveAsset`. Extension callbacks
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
-  IMGUIContainer overlay with matching item rects, so plugin overlays still draw. Trial limitations: drag and drop and
-  inline rename are not implemented yet; turn off to restore the native Project window.
+  IMGUIContainer overlay with matching item rects, so plugin overlays still draw. Trial limitations: OS file drag-in, dragging out to other windows and inline rename are not implemented yet; turn off to restore the native Project window.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped

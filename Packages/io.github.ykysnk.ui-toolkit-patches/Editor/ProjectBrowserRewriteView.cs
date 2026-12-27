@@ -22,7 +22,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     {
         private const string SavedSearchPrefsPrefix = "io.github.ykysnk.ui-toolkit-patches.project-browser.saved-searches.";
         private const float ToolbarHeight = 20f;
-        private const float RowMinHeight = 22f;
+        private const float RowMinHeight = 16f;
         private const float DefaultTreeWidth = 215f;
         private const float SplitterWidth = 4f;
         private const float BottomBarHeight = 20f;
@@ -33,6 +33,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static readonly Color TextColor = new Color32(210, 210, 210, 255);
         private static readonly Color MutedTextColor = new Color32(150, 150, 150, 255);
         private static readonly Color SelectedColor = new Color32(44, 93, 135, 255);
+        private static readonly Color RowEvenColor = new Color32(51, 51, 51, 255);
+        private static readonly Color RowOddColor = new Color32(55, 55, 55, 255);
         private static readonly Color ActiveButtonColor = new Color32(70, 110, 145, 255);
         private static readonly Color ButtonNormalColor = new Color32(60, 60, 60, 255);
         private static readonly Color ButtonHoverColor = new Color32(82, 82, 82, 255);
@@ -99,6 +101,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _resizingTree;
         private bool _syncingTreeSelection;
         private int _nextFolderId = 1;
+        private bool _dragPointerDown;
+        private bool _dragging;
+        private Vector2 _dragStartPosition;
+        private string _dragCandidatePath = string.Empty;
+        private bool _dragCandidateIsFolder;
+        private VisualElement? _dragGhost;
+        private Label? _dragGhostLabel;
         private IVisualElementScheduledItem? _searchSchedule;
 
         private delegate bool ImportLogCountsDelegate(GUID guid, out int errors, out int warnings);
@@ -117,6 +126,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public string Path = string.Empty;
             public string Guid = string.Empty;
             public int InstanceId;
+            public int RowIndex;
+        }
+
+        private sealed class DropTarget
+        {
+            public string Path = string.Empty;
+            public bool IsFolder = true;
         }
 
         [Serializable]
@@ -280,13 +296,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _treePane.style.borderRightColor = BorderColor;
             main.Add(_treePane);
 
-            _folderTree = new TreeView(22, MakeTreeItem, BindTreeItem)
+            _folderTree = new TreeView(16, MakeTreeItem, BindTreeItem)
             {
                 name = "utkp-project-browser-folder-tree"
             };
             _folderTree.style.flexGrow = 1f;
             _folderTree.style.flexShrink = 1f;
             _folderTree.style.backgroundColor = Transparent;
+            _folderTree.showAlternatingRowBackgrounds = AlternatingRowBackground.All;
             _folderTree.selectionType = SelectionType.Single;
             _folderTree.selectedIndicesChanged += OnTreeSelectedIndicesChanged;
             _treePane.Add(_folderTree);
@@ -408,7 +425,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             window.rootVisualElement.Insert(0, _overlay);
             _overlay.RegisterCallback<DetachFromPanelEvent>(OnDetachedFromPanel);
+            _overlay.RegisterCallback<PointerMoveEvent>(UpdateDrag);
+            _overlay.RegisterCallback<PointerUpEvent>(OnOverlayPointerUp);
+            _overlay.RegisterCallback<PointerCancelEvent>(OnOverlayPointerCancel);
             EditorApplication.projectChanged += OnProjectChanged;
+            Selection.selectionChanged += OnSelectionChanged;
 
             UpdateToolbarStates();
             RefreshTree();
@@ -483,6 +504,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             _disposed = true;
             EditorApplication.projectChanged -= OnProjectChanged;
+            Selection.selectionChanged -= OnSelectionChanged;
             if (Views.TryGetValue(_window, out var view) && ReferenceEquals(view, this)) Views.Remove(_window);
             _rows.Clear();
         }
@@ -500,7 +522,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             EditorApplication.projectChanged -= OnProjectChanged;
+            Selection.selectionChanged -= OnSelectionChanged;
             if (Views.TryGetValue(_window, out var view) && ReferenceEquals(view, this)) Views.Remove(_window);
+            ClearDragState();
             try
             {
                 _overlay.RemoveFromHierarchy();
@@ -654,7 +678,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
             row.style.flexGrow = 1f;
-            row.style.height = 20f;
+            row.style.height = 16f;
             var icon = new Image();
             StyleIcon(icon, 16f);
             row.Add(icon);
@@ -671,6 +695,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
                     else SelectFolder(node.Path, true);
                 }
+            });
+            row.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0) return;
+                if (row.userData is FolderNode node && !node.IsSaved)
+                    BeginDragCandidate(node.Path, true, evt.position);
             });
             row.RegisterCallback<ContextClickEvent>(evt =>
             {
@@ -766,8 +796,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var gridMode = _iconSize > 16f;
             _listContent.style.flexDirection = gridMode ? FlexDirection.Row : FlexDirection.Column;
             _listContent.style.flexWrap = gridMode ? Wrap.Wrap : Wrap.NoWrap;
+            var rowIndex = 0;
             foreach (var entry in entries)
-                AddAssetRow(entry.Path, entry.IsFolder);
+                AddAssetRow(entry.Path, entry.IsFolder, rowIndex++);
 
             _emptyLabel.style.display = entries.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshBreadcrumbs();
@@ -899,6 +930,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 accumulated = index == 0 ? segments[index] : accumulated + "/" + segments[index];
                 var captured = accumulated;
                 var segmentButton = new Button(() => SelectFolder(captured)) { text = segments[index] };
+                segmentButton.userData = new DropTarget { Path = captured, IsFolder = true };
                 segmentButton.style.backgroundColor = Transparent;
                 segmentButton.style.borderLeftWidth = 0f;
                 segmentButton.style.borderRightWidth = 0f;
@@ -959,7 +991,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _hiddenPackagesLabel.text = count.ToString();
         }
 
-        private void AddAssetRow(string path, bool isFolder)
+        private void AddAssetRow(string path, bool isFolder, int rowIndex)
         {
             var asset = LoadAssetObject(path, isFolder);
             var instanceId = asset != null ? asset.GetInstanceID() : 0;
@@ -968,9 +1000,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var gridMode = _iconSize > 16f;
             var row = new VisualElement { tooltip = path };
             row.style.alignItems = gridMode ? Align.Center : Align.Center;
+            row.userData = new DropTarget { Path = path, IsFolder = isFolder };
             row.style.backgroundColor = string.Equals(path, _selectedPath, StringComparison.Ordinal)
                 ? SelectedColor
-                : Transparent;
+                : rowIndex % 2 == 0 ? RowEvenColor : RowOddColor;
             if (gridMode)
             {
                 var cellWidth = Mathf.Max(76f, _iconSize + 44f);
@@ -1027,6 +1060,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var capturedPath = path;
             var capturedFolder = isFolder;
             var capturedAsset = asset;
+            row.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0) return;
+                BeginDragCandidate(capturedPath, capturedFolder, evt.position);
+            });
             row.RegisterCallback<MouseDownEvent>(evt =>
             {
                 if (evt.button != 0) return;
@@ -1056,7 +1094,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Row = row,
                 Path = path,
                 Guid = guid,
-                InstanceId = instanceId
+                InstanceId = instanceId,
+                RowIndex = rowIndex
             });
         }
 
@@ -1066,7 +1105,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if (entry.Row == null) continue;
                 entry.Row.style.backgroundColor =
-                    string.Equals(entry.Path, _selectedPath, StringComparison.Ordinal) ? SelectedColor : Transparent;
+                    string.Equals(entry.Path, _selectedPath, StringComparison.Ordinal)
+                        ? SelectedColor
+                        : entry.RowIndex % 2 == 0 ? RowEvenColor : RowOddColor;
             }
         }
 
@@ -1431,6 +1472,152 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
             button.style.backgroundColor = active ? ActiveButtonColor : ButtonNormalColor;
+        }
+
+        private void OnSelectionChanged()
+        {
+            if (_disposed) return;
+            var active = Selection.activeObject;
+            var path = active != null ? AssetDatabase.GetAssetPath(active) : string.Empty;
+            if (string.IsNullOrEmpty(path)) return;
+            if (string.Equals(_selectedPath, path, StringComparison.Ordinal)) return;
+            _selectedPath = path;
+            UpdateRowSelection();
+            UpdateBottomBar();
+        }
+
+        private void BeginDragCandidate(string path, bool isFolder, Vector3 position)
+        {
+            if (_disposed || string.IsNullOrEmpty(path)) return;
+            _dragPointerDown = true;
+            _dragging = false;
+            _dragCandidatePath = path;
+            _dragCandidateIsFolder = isFolder;
+            _dragStartPosition = new Vector2(position.x, position.y);
+        }
+
+        private void UpdateDrag(PointerMoveEvent evt)
+        {
+            if (_disposed || !_dragPointerDown || string.IsNullOrEmpty(_dragCandidatePath)) return;
+            var position = new Vector2(evt.position.x, evt.position.y);
+            if (!_dragging)
+            {
+                if ((position - _dragStartPosition).sqrMagnitude < 25f) return;
+                _dragging = true;
+                _dragGhost = new VisualElement
+                {
+                    pickingMode = PickingMode.Ignore,
+                    style =
+                    {
+                        position = Position.Absolute,
+                        height = 20f,
+                        paddingLeft = 6f,
+                        paddingRight = 6f,
+                        backgroundColor = new Color(0.24f, 0.24f, 0.24f, 0.95f),
+                        borderLeftWidth = 1f,
+                        borderRightWidth = 1f,
+                        borderTopWidth = 1f,
+                        borderBottomWidth = 1f,
+                        borderLeftColor = BorderColor,
+                        borderRightColor = BorderColor,
+                        borderTopColor = BorderColor,
+                        borderBottomColor = BorderColor
+                    }
+                };
+                _dragGhostLabel = new Label(Path.GetFileName(_dragCandidatePath));
+                _dragGhostLabel.style.color = TextColor;
+                _dragGhostLabel.style.fontSize = 11f;
+                _dragGhost.Add(_dragGhostLabel);
+                _overlay.Add(_dragGhost);
+            }
+
+            var overlayBounds = _overlay.worldBound;
+            var localX = position.x - overlayBounds.x;
+            var localY = position.y - overlayBounds.y;
+            if (_dragGhost != null)
+            {
+                _dragGhost.style.left = localX + 10f;
+                _dragGhost.style.top = localY + 8f;
+            }
+
+            var target = FindDropTarget(position);
+            if (_dragGhostLabel != null)
+            {
+                _dragGhostLabel.text = string.IsNullOrEmpty(target)
+                    ? Path.GetFileName(_dragCandidatePath)
+                    : "Move " + Path.GetFileName(_dragCandidatePath) + " to " + Path.GetFileName(target.TrimEnd('/'));
+            }
+        }
+
+        private void OnOverlayPointerUp(PointerUpEvent evt)
+        {
+            if (!_dragPointerDown && !_dragging) return;
+            if (_dragging)
+            {
+                var target = FindDropTarget(new Vector2(evt.position.x, evt.position.y));
+                if (!string.IsNullOrEmpty(target))
+                    PerformDrop(_dragCandidatePath, target);
+            }
+            ClearDragState();
+        }
+
+        private void OnOverlayPointerCancel(PointerCancelEvent evt)
+        {
+            ClearDragState();
+        }
+
+        private void ClearDragState()
+        {
+            _dragPointerDown = false;
+            _dragging = false;
+            _dragCandidatePath = string.Empty;
+            _dragCandidateIsFolder = false;
+            try
+            {
+                _dragGhost?.RemoveFromHierarchy();
+            }
+            catch (Exception)
+            {
+                // The overlay may already be detached.
+            }
+            _dragGhost = null;
+            _dragGhostLabel = null;
+        }
+
+        private string FindDropTarget(Vector2 panelPosition)
+        {
+            var panel = _overlay.panel;
+            if (panel == null) return string.Empty;
+            var picked = panel.Pick(panelPosition);
+            var current = picked;
+            while (current != null && !ReferenceEquals(current, _overlay))
+            {
+                if (current.userData is DropTarget target && target.IsFolder) return target.Path;
+                if (current.userData is FolderNode node && !node.IsSaved && Directory.Exists(ToAbsolutePath(node.Path)))
+                    return node.Path;
+                current = current.parent;
+            }
+
+            return string.Empty;
+        }
+
+        private void PerformDrop(string sourcePath, string targetFolder)
+        {
+            if (string.IsNullOrEmpty(sourcePath) || string.IsNullOrEmpty(targetFolder)) return;
+            targetFolder = targetFolder.Replace('\\', '/').TrimEnd('/');
+            if (!Directory.Exists(ToAbsolutePath(targetFolder))) return;
+            var sourceName = Path.GetFileName(sourcePath);
+            if (string.IsNullOrEmpty(sourceName)) return;
+            var destination = targetFolder + "/" + sourceName;
+            if (string.Equals(sourcePath, destination, StringComparison.OrdinalIgnoreCase)) return;
+            if (File.Exists(ToAbsolutePath(destination)) || Directory.Exists(ToAbsolutePath(destination)))
+            {
+                Debug.LogWarning("UI Toolkit Patches: destination already exists: " + destination);
+                return;
+            }
+
+            var error = AssetDatabase.MoveAsset(sourcePath, destination);
+            if (!string.IsNullOrEmpty(error)) Debug.LogWarning("UI Toolkit Patches: " + error);
         }
 
         private void DrawExtensionCallbacks()
