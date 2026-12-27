@@ -26,8 +26,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         internal const string UnusedOverridesViewPopupTypeName = "UnityEditor.UnusedOverridesViewPopup";
         internal const string PopupWindowWithoutFocusTypeName = "UnityEditor.PopupWindowWithoutFocus";
         internal const string PopupLocationTypeName = "UnityEditor.PopupLocation";
-        private const string StyleSheetPath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
+        private const string StyleSheetGuid = "9c6ae0b59da12024bb53ef8a7471caa0";
 
         internal static readonly Type? WindowStylesType = ReflectionUtils.FindType(WindowStylesTypeName);
         internal static readonly Type? ComparisonViewStylesType = ReflectionUtils.FindType(ComparisonViewStylesTypeName);
@@ -851,12 +850,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (_dropdownStyleSheet == null && !_dropdownStyleWarningLogged)
             {
-                _dropdownStyleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
+                _dropdownStyleSheet = EditorUiAssets.LoadByGuid<StyleSheet>(StyleSheetGuid);
                 if (_dropdownStyleSheet == null)
                 {
                     _dropdownStyleWarningLogged = true;
                     Utils.LogWarning(nameof(PrefabOverridesReflection),
-                        $"stylesheet not found at {StyleSheetPath}");
+                        $"stylesheet not found for GUID {StyleSheetGuid}");
                 }
             }
 

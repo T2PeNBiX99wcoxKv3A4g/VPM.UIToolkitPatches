@@ -16,14 +16,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     /// </summary>
     internal sealed class PrefabOverridesMenuWindow : EditorWindow
     {
-        private const string StyleSheetPath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
-        private const string WindowTemplatePath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/UXML/PrefabOverridesMenuWindow.uxml";
-        private const string ItemTemplatePath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/UXML/PrefabOverridesMenuItem.uxml";
-        private const string SeparatorTemplatePath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/UXML/PrefabOverridesMenuSeparator.uxml";
+        private const string WindowTemplateGuid = "0e22cecb5cf5b5d4aab31144011eabdb";
+        private const string ItemTemplateGuid = "4d509aae630796746bb48ccc70ebe8eb";
+        private const string SeparatorTemplateGuid = "511a82b82f3bf744cbdf1c5020c18b16";
         private const float ItemHeight = 24f;
         private const float SeparatorHeight = 7f;
         private const float WindowPadding = 4f;
@@ -48,7 +43,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         }
 
         private static PrefabOverridesMenuWindow? _active;
-        private static StyleSheet? _styleSheet;
         private static VisualTreeAsset? _windowTemplate;
         private static VisualTreeAsset? _itemTemplate;
         private static VisualTreeAsset? _separatorTemplate;
@@ -151,7 +145,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var menuRoot = root.Q<VisualElement>("menu-root") ?? root;
             if (!EditorGUIUtility.isProSkin) menuRoot.AddToClassList("uitk-patches-prefab-menu-window--light");
             menuRoot.AddToClassList("uitk-patches-prefab-menu-window--entering");
-            ApplyStyleSheet(root);
             root.focusable = true;
             root.RegisterCallback<KeyDownEvent>(OnKeyDown);
 
@@ -288,35 +281,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             Close();
         }
 
-        private static void ApplyStyleSheet(VisualElement root)
+        private static VisualTreeAsset? LoadTemplate(string guid)
         {
-            if (_styleSheet == null)
-                _styleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
-            if (_styleSheet == null && !_assetWarningLogged)
-            {
-                _assetWarningLogged = true;
-                Utils.LogWarning(nameof(PrefabOverridesMenuWindow),
-                    $"stylesheet not found at {StyleSheetPath}");
-            }
-
-            if (_styleSheet != null && !root.styleSheets.Contains(_styleSheet))
-                root.styleSheets.Add(_styleSheet);
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            return string.IsNullOrEmpty(path)
+                ? null
+                : AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(path);
         }
 
         private static bool EnsureTemplates()
         {
-            if (_windowTemplate == null)
-                _windowTemplate = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(WindowTemplatePath);
-            if (_itemTemplate == null)
-                _itemTemplate = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ItemTemplatePath);
-            if (_separatorTemplate == null)
-                _separatorTemplate = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(SeparatorTemplatePath);
+            if (_windowTemplate == null) _windowTemplate = LoadTemplate(WindowTemplateGuid);
+            if (_itemTemplate == null) _itemTemplate = LoadTemplate(ItemTemplateGuid);
+            if (_separatorTemplate == null) _separatorTemplate = LoadTemplate(SeparatorTemplateGuid);
             if (_windowTemplate != null && _itemTemplate != null && _separatorTemplate != null) return true;
             if (!_assetWarningLogged)
             {
                 _assetWarningLogged = true;
                 Utils.LogWarning(nameof(PrefabOverridesMenuWindow),
-                    $"UXML templates not found under {WindowTemplatePath}");
+                    $"UXML templates not found for GUIDs {WindowTemplateGuid}, {ItemTemplateGuid}, {SeparatorTemplateGuid}");
             }
 
             return false;

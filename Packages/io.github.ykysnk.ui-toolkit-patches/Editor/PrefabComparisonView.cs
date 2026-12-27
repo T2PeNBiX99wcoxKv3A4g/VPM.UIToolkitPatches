@@ -38,8 +38,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     /// </summary>
     internal sealed class PrefabComparisonView : IDisposable
     {
-        private const string StyleSheetPath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/PrefabOverrides.uss";
+        private const string StyleSheetGuid = "9c6ae0b59da12024bb53ef8a7471caa0";
         private const string PreviewWidthPrefsKey =
             "io.github.ykysnk.ui-toolkit-patches.prefab-comparison-width";
         private const string PreviewSingleWidthRatioPrefsKey =
@@ -776,12 +775,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_styleSheet == null && !_styleWarningLogged)
             {
-                _styleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
+                _styleSheet = EditorUiAssets.LoadByGuid<StyleSheet>(StyleSheetGuid);
                 if (_styleSheet == null)
                 {
                     _styleWarningLogged = true;
                     Utils.LogWarning(nameof(PrefabComparisonView),
-                        $"stylesheet not found at {StyleSheetPath}");
+                        $"stylesheet not found for GUID {StyleSheetGuid}");
                 }
             }
 

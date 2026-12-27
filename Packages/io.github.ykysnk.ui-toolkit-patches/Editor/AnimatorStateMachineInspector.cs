@@ -20,8 +20,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     {
         private const string InspectorTypeName = "UnityEditor.Graphs.AnimationStateMachine.StateMachineInspector";
         private const string InternalEditorUtilityTypeName = "UnityEditorInternal.InternalEditorUtility";
-        private const string StyleSheetPath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/AnimatorStateMachineInspector.uss";
+        private const string StyleSheetGuid = "36372da33f794b538c9214f913bcf963";
 
         private static StyleSheet? _styleSheet;
         private static bool _styleWarningLogged;
@@ -257,11 +256,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_styleSheet == null && !_styleWarningLogged)
             {
-                _styleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
+                _styleSheet = EditorUiAssets.LoadByGuid<StyleSheet>(StyleSheetGuid);
                 if (_styleSheet == null)
                 {
                     _styleWarningLogged = true;
-                    Debug.LogWarning($"{nameof(AnimatorStateMachineInspector)}: stylesheet not found at {StyleSheetPath}");
+                    Debug.LogWarning($"{nameof(AnimatorStateMachineInspector)}: stylesheet not found for GUID {StyleSheetGuid}");
                 }
             }
 

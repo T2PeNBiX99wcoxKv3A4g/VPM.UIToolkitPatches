@@ -12,15 +12,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     /// </summary>
     internal static class PreferencesView
     {
-        private const string UxmlPath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/UXML/Preferences.uxml";
-
-        private const string StylePath =
-            "Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/Preferences.uss";
+        private const string UxmlGuid = "126d0a732c584f608ed5c96d32e87868";
 
         internal static void Build(VisualElement root)
         {
-            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
+            var uxmlPath = AssetDatabase.GUIDToAssetPath(UxmlGuid);
+            var uxml = string.IsNullOrEmpty(uxmlPath)
+                ? null
+                : AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(uxmlPath);
             if (uxml == null)
             {
                 root.Add(BasicEditor.CreateUxmlImportErrorUI());
@@ -30,9 +29,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var tree = uxml.CloneTree();
             tree.style.flexGrow = 1f;
             root.Add(tree);
-
-            var styleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StylePath);
-            if (styleSheet != null) tree.styleSheets.Add(styleSheet);
 
             tree.UILocalize(false);
 
