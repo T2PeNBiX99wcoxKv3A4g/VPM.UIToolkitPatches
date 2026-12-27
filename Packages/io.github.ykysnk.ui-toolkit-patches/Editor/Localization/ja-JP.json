@@ -36,7 +36,7 @@
   "label.preferences.fix_unity_search_folder_score": "Unity Search のフォルダエラーを修正",
   "label.preferences.fix_unity_search_folder_score:tooltip": "ファイル名が空になるフォルダパス（末尾が '/' のパスなど）をフィルターのみのクエリが採点する際に、Unity Search が IndexOutOfRangeException を投げる問題を修正します。フィルターのみの検索で 'Failed to get fetch Project provider items' や結果欠落が発生するのを防ぎます。",
   "label.preferences.rewrite_project_browser": "Project ブラウザを書き換え（試験版）",
-  "label.preferences.rewrite_project_browser:tooltip": "ネイティブの Project ウィンドウと projectWindowItemOnGUI/projectWindowItemInstanceOnGUI 拡張コールバックを維持したまま、Project ウィンドウの内容を実験的な UI Toolkit ビューに置き換えます。試験版ではドラッグ＆ドロップ、名前変更、コンテキストメニュー、プロジェクト全体の検索は未対応です。オフにするとネイティブの Project ウィンドウに戻ります。",
+  "label.preferences.rewrite_project_browser:tooltip": "ネイティブの Project ウィンドウ、ツールバー拡張、projectWindowItemOnGUI/projectWindowItemInstanceOnGUI コールバックを維持したまま、Project ウィンドウの内容を UI Toolkit ビューに置き換えます。作成メニュー、高度な Search ウィンドウを開く検索、型／ラベル／インポートログのフィルター、保存済み検索、非表示パッケージの切り替え、サイズ変更とスクロールバー付きのフォルダツリー、パンくずバー、下部のパスとアイコンサイズスライダー、ネイティブの Assets コンテキストメニューに対応します。ドラッグ＆ドロップとインライン名前変更は未実装です。オフにするとネイティブの Project ウィンドウに戻ります。",
   "label.language": "言語",
   "label.language:tooltip": "エディターで表示言語を変更します。",
   "label.prefab_overrides.context_menu.select_in_scene": "シーンで選択",

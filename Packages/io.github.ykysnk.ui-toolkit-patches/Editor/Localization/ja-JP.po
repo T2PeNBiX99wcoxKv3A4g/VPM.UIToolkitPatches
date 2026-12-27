@@ -118,7 +118,7 @@ msgid "label.preferences.rewrite_project_browser"
 msgstr "Project ブラウザを書き換え（試験版）"
 
 msgid "label.preferences.rewrite_project_browser:tooltip"
-msgstr "ネイティブの Project ウィンドウと projectWindowItemOnGUI/projectWindowItemInstanceOnGUI 拡張コールバックを維持したまま、Project ウィンドウの内容を実験的な UI Toolkit ビューに置き換えます。試験版ではドラッグ＆ドロップ、名前変更、コンテキストメニュー、プロジェクト全体の検索は未対応です。オフにするとネイティブの Project ウィンドウに戻ります。"
+msgstr "ネイティブの Project ウィンドウ、ツールバー拡張、projectWindowItemOnGUI/projectWindowItemInstanceOnGUI コールバックを維持したまま、Project ウィンドウの内容を UI Toolkit ビューに置き換えます。作成メニュー、高度な Search ウィンドウを開く検索、型／ラベル／インポートログのフィルター、保存済み検索、非表示パッケージの切り替え、サイズ変更とスクロールバー付きのフォルダツリー、パンくずバー、下部のパスとアイコンサイズスライダー、ネイティブの Assets コンテキストメニューに対応します。ドラッグ＆ドロップとインライン名前変更は未実装です。オフにするとネイティブの Project ウィンドウに戻ります。"
 
 msgid "label.language"
 msgstr "言語"

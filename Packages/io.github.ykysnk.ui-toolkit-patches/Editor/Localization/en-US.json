@@ -36,7 +36,7 @@
   "label.preferences.fix_unity_search_folder_score": "Fix Unity Search Folder Error",
   "label.preferences.fix_unity_search_folder_score:tooltip": "Fix Unity Search throwing IndexOutOfRangeException when a filter-only query scores a folder path whose file name is empty (for example paths ending with '/'). This prevents 'Failed to get fetch Project provider items' and missing results in filter-only searches.",
   "label.preferences.rewrite_project_browser": "Rewrite Project Browser (Trial)",
-  "label.preferences.rewrite_project_browser:tooltip": "Replace Unity's IMGUI Project window content with an experimental UI Toolkit view while keeping the native Project window and projectWindowItemOnGUI/projectWindowItemInstanceOnGUI extension callbacks working. The trial omits drag and drop, rename, context menus, and project-wide search; turn off to restore the native Project window.",
+  "label.preferences.rewrite_project_browser:tooltip": "Replace Unity's IMGUI Project window content with a UI Toolkit view while keeping the native Project window, toolbar extensions, and projectWindowItemOnGUI/projectWindowItemInstanceOnGUI callbacks working. Includes Create menu, search with advanced Search window entry, type/label/import-log filters, saved searches, hidden package toggle, folder tree with resizing and scrollbars, breadcrumb bar, bottom path and icon size slider, and the native Assets context menu. Drag and drop and inline rename are still not implemented; turn off to restore the native Project window.",
   "label.language": "Language",
   "label.language:tooltip": "Change your target language in the editor.",
   "label.prefab_overrides.context_menu.select_in_scene": "Select in Scene",

@@ -89,13 +89,16 @@ Performance and memory options (all disabled by default):
 - **Fix Unity Search Folder Error** (default off): fixes Unity's `AssetProvider.ComputeSearchDocumentScore` throwing
   `IndexOutOfRangeException` on folder paths that end with `/` during filter-only queries; leaves the folder's score
   unchanged instead and prevents `Failed to get fetch Project provider items` from aborting the Project results.
-- **Rewrite Project Browser (Trial)** (default off): replaces the Project window's IMGUI content with an experimental
-  UI Toolkit view (folder tree, asset list, current-folder name filter, selection and open). The native Project window
-  stays the host, so focus, layout, and the Project tab keep working, and UI Toolkit toolbar extensions attached to the
-  Project window remain visible. Extension callbacks (`EditorApplication.projectWindowItemOnGUI` and
-  `projectWindowItemInstanceOnGUI`) are invoked through an IMGUIContainer overlay with matching item rects, so plugin
-  overlays still draw. Trial limitations: no drag and drop, rename, context menus, project-wide search, or icon-grid
-  view; turn off to restore the native Project window.
+- **Rewrite Project Browser (Trial)** (default off): replaces the Project window's IMGUI content with a UI Toolkit
+  view while keeping the native Project window as the host, so focus, layout, the Project tab, and UI Toolkit toolbar
+  extensions attached to the Project window keep working. Includes the Create (+) menu, project search plus the
+  advanced Search window jump button, type/label/import-log filter menus, Save search, hidden packages visibility
+  toggle with the hidden package count, resizable two-column folder tree with horizontal/vertical scrollbars,
+  breadcrumb bar, asset list with selection and open, empty-folder hint, bottom selected-path bar with icon-size
+  slider, and Unity's native `Assets/` context menu for rows, the folder tree and empty areas. Extension callbacks
+  (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
+  IMGUIContainer overlay with matching item rects, so plugin overlays still draw. Trial limitations: drag and drop and
+  inline rename are not implemented yet; turn off to restore the native Project window.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped

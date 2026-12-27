@@ -188,7 +188,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_project_browser:tooltip
-    translate: "Replace Unity's IMGUI Project window content with an experimental UI Toolkit view while keeping the native Project window and projectWindowItemOnGUI/projectWindowItemInstanceOnGUI extension callbacks working. The trial omits drag and drop, rename, context menus, and project-wide search; turn off to restore the native Project window."
+    translate: "Replace Unity's IMGUI Project window content with a UI Toolkit view while keeping the native Project window, toolbar extensions, and projectWindowItemOnGUI/projectWindowItemInstanceOnGUI callbacks working. Includes Create menu, search with advanced Search window entry, type/label/import-log filters, saved searches, hidden package toggle, folder tree with resizing and scrollbars, breadcrumb bar, bottom path and icon size slider, and the native Assets context menu. Drag and drop and inline rename are still not implemented; turn off to restore the native Project window."
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
