@@ -6,6 +6,7 @@ using System.Linq;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using io.github.ykysnk.utils.NonUdon.ReflectionDelegate;
+using io.github.ykysnk.UIToolkitPatches.Editor.Patches;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -2769,7 +2770,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            var treeEntries = new List<(string Guid, int InstanceId, bool IsSubAsset, Rect WorldRect)>();
+            var treeEntries = new List<(string Guid, int InstanceId, bool IsSubAsset, Rect WorldRect, float LocationEndX)>();
             foreach (var pair in _assetTreeVisibleEntries)
             {
                 var row = pair.Key;
@@ -2779,7 +2780,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var rowRect = row.worldBound;
                 if (rowRect.width < 1f || rowRect.height < 1f) continue;
                 if (rowRect.yMax < viewRect.yMin || rowRect.yMin > viewRect.yMax) continue;
-                treeEntries.Add((entry.Guid, entry.InstanceId, entry.IsSubAsset, rowRect));
+                var locationEndX = 0f;
+                if (IsSearching && !entry.IsSubAsset && !string.IsNullOrEmpty(entry.Location) &&
+                    row.ElementAt(2) is VisualElement locationLabel)
+                    locationEndX = locationLabel.worldBound.xMax - overlayRect.x;
+                treeEntries.Add((entry.Guid, entry.InstanceId, entry.IsSubAsset, rowRect, locationEndX));
             }
 
             treeEntries.Sort((left, right) => left.WorldRect.y.CompareTo(right.WorldRect.y));
@@ -2792,8 +2797,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     Mathf.Max(1f, rightEdge - callbackX), entry.WorldRect.height);
                 if (localRect.width < 1f || localRect.height < 1f) continue;
                 if (localRect.yMax < 0f || localRect.yMin > overlayRect.height) continue;
-                onItem?.Invoke(entry.Guid, localRect);
-                onInstance?.Invoke(entry.InstanceId, localRect);
+                SearchResultBadgeLayout.SetLocationEndX(entry.LocationEndX);
+                try
+                {
+                    onItem?.Invoke(entry.Guid, localRect);
+                    onInstance?.Invoke(entry.InstanceId, localRect);
+                }
+                finally
+                {
+                    SearchResultBadgeLayout.Clear();
+                }
             }
         }
 

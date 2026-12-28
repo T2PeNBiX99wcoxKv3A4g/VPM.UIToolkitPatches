@@ -120,7 +120,9 @@ Performance and memory options (all disabled by default):
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
   IMGUIContainer overlay with matching native indentation rects, including subasset rows, so plugin overlays such as
   EditorToolbox's hierarchy lines and prefab badges still draw. Right-click context menus are queued until after a
-  repaint so the clicked row is visibly highlighted before the native menu opens. lilEditorToolbox's alternating project background
+  repaint so the clicked row is visibly highlighted before the native menu opens. In search results, lilEditorToolbox's
+  material/prefab badges (render queue, shader, variant, prefab type) are shifted to start after the full asset location
+  instead of overlapping it. lilEditorToolbox's alternating project background
   component is skipped while the rewrite is active because the TreeView and grid rows draw their own stable
   alternating stripes. Trial limitations: OS file drag-in and inline rename are not implemented yet; turn off to
   restore the native Project window.

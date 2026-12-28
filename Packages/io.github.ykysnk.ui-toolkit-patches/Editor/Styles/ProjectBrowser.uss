@@ -16,7 +16,7 @@
 .utkp-pb-hidden-icon { left: 3px; top: 2px; }
 .utkp-pb-hidden-label { position: absolute; left: 20px; top: 1px; color: rgb(210, 210, 210); font-size: 11px; }
 .utkp-pb-search-box { width: 300px; height: 16px; margin-top: 2px; margin-bottom: 2px; flex-direction: row; align-items: center; overflow: hidden; background-color: rgb(42, 42, 42); border-width: 1px; border-color: rgb(34, 34, 34); border-radius: 4px; }
-.utkp-pb-search-icon { width: 12px; height: 12px; margin-left: 5px; margin-right: 2px; }
+.utkp-pb-search-icon { width: 14px; height: 14px; margin-left: 5px; margin-right: 2px; }
 .utkp-pb-search-field { flex-grow: 1; flex-shrink: 1; height: 14px; margin: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .utkp-pb-search-field .unity-text-field__input { background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; margin: 0; padding-left: 2px; padding-right: 2px; }
 .utkp-pb-embedded-button { width: 22px; height: 16px; margin: 0; padding: 0; border-width: 0; border-left-width: 1px; border-left-color: rgb(34, 34, 34); background-color: rgba(0,0,0,0); border-radius: 0; }
