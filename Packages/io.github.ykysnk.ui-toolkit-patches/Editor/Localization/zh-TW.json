@@ -119,5 +119,15 @@
   "unity:console.editor": "Editor",
   "unity:preferences.console": "Console",
   "label.console.settings_tooltip": "Console 設定",
-  "unity:console.settings": "Settings"
+  "unity:console.settings": "Settings",
+  "label.preferences.console_sync_with_unity": "與 Unity Console 設定同步",
+  "label.preferences.console_sync_with_unity:tooltip": "開啟後 Console 選項會讀取並修改 Unity 原生 Console 設定；關閉後使用本套件自己的設定。",
+  "label.preferences.console_max_lines": "日誌行數",
+  "label.preferences.console_max_lines:tooltip": "每個 Console 日誌區塊顯示的行數（1-10）。",
+  "unity:console.show_timestamp": "Show Timestamp",
+  "unity:console.strip_callstack": "Strip logging callstack",
+  "unity:console.monospace": "Use Monospace font",
+  "unity:console.clear_on_play": "Clear on Play",
+  "unity:console.clear_on_build": "Clear on Build",
+  "unity:console.clear_on_recompile": "Clear on Recompile"
 }

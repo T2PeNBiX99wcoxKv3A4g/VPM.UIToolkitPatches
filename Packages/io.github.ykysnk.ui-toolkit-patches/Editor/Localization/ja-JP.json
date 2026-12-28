@@ -119,5 +119,15 @@
   "unity:console.editor": "Editor",
   "unity:preferences.console": "Console",
   "label.console.settings_tooltip": "Console 設定",
-  "unity:console.settings": "Settings"
+  "unity:console.settings": "Settings",
+  "label.preferences.console_sync_with_unity": "Unity の Console 設定と同期",
+  "label.preferences.console_sync_with_unity:tooltip": "有効にすると Console の設定は Unity ネイティブの Console 設定に従い、変更もネイティブ設定に書き込まれます。無効にするとこのパッケージ独自の値を使用します。",
+  "label.preferences.console_max_lines": "ログの行数",
+  "label.preferences.console_max_lines:tooltip": "Console の各ログブロックに表示する行数（1～10）。",
+  "unity:console.show_timestamp": "Show Timestamp",
+  "unity:console.strip_callstack": "Strip logging callstack",
+  "unity:console.monospace": "Use Monospace font",
+  "unity:console.clear_on_play": "Clear on Play",
+  "unity:console.clear_on_build": "Clear on Build",
+  "unity:console.clear_on_recompile": "Clear on Recompile"
 }

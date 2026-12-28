@@ -368,3 +368,33 @@ msgstr "Console settings"
 
 msgid "unity:console.settings"
 msgstr "Settings"
+
+msgid "label.preferences.console_sync_with_unity"
+msgstr "Sync with Unity Console Settings"
+
+msgid "label.preferences.console_sync_with_unity:tooltip"
+msgstr "When enabled, Console options follow and edit Unity's native Console settings; when disabled, this package keeps its own values."
+
+msgid "label.preferences.console_max_lines"
+msgstr "Log Entry Lines"
+
+msgid "label.preferences.console_max_lines:tooltip"
+msgstr "Number of lines shown in each Console log block (1-10)."
+
+msgid "unity:console.show_timestamp"
+msgstr "Show Timestamp"
+
+msgid "unity:console.strip_callstack"
+msgstr "Strip logging callstack"
+
+msgid "unity:console.monospace"
+msgstr "Use Monospace font"
+
+msgid "unity:console.clear_on_play"
+msgstr "Clear on Play"
+
+msgid "unity:console.clear_on_build"
+msgstr "Clear on Build"
+
+msgid "unity:console.clear_on_recompile"
+msgstr "Clear on Recompile"

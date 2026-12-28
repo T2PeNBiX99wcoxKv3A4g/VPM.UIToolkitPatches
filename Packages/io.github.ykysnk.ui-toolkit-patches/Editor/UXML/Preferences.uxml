@@ -89,6 +89,38 @@
                         <ui:Toggle name="rewriteConsole" text="label.preferences.rewrite_console" class="utkp-toggle"/>
                         <ui:Label text="label.preferences.rewrite_console:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="consoleSyncWithUnity" text="label.preferences.console_sync_with_unity" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.console_sync_with_unity:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="consoleOptions" class="utkp-subcard">
+                        <ui:VisualElement class="utkp-row">
+                            <ui:Toggle name="consoleCollapse" text="unity:console.collapse" class="utkp-toggle"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="utkp-row">
+                            <ui:Toggle name="consoleShowTimestamp" text="unity:console.show_timestamp" class="utkp-toggle"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="utkp-row">
+                            <ui:Toggle name="consoleStripCallstack" text="unity:console.strip_callstack" class="utkp-toggle"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="utkp-row">
+                            <ui:Toggle name="consoleMonospace" text="unity:console.monospace" class="utkp-toggle"/>
+                        </ui:VisualElement>
+                        <ui:SliderInt name="consoleMaxLines" label="label.preferences.console_max_lines" low-value="1" high-value="10" show-input-field="true" class="utkp-slider"/>
+                        <ui:Label text="label.preferences.console_max_lines:tooltip" class="utkp-hint"/>
+                        <ui:VisualElement class="utkp-row">
+                            <ui:Toggle name="consoleClearOnPlay" text="unity:console.clear_on_play" class="utkp-toggle"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="utkp-row">
+                            <ui:Toggle name="consoleClearOnBuild" text="unity:console.clear_on_build" class="utkp-toggle"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="utkp-row">
+                            <ui:Toggle name="consoleClearOnRecompile" text="unity:console.clear_on_recompile" class="utkp-toggle"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="utkp-row">
+                            <ui:Toggle name="consoleErrorPause" text="unity:console.error_pause" class="utkp-toggle"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 

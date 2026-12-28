@@ -54,8 +54,10 @@ disabling one returns Unity's native IMGUI view. A dedicated Project Browser sec
 Show File Suffix (on by default) and the project row appearance options (all on by default): Alternating Row
 Backgrounds, Folder & Subasset Hierarchy Lines, Folder Content Overlay, Custom Icon Overlays, Asset Marker Colors,
 Unitypackage Import Highlight, Prefab Info Badges, Material Variant Badge, Material Render Queue Badge and Material
-Shader Badge. A separate Console section contains the Rewrite Console Window toggle. A Project & Search Tools section
-groups the picker, previewer and Unity Search options. Sliders
+Shader Badge. A separate Console section contains the Rewrite Console Window toggle and the Console options (Sync
+with Unity Console Settings, Collapse, Show Timestamp, Strip logging callstack, Use Monospace font, Log Entry Lines,
+Clear on Play/Build/Recompile and Error Pause). A Project & Search Tools section groups the picker, previewer and
+Unity Search options. Sliders
 for cleanup and update-rate settings disable themselves while their toggle is off.
 
 Performance and memory options (all disabled by default):
@@ -147,18 +149,24 @@ Performance and memory options (all disabled by default):
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
   `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions.
 - **Rewrite Console Window (Trial)** (default off): replaces Unity's native Console window content with a UI Toolkit
-  view while keeping the native Console window, tab and log store. It uses Unity's own `LogEntries` data while storing
-  its own Console options in EditorPrefs independently from Unity's native Console flags (native flags are restored
-  when the view closes). The toolbar carries Clear with a dropdown (Clear on Play, Clear on Build, Clear on Recompile),
-  Collapse, Error Pause, the native Editor / player connection dropdown, a Settings menu, a search field and clickable
-  info/warning/error counters. The Settings menu contains Collapse, Show Timestamp, Strip logging callstack, Use
-  Monospace font, Log Entry/1-10 Lines (the per-block line limit, default 4 lines) and the native Stack Trace Logging
-  submenu. Log blocks in the scrolling list show the native icon, a duplicate count bubble when Collapse is active and
-  up to the configured number of single-line clipped message/stack lines. The resizable bottom detail panel shows the
-  full selected log with wrap and clickable file-path hyperlinks (compiler messages and stack frames open at the
-  recorded line); hyperlinks are only present in the detail panel. Single-clicking a log block selects it and, when the
-  log was created with an object context, selects and pings that object; if there is no context it only selects the
-  block. Double-clicking a log block opens its source file. Turn off to restore the native Console window.
+  view while keeping the native Console window, tab and log store. Console options are stored in EditorPrefs
+  independently from Unity's native Console settings; enabling Sync with Unity Console Settings makes the options
+  read from and write to Unity's native flags and `ConsoleWindowLogLineCount` instead, and independent overrides are
+  restored when the view closes. The toolbar carries Clear with a dropdown (Clear on Play, Clear on Build, Clear on
+  Recompile), Collapse, Error Pause, the native Editor / player connection dropdown, a Settings menu, a search field
+  and clickable info/warning/error counters. The Settings menu and the Preferences Console section expose the same
+  options: Sync with Unity Console Settings, Collapse, Show Timestamp, Strip logging callstack, Use Monospace font,
+  Log Entry/1-10 Lines (the per-block line limit, default 4 lines), Clear on Play/Build/Recompile, Error Pause and the
+  native Stack Trace Logging submenu. Log blocks in the scrolling list show the native icon, a duplicate count bubble
+  when Collapse is active and up to the configured number of single-line clipped message/stack lines. Log order is
+  chronological by latest occurrence: whenever a new log arrives, including an identical duplicate, its entry moves to
+  the bottom and its timestamp updates, whether Collapse is on or off. The resizable bottom detail panel shows the full
+  selected log with wrap and clickable file-path hyperlinks (compiler messages and stack frames open at the recorded
+  line); hyperlinks are only present in the detail panel. Single-clicking a log block selects it and, when the log was
+  created with an object context, selects and pings that object; if there is no context it only selects the block.
+  Double-clicking a log block opens its source file. Strip logging callstack does not delete hidden frames: methods
+  marked with `HideInCallstack` or `StackTraceHidden` are moved after the visible callstack so the real call site stays
+  first while hidden frames remain available at the end. Turn off to restore the native Console window.
 - **Project Browser appearance options** (all on by default): **Alternating Row Backgrounds** shades alternate rows
   in the folder tree and asset list/grid; **Folder & Subasset Hierarchy Lines** draws UI Toolkit guide lines between
   folders and subassets; **Folder Content Overlay** overlays a small icon of the dominant file type on folder icons;

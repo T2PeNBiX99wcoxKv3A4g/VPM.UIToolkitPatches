@@ -368,3 +368,33 @@ msgstr "Console 設定"
 
 msgid "unity:console.settings"
 msgstr "Settings"
+
+msgid "label.preferences.console_sync_with_unity"
+msgstr "與 Unity Console 設定同步"
+
+msgid "label.preferences.console_sync_with_unity:tooltip"
+msgstr "開啟後 Console 選項會讀取並修改 Unity 原生 Console 設定；關閉後使用本套件自己的設定。"
+
+msgid "label.preferences.console_max_lines"
+msgstr "日誌行數"
+
+msgid "label.preferences.console_max_lines:tooltip"
+msgstr "每個 Console 日誌區塊顯示的行數（1-10）。"
+
+msgid "unity:console.show_timestamp"
+msgstr "Show Timestamp"
+
+msgid "unity:console.strip_callstack"
+msgstr "Strip logging callstack"
+
+msgid "unity:console.monospace"
+msgstr "Use Monospace font"
+
+msgid "unity:console.clear_on_play"
+msgstr "Clear on Play"
+
+msgid "unity:console.clear_on_build"
+msgstr "Clear on Build"
+
+msgid "unity:console.clear_on_recompile"
+msgstr "Clear on Recompile"

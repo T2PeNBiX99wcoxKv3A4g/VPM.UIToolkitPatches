@@ -602,5 +602,55 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.console_sync_with_unity
+    translate: "与 Unity Console 设置同步"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.console_sync_with_unity:tooltip
+    translate: "开启后 Console 选项会读取并修改 Unity 原生 Console 设置；关闭后使用本包自己的设置。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.console_max_lines
+    translate: "日志行数"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.console_max_lines:tooltip
+    translate: "每个 Console 日志块显示的行数（1-10）。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.show_timestamp
+    translate: "Show Timestamp"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.strip_callstack
+    translate: "Strip logging callstack"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.monospace
+    translate: "Use Monospace font"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.clear_on_play
+    translate: "Clear on Play"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.clear_on_build
+    translate: "Clear on Build"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.clear_on_recompile
+    translate: "Clear on Recompile"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 8853028e56d1c5847bd3abd0ce788e1f, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 6b1a6d83871ac4049996ae9372a9c2f8, type: 3}

@@ -2,6 +2,7 @@ using System;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.UIToolkitPatches.Editor
@@ -147,6 +148,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "rewriteConsole",
                 UiToolkitPatchesPreferences.RewriteConsole,
                 value => UiToolkitPatchesPreferences.RewriteConsole = value);
+            BindConsoleOptions(tree);
 
             var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
             var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;
@@ -197,6 +199,72 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "optimizeLilEditorToolboxPolygonCounter",
                 UiToolkitPatchesPreferences.OptimizeLilEditorToolboxPolygonCounter,
                 value => UiToolkitPatchesPreferences.OptimizeLilEditorToolboxPolygonCounter = value);
+        }
+
+        private static void BindConsoleOptions(VisualElement tree)
+        {
+            var syncToggle = tree.Q<Toggle>("consoleSyncWithUnity");
+            var collapseToggle = tree.Q<Toggle>("consoleCollapse");
+            var timestampToggle = tree.Q<Toggle>("consoleShowTimestamp");
+            var stripToggle = tree.Q<Toggle>("consoleStripCallstack");
+            var monoToggle = tree.Q<Toggle>("consoleMonospace");
+            var maxLinesSlider = tree.Q<SliderInt>("consoleMaxLines");
+            var clearPlayToggle = tree.Q<Toggle>("consoleClearOnPlay");
+            var clearBuildToggle = tree.Q<Toggle>("consoleClearOnBuild");
+            var clearRecompileToggle = tree.Q<Toggle>("consoleClearOnRecompile");
+            var errorPauseToggle = tree.Q<Toggle>("consoleErrorPause");
+
+            void Refresh()
+            {
+                syncToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.SyncWithUnity);
+                collapseToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.Collapse);
+                timestampToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ShowTimestamp);
+                stripToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.StripCallstack);
+                monoToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.Monospace);
+                maxLinesSlider?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.MaxLines);
+                clearPlayToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ClearOnPlay);
+                clearBuildToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ClearOnBuild);
+                clearRecompileToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ClearOnRecompile);
+                errorPauseToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ErrorPause);
+            }
+
+            Refresh();
+            if (syncToggle != null)
+            {
+                syncToggle.RegisterValueChangedCallback(evt =>
+                {
+                    ConsoleRewriteView.ConsoleOptions.SyncWithUnity = evt.newValue;
+                    Refresh();
+                });
+            }
+
+            if (collapseToggle != null)
+                collapseToggle.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.Collapse = evt.newValue);
+            if (timestampToggle != null)
+                timestampToggle.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.ShowTimestamp = evt.newValue);
+            if (stripToggle != null)
+                stripToggle.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.StripCallstack = evt.newValue);
+            if (monoToggle != null)
+                monoToggle.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.Monospace = evt.newValue);
+            if (maxLinesSlider != null)
+                maxLinesSlider.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.MaxLines = Mathf.RoundToInt(evt.newValue));
+            if (clearPlayToggle != null)
+                clearPlayToggle.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.ClearOnPlay = evt.newValue);
+            if (clearBuildToggle != null)
+                clearBuildToggle.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.ClearOnBuild = evt.newValue);
+            if (clearRecompileToggle != null)
+                clearRecompileToggle.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.ClearOnRecompile = evt.newValue);
+            if (errorPauseToggle != null)
+                errorPauseToggle.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.ErrorPause = evt.newValue);
         }
 
         private static void BindToggle(VisualElement tree, string name, bool initialValue, Action<bool> setter)

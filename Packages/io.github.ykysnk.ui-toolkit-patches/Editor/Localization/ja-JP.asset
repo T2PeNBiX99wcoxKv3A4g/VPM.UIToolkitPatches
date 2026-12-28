@@ -602,5 +602,55 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.console_sync_with_unity
+    translate: "Unity の Console 設定と同期"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.console_sync_with_unity:tooltip
+    translate: "有効にすると Console の設定は Unity ネイティブの Console 設定に従い、変更もネイティブ設定に書き込まれます。無効にするとこのパッケージ独自の値を使用します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.console_max_lines
+    translate: "ログの行数"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.console_max_lines:tooltip
+    translate: "Console の各ログブロックに表示する行数（1～10）。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.show_timestamp
+    translate: "Show Timestamp"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.strip_callstack
+    translate: "Strip logging callstack"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.monospace
+    translate: "Use Monospace font"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.clear_on_play
+    translate: "Clear on Play"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.clear_on_build
+    translate: "Clear on Build"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.clear_on_recompile
+    translate: "Clear on Recompile"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 15ef9cab57fc1734b8da7073c4d74c00, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 040f23fe5fe70c347bb1a6947f2cce66, type: 3}

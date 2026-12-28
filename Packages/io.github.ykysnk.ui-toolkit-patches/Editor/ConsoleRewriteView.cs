@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -116,82 +118,203 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static readonly Regex GenericFileRegex = new(
             @"(?<path>(?:Assets|Packages|Library|\.{0,2}[\\/])[^\s:()]+?\.(?:cs|js|boo|uxml|uss|shader|hlsl|cginc|compute)):(?<line>\d+)",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex TimestampPrefixRegex = new(
+            @"^\[(?<time>\d{1,2}:\d{2}:\d{2})\]\s?",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-        /// <summary>Independent Console options stored per user in EditorPrefs.</summary>
-        private static class ConsoleOptions
+        private static List<(string TypeName, string MethodName)>? _hiddenFrameMatchers;
+
+        /// <summary>
+        ///     Console options stored per user in EditorPrefs, or read from / written to Unity's native Console
+        ///     flags and settings when sync with Unity is enabled.
+        /// </summary>
+        internal static class ConsoleOptions
         {
             private const string Prefix = "io.github.ykysnk.ui-toolkit-patches.console.";
+            private const string NativeLogLineCountKey = "ConsoleWindowLogLineCount";
+
+            internal static bool SyncWithUnity
+            {
+                get => EditorPrefs.GetBool(Prefix + "sync-with-unity", false);
+                set
+                {
+                    if (SyncWithUnity == value) return;
+                    EditorPrefs.SetBool(Prefix + "sync-with-unity", value);
+                    NotifyOptionsChanged();
+                }
+            }
+
+            private static bool NativeFlag(int flag) => GetNativeConsoleFlag(flag);
+
+            private static void SetNative(int flag, bool value) => SetNativeConsoleFlag(flag, value);
 
             internal static bool Collapse
             {
-                get => EditorPrefs.GetBool(Prefix + "collapse", true);
-                set => EditorPrefs.SetBool(Prefix + "collapse", value);
+                get => SyncWithUnity ? NativeFlag(CollapseFlag) : EditorPrefs.GetBool(Prefix + "collapse", true);
+                set
+                {
+                    if (value == Collapse) return;
+                    if (SyncWithUnity) SetNative(CollapseFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "collapse", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static int MaxLines
             {
-                get => Mathf.Clamp(EditorPrefs.GetInt(Prefix + "max-lines", 4), 1, 10);
-                set => EditorPrefs.SetInt(Prefix + "max-lines", Mathf.Clamp(value, 1, 10));
+                get => Mathf.Clamp(SyncWithUnity
+                    ? EditorPrefs.GetInt(NativeLogLineCountKey, 4)
+                    : EditorPrefs.GetInt(Prefix + "max-lines", 4), 1, 10);
+                set
+                {
+                    value = Mathf.Clamp(value, 1, 10);
+                    if (value == MaxLines) return;
+                    if (SyncWithUnity) EditorPrefs.SetInt(NativeLogLineCountKey, value);
+                    else EditorPrefs.SetInt(Prefix + "max-lines", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool ShowTimestamp
             {
-                get => EditorPrefs.GetBool(Prefix + "show-timestamp", true);
-                set => EditorPrefs.SetBool(Prefix + "show-timestamp", value);
+                get => SyncWithUnity ? NativeFlag(ShowTimestampFlag) : EditorPrefs.GetBool(Prefix + "show-timestamp", true);
+                set
+                {
+                    if (value == ShowTimestamp) return;
+                    if (SyncWithUnity) SetNative(ShowTimestampFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "show-timestamp", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool StripCallstack
             {
-                get => EditorPrefs.GetBool(Prefix + "strip-callstack", false);
-                set => EditorPrefs.SetBool(Prefix + "strip-callstack", value);
+                get => SyncWithUnity
+                    ? NativeFlag(StripLoggingCallstackFlag)
+                    : EditorPrefs.GetBool(Prefix + "strip-callstack", false);
+                set
+                {
+                    if (value == StripCallstack) return;
+                    if (SyncWithUnity) SetNative(StripLoggingCallstackFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "strip-callstack", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool Monospace
             {
-                get => EditorPrefs.GetBool(Prefix + "monospace", false);
-                set => EditorPrefs.SetBool(Prefix + "monospace", value);
+                get => SyncWithUnity ? NativeFlag(UseMonospaceFontFlag) : EditorPrefs.GetBool(Prefix + "monospace", false);
+                set
+                {
+                    if (value == Monospace) return;
+                    if (SyncWithUnity) SetNative(UseMonospaceFontFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "monospace", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool ClearOnPlay
             {
-                get => EditorPrefs.GetBool(Prefix + "clear-on-play", true);
-                set => EditorPrefs.SetBool(Prefix + "clear-on-play", value);
+                get => SyncWithUnity ? NativeFlag(ClearOnPlayFlag) : EditorPrefs.GetBool(Prefix + "clear-on-play", true);
+                set
+                {
+                    if (value == ClearOnPlay) return;
+                    if (SyncWithUnity) SetNative(ClearOnPlayFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "clear-on-play", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool ClearOnBuild
             {
-                get => EditorPrefs.GetBool(Prefix + "clear-on-build", true);
-                set => EditorPrefs.SetBool(Prefix + "clear-on-build", value);
+                get => SyncWithUnity ? NativeFlag(ClearOnBuildFlag) : EditorPrefs.GetBool(Prefix + "clear-on-build", true);
+                set
+                {
+                    if (value == ClearOnBuild) return;
+                    if (SyncWithUnity) SetNative(ClearOnBuildFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "clear-on-build", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool ClearOnRecompile
             {
-                get => EditorPrefs.GetBool(Prefix + "clear-on-recompile", true);
-                set => EditorPrefs.SetBool(Prefix + "clear-on-recompile", value);
+                get => SyncWithUnity
+                    ? NativeFlag(ClearOnRecompileFlag)
+                    : EditorPrefs.GetBool(Prefix + "clear-on-recompile", true);
+                set
+                {
+                    if (value == ClearOnRecompile) return;
+                    if (SyncWithUnity) SetNative(ClearOnRecompileFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "clear-on-recompile", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool ErrorPause
             {
-                get => EditorPrefs.GetBool(Prefix + "error-pause", false);
-                set => EditorPrefs.SetBool(Prefix + "error-pause", value);
+                get => SyncWithUnity
+                    ? (GetConsoleErrorPause != null ? GetConsoleErrorPause() : NativeFlag(ErrorPauseFlag))
+                    : EditorPrefs.GetBool(Prefix + "error-pause", false);
+                set
+                {
+                    if (value == ErrorPause) return;
+                    if (SyncWithUnity)
+                    {
+                        try
+                        {
+                            SetConsoleErrorPause?.Invoke(value);
+                        }
+                        catch (Exception)
+                        {
+                            // Error pause can be unavailable outside play mode.
+                        }
+                    }
+                    else
+                    {
+                        EditorPrefs.SetBool(Prefix + "error-pause", value);
+                    }
+
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool LogLevelLog
             {
-                get => EditorPrefs.GetBool(Prefix + "log-level-log", true);
-                set => EditorPrefs.SetBool(Prefix + "log-level-log", value);
+                get => SyncWithUnity ? NativeFlag(LogLevelLogFlag) : EditorPrefs.GetBool(Prefix + "log-level-log", true);
+                set
+                {
+                    if (value == LogLevelLog) return;
+                    if (SyncWithUnity) SetNative(LogLevelLogFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "log-level-log", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool LogLevelWarning
             {
-                get => EditorPrefs.GetBool(Prefix + "log-level-warning", true);
-                set => EditorPrefs.SetBool(Prefix + "log-level-warning", value);
+                get => SyncWithUnity
+                    ? NativeFlag(LogLevelWarningFlag)
+                    : EditorPrefs.GetBool(Prefix + "log-level-warning", true);
+                set
+                {
+                    if (value == LogLevelWarning) return;
+                    if (SyncWithUnity) SetNative(LogLevelWarningFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "log-level-warning", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static bool LogLevelError
             {
-                get => EditorPrefs.GetBool(Prefix + "log-level-error", true);
-                set => EditorPrefs.SetBool(Prefix + "log-level-error", value);
+                get => SyncWithUnity ? NativeFlag(LogLevelErrorFlag) : EditorPrefs.GetBool(Prefix + "log-level-error", true);
+                set
+                {
+                    if (value == LogLevelError) return;
+                    if (SyncWithUnity) SetNative(LogLevelErrorFlag, value);
+                    else EditorPrefs.SetBool(Prefix + "log-level-error", value);
+                    NotifyOptionsChanged();
+                }
             }
 
             internal static float DetailHeight
@@ -217,6 +340,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public int GlobalLineIndex;
             public int InstanceId;
             public Object? Context;
+            public string Key = string.Empty;
+            public string RawMessage = string.Empty;
+            public string Timestamp = string.Empty;
             public string Formatted = string.Empty;
             public List<string> Lines = new();
             public string SearchText = string.Empty;
@@ -286,6 +412,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private ConsoleLogItem? _selectedItem;
         private VisualElement? _selectedRow;
         private int _selectedGlobalLineIndex = -1;
+        private string _selectedKey = string.Empty;
         private object? _consoleAttachState;
         private bool _attachStateResolved;
         private float _detailHeight;
@@ -293,8 +420,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _detailHovered;
         private float _detailDragStartY;
         private float _detailDragStartHeight;
-        private int _originalConsoleFlags = -1;
-        private bool? _originalErrorPause;
+        private int _savedNativeFlags = -1;
+        private bool? _savedErrorPause;
+        private bool _independentOverridesApplied;
+        private bool _hasLoadedLogs;
+        private int _previousMaxGlobalLineIndex = -1;
+        private readonly Dictionary<int, string> _timestampsByGlobalIndex = new();
+        private string _lastOptionsSignature = string.Empty;
         private GenericMenu? _pendingMenu;
         private int _pendingMenuRepaints;
         private Font? _monospaceFont;
@@ -313,22 +445,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var root = _overlay;
             root.UILocalize(false);
 
-            try
+            CaptureNativeSettings();
+            if (!ConsoleOptions.SyncWithUnity)
             {
-                if (GetConsoleFlags != null) _originalConsoleFlags = GetConsoleFlags();
-            }
-            catch (Exception)
-            {
-                _originalConsoleFlags = -1;
-            }
-
-            try
-            {
-                if (GetConsoleErrorPause != null) _originalErrorPause = GetConsoleErrorPause();
-            }
-            catch (Exception)
-            {
-                _originalErrorPause = null;
+                _independentOverridesApplied = true;
+                ApplyIndependentNativeOverrides();
             }
 
             _clearButton = root.Q<Button>("clearButton")!;
@@ -455,7 +576,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.schedule.Execute(PollLogs).Every(150);
             Application.logMessageReceived += OnLogMessageReceived;
             Application.logMessageReceivedThreaded += OnLogMessageReceivedThreaded;
-            ApplyAllOptionsToNativeFlags();
             ReloadLogs();
         }
 
@@ -565,17 +685,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _disposed = true;
             Application.logMessageReceived -= OnLogMessageReceived;
             Application.logMessageReceivedThreaded -= OnLogMessageReceivedThreaded;
-            try
-            {
-                if (_originalErrorPause.HasValue && SetConsoleErrorPause != null)
-                    SetConsoleErrorPause(_originalErrorPause.Value);
-                if (_originalConsoleFlags >= 0 && SetConsoleFlags != null)
-                    SetConsoleFlags(_originalConsoleFlags);
-            }
-            catch (Exception)
-            {
-                // Restoring native Console flags is best-effort.
-            }
+            if (_independentOverridesApplied) RestoreNativeSettings();
 
             if (Views.TryGetValue(_window, out var view) && ReferenceEquals(view, this)) Views.Remove(_window);
             if (removeOverlay)
@@ -601,7 +711,19 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _logsDirty = true;
         }
 
-        private void SetNativeFlag(int flag, bool value)
+        internal static bool GetNativeConsoleFlag(int flag)
+        {
+            try
+            {
+                return GetConsoleFlags != null && (GetConsoleFlags() & flag) != 0;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        internal static void SetNativeConsoleFlag(int flag, bool value)
         {
             try
             {
@@ -613,18 +735,47 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private void ApplyAllOptionsToNativeFlags()
+        private void CaptureNativeSettings()
         {
-            SetNativeFlag(CollapseFlag, ConsoleOptions.Collapse);
-            SetNativeFlag(ClearOnPlayFlag, ConsoleOptions.ClearOnPlay);
-            SetNativeFlag(ClearOnBuildFlag, ConsoleOptions.ClearOnBuild);
-            SetNativeFlag(ClearOnRecompileFlag, ConsoleOptions.ClearOnRecompile);
-            SetNativeFlag(LogLevelLogFlag, ConsoleOptions.LogLevelLog);
-            SetNativeFlag(LogLevelWarningFlag, ConsoleOptions.LogLevelWarning);
-            SetNativeFlag(LogLevelErrorFlag, ConsoleOptions.LogLevelError);
-            SetNativeFlag(ShowTimestampFlag, ConsoleOptions.ShowTimestamp);
-            SetNativeFlag(StripLoggingCallstackFlag, ConsoleOptions.StripCallstack);
-            SetNativeFlag(UseMonospaceFontFlag, ConsoleOptions.Monospace);
+            try
+            {
+                _savedNativeFlags = GetConsoleFlags != null ? GetConsoleFlags() : -1;
+            }
+            catch (Exception)
+            {
+                _savedNativeFlags = -1;
+            }
+
+            try
+            {
+                _savedErrorPause = GetConsoleErrorPause != null ? GetConsoleErrorPause() : null;
+            }
+            catch (Exception)
+            {
+                _savedErrorPause = null;
+            }
+        }
+
+        private void RestoreNativeSettings()
+        {
+            try
+            {
+                if (_savedErrorPause.HasValue && SetConsoleErrorPause != null)
+                    SetConsoleErrorPause(_savedErrorPause.Value);
+                if (_savedNativeFlags >= 0 && SetConsoleFlags != null)
+                    SetConsoleFlags(_savedNativeFlags);
+            }
+            catch (Exception)
+            {
+                // Restoring native Console settings is best-effort.
+            }
+        }
+
+        private void ApplyIndependentNativeOverrides()
+        {
+            SetNativeConsoleFlag(ClearOnPlayFlag, ConsoleOptions.ClearOnPlay);
+            SetNativeConsoleFlag(ClearOnBuildFlag, ConsoleOptions.ClearOnBuild);
+            SetNativeConsoleFlag(ClearOnRecompileFlag, ConsoleOptions.ClearOnRecompile);
             try
             {
                 SetConsoleErrorPause?.Invoke(ConsoleOptions.ErrorPause);
@@ -635,20 +786,72 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private void ApplyDataOptionsToNativeFlags()
+        private void ReconcileNativeOverrides()
         {
-            SetNativeFlag(CollapseFlag, ConsoleOptions.Collapse);
-            SetNativeFlag(LogLevelLogFlag, ConsoleOptions.LogLevelLog);
-            SetNativeFlag(LogLevelWarningFlag, ConsoleOptions.LogLevelWarning);
-            SetNativeFlag(LogLevelErrorFlag, ConsoleOptions.LogLevelError);
-            SetNativeFlag(ShowTimestampFlag, ConsoleOptions.ShowTimestamp);
-            SetNativeFlag(StripLoggingCallstackFlag, ConsoleOptions.StripCallstack);
-            SetNativeFlag(UseMonospaceFontFlag, ConsoleOptions.Monospace);
+            if (ConsoleOptions.SyncWithUnity)
+            {
+                if (!_independentOverridesApplied) return;
+                RestoreNativeSettings();
+                _independentOverridesApplied = false;
+                return;
+            }
+
+            if (!_independentOverridesApplied)
+            {
+                CaptureNativeSettings();
+                _independentOverridesApplied = true;
+            }
+
+            ApplyIndependentNativeOverrides();
+        }
+
+        private static string GetOptionsSignature()
+        {
+            return string.Join("|",
+                ConsoleOptions.SyncWithUnity ? "1" : "0",
+                ConsoleOptions.Collapse ? "1" : "0",
+                ConsoleOptions.MaxLines.ToString(CultureInfo.InvariantCulture),
+                ConsoleOptions.ShowTimestamp ? "1" : "0",
+                ConsoleOptions.StripCallstack ? "1" : "0",
+                ConsoleOptions.Monospace ? "1" : "0",
+                ConsoleOptions.ClearOnPlay ? "1" : "0",
+                ConsoleOptions.ClearOnBuild ? "1" : "0",
+                ConsoleOptions.ClearOnRecompile ? "1" : "0",
+                ConsoleOptions.ErrorPause ? "1" : "0",
+                ConsoleOptions.LogLevelLog ? "1" : "0",
+                ConsoleOptions.LogLevelWarning ? "1" : "0",
+                ConsoleOptions.LogLevelError ? "1" : "0");
+        }
+
+        internal static void NotifyOptionsChanged()
+        {
+            if (Views.Count == 0) return;
+            foreach (var view in Views.Values.ToList()) view.OnOptionsChanged();
+        }
+
+        private void OnOptionsChanged()
+        {
+            if (_disposed) return;
+            ReconcileNativeOverrides();
+            _logsDirty = true;
+            ReloadLogs();
+            UpdateToolbarStates();
+            _window.Repaint();
         }
 
         private void PollLogs()
         {
             if (_disposed || LogEntriesType == null) return;
+            if (ConsoleOptions.SyncWithUnity)
+            {
+                var signature = GetOptionsSignature();
+                if (!string.Equals(signature, _lastOptionsSignature, StringComparison.Ordinal))
+                {
+                    OnOptionsChanged();
+                    return;
+                }
+            }
+
             var count = -1;
             try
             {
@@ -667,14 +870,33 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed || LogEntriesType == null || LogEntryType == null) return;
             _logsDirty = false;
-            ApplyDataOptionsToNativeFlags();
-            var items = new List<ConsoleLogItem>();
+            _lastOptionsSignature = GetOptionsSignature();
+            var effectiveCollapse = ConsoleOptions.Collapse;
+            var effectiveShowTimestamp = ConsoleOptions.ShowTimestamp;
+            var effectiveStrip = ConsoleOptions.StripCallstack;
+            var showLog = ConsoleOptions.LogLevelLog;
+            var showWarning = ConsoleOptions.LogLevelWarning;
+            var showError = ConsoleOptions.LogLevelError;
+            var rawItems = new List<ConsoleLogItem>();
             var errorCount = 0;
             var warningCount = 0;
             var logCount = 0;
             var started = false;
+            var flagsBeforeRead = -1;
+            var flagsChanged = false;
             try
             {
+                if (GetConsoleFlags != null) flagsBeforeRead = GetConsoleFlags();
+                if (flagsBeforeRead >= 0 && SetConsoleFlags != null)
+                {
+                    var readFlags = (flagsBeforeRead &
+                                     ~(CollapseFlag | StripLoggingCallstackFlag | LogLevelLogFlag |
+                                       LogLevelWarningFlag | LogLevelErrorFlag)) |
+                                    ShowTimestampFlag | LogLevelLogFlag | LogLevelWarningFlag | LogLevelErrorFlag;
+                    SetConsoleFlags(readFlags);
+                    flagsChanged = true;
+                }
+
                 if (StartEntries != null)
                 {
                     StartEntries();
@@ -682,7 +904,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
 
                 var count = GetLogCount != null ? GetLogCount() : 0;
-                _lastLogCount = count;
                 var entry = ReflectionUtils.Instantiate<object>(LogEntryType);
                 if (entry != null)
                 {
@@ -720,18 +941,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         }
 
                         if (string.IsNullOrEmpty(formatted)) formatted = message;
-                        var entryCount = 1;
-                        if (GetEntryCount != null)
+                        var lines = SplitLines(formatted);
+                        var parsedTimestamp = string.Empty;
+                        if (lines.Count > 0)
                         {
-                            try
+                            var timestampMatch = TimestampPrefixRegex.Match(lines[0]);
+                            if (timestampMatch.Success)
                             {
-                                entryCount = Mathf.Max(1, GetEntryCount(row));
-                            }
-                            catch (Exception)
-                            {
-                                entryCount = 1;
+                                parsedTimestamp = timestampMatch.Groups["time"].Value;
+                                lines[0] = lines[0].Substring(timestampMatch.Length);
                             }
                         }
+
+                        if (string.IsNullOrEmpty(parsedTimestamp))
+                            parsedTimestamp = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+                        if (effectiveStrip) lines = ApplyImprovedCallstackStrip(lines);
 
                         var compilerOrImport = IsCompilerOrImportMode(rawMode);
                         Object? context = null;
@@ -748,18 +972,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         }
 
                         var resolved = ResolveIcon(mode);
-                        items.Add(new ConsoleLogItem
+                        rawItems.Add(new ConsoleLogItem
                         {
                             RowIndex = row,
-                            Count = entryCount,
+                            Count = 1,
                             Mode = mode,
                             RawMode = rawMode,
                             GlobalLineIndex = globalLineIndex,
                             InstanceId = instanceId,
                             Context = context,
-                            Formatted = formatted,
-                            Lines = SplitLines(formatted),
-                            SearchText = BuildSearchText(formatted, file),
+                            Key = rawMode.ToString(CultureInfo.InvariantCulture) + "|" +
+                                  instanceId.ToString(CultureInfo.InvariantCulture) + "|" + message,
+                            RawMessage = message,
+                            Timestamp = parsedTimestamp,
+                            Lines = lines,
+                            Formatted = string.Join("\n", lines),
                             File = file,
                             Line = line,
                             Column = column,
@@ -781,16 +1008,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     }
                 }
 
-                if (errorCount < 0 || (errorCount == 0 && warningCount == 0 && logCount == 0 && items.Count > 0))
+                if (errorCount < 0 || (errorCount == 0 && warningCount == 0 && logCount == 0 && rawItems.Count > 0))
                 {
                     errorCount = 0;
                     warningCount = 0;
                     logCount = 0;
-                    foreach (var item in items)
+                    foreach (var item in rawItems)
                     {
-                        if (item.Severity == ConsoleSeverity.Error) errorCount += item.Count;
-                        else if (item.Severity == ConsoleSeverity.Warning) warningCount += item.Count;
-                        else logCount += item.Count;
+                        if (item.Severity == ConsoleSeverity.Error) errorCount++;
+                        else if (item.Severity == ConsoleSeverity.Warning) warningCount++;
+                        else logCount++;
                     }
                 }
             }
@@ -811,34 +1038,170 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         // Ignore cleanup errors from the native log store.
                     }
                 }
+
+                if (flagsChanged && flagsBeforeRead >= 0 && SetConsoleFlags != null)
+                {
+                    try
+                    {
+                        SetConsoleFlags(flagsBeforeRead);
+                    }
+                    catch (Exception)
+                    {
+                        // Ignore restore failures from the native log store.
+                    }
+                }
             }
 
-            _items.Clear();
-            _items.AddRange(items);
-            _errorCount = errorCount;
-            _warningCount = warningCount;
-            _logCount = logCount;
-            if (_selectedGlobalLineIndex >= 0)
+            rawItems.Sort((left, right) => left.GlobalLineIndex.CompareTo(right.GlobalLineIndex));
+            var maxGlobal = rawItems.Count > 0 ? rawItems[rawItems.Count - 1].GlobalLineIndex : -1;
+            if (_hasLoadedLogs && (rawItems.Count == 0 || maxGlobal < _previousMaxGlobalLineIndex))
             {
-                _selectedItem = null;
-                _selectedRow = null;
-                foreach (var item in _items)
+                _timestampsByGlobalIndex.Clear();
+                _hasLoadedLogs = false;
+                _previousMaxGlobalLineIndex = -1;
+            }
+
+            var nowTime = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            foreach (var raw in rawItems)
+            {
+                if (!_hasLoadedLogs)
                 {
-                    if (item.GlobalLineIndex != _selectedGlobalLineIndex) continue;
-                    _selectedItem = item;
-                    break;
+                    _timestampsByGlobalIndex[raw.GlobalLineIndex] = raw.Timestamp;
+                }
+                else if (!_timestampsByGlobalIndex.TryGetValue(raw.GlobalLineIndex, out var existingTime))
+                {
+                    raw.Timestamp = nowTime;
+                    _timestampsByGlobalIndex[raw.GlobalLineIndex] = nowTime;
+                }
+                else
+                {
+                    raw.Timestamp = existingTime;
+                }
+            }
+
+            _hasLoadedLogs = true;
+            _previousMaxGlobalLineIndex = maxGlobal;
+
+            var visible = new List<ConsoleLogItem>();
+            foreach (var raw in rawItems)
+            {
+                if (raw.Severity == ConsoleSeverity.Error && !showError) continue;
+                if (raw.Severity == ConsoleSeverity.Warning && !showWarning) continue;
+                if (raw.Severity == ConsoleSeverity.Log && !showLog) continue;
+                visible.Add(raw);
+            }
+
+            var displayItems = new List<ConsoleLogItem>();
+            if (effectiveCollapse)
+            {
+                var aggregates = new Dictionary<string, ConsoleLogItem>(StringComparer.Ordinal);
+                foreach (var raw in visible)
+                {
+                    if (!aggregates.TryGetValue(raw.Key, out var aggregate))
+                    {
+                        aggregate = raw;
+                        aggregate.Count = 1;
+                        aggregates[raw.Key] = aggregate;
+                        continue;
+                    }
+
+                    aggregate.Count++;
+                    CopyLogFields(aggregate, raw);
                 }
 
-                if (_selectedItem == null) _selectedGlobalLineIndex = -1;
+                displayItems.AddRange(aggregates.Values);
+                displayItems.Sort((left, right) => left.GlobalLineIndex.CompareTo(right.GlobalLineIndex));
             }
             else
             {
-                _selectedItem = null;
-                _selectedRow = null;
+                foreach (var raw in visible)
+                {
+                    raw.Count = 1;
+                    displayItems.Add(raw);
+                }
+            }
+
+            foreach (var item in displayItems)
+            {
+                var lines = new List<string>(item.Lines);
+                if (effectiveShowTimestamp && lines.Count > 0)
+                    lines[0] = "[" + item.Timestamp + "] " + lines[0];
+                item.Lines = lines;
+                item.Formatted = string.Join("\n", lines);
+                item.SearchText = BuildSearchText(item.Formatted, item.File);
+            }
+
+            _items.Clear();
+            _items.AddRange(displayItems);
+            _errorCount = errorCount;
+            _warningCount = warningCount;
+            _logCount = logCount;
+
+            ConsoleLogItem? newSelected = null;
+            if (_selectedGlobalLineIndex >= 0 || !string.IsNullOrEmpty(_selectedKey))
+            {
+                foreach (var item in _items)
+                {
+                    if (item.GlobalLineIndex != _selectedGlobalLineIndex) continue;
+                    newSelected = item;
+                    break;
+                }
+
+                if (newSelected == null && !string.IsNullOrEmpty(_selectedKey))
+                {
+                    foreach (var item in _items)
+                    {
+                        if (!string.Equals(item.Key, _selectedKey, StringComparison.Ordinal)) continue;
+                        newSelected = item;
+                        break;
+                    }
+                }
+            }
+
+            _selectedItem = newSelected;
+            _selectedRow = null;
+            if (newSelected != null)
+            {
+                _selectedGlobalLineIndex = newSelected.GlobalLineIndex;
+                _selectedKey = newSelected.Key;
+            }
+            else
+            {
+                _selectedGlobalLineIndex = -1;
+                _selectedKey = string.Empty;
+            }
+
+            try
+            {
+                if (GetLogCount != null) _lastLogCount = GetLogCount();
+            }
+            catch (Exception)
+            {
+                _lastLogCount = -1;
             }
 
             UpdateToolbarStates();
             ApplyFilter();
+        }
+
+        private static void CopyLogFields(ConsoleLogItem target, ConsoleLogItem source)
+        {
+            target.RowIndex = source.RowIndex;
+            target.Mode = source.Mode;
+            target.RawMode = source.RawMode;
+            target.GlobalLineIndex = source.GlobalLineIndex;
+            target.InstanceId = source.InstanceId;
+            target.Context = source.Context;
+            target.Key = source.Key;
+            target.RawMessage = source.RawMessage;
+            target.Timestamp = source.Timestamp;
+            target.Lines = source.Lines;
+            target.Formatted = source.Formatted;
+            target.File = source.File;
+            target.Line = source.Line;
+            target.Column = source.Column;
+            target.Icon = source.Icon;
+            target.Severity = source.Severity;
         }
 
         private (Texture2D? Icon, ConsoleSeverity Severity) ResolveIcon(int mode)
@@ -928,6 +1291,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _selectedItem = null;
             _selectedRow = null;
             _selectedGlobalLineIndex = -1;
+            _selectedKey = string.Empty;
             _logsDirty = true;
             ReloadLogs();
             _window.Repaint();
@@ -936,26 +1300,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void ToggleCollapse()
         {
             ConsoleOptions.Collapse = !ConsoleOptions.Collapse;
-            SetNativeFlag(CollapseFlag, ConsoleOptions.Collapse);
-            ReloadLogs();
-            UpdateToolbarStates();
-            _window.Repaint();
         }
 
         private void ToggleErrorPause()
         {
             ConsoleOptions.ErrorPause = !ConsoleOptions.ErrorPause;
-            try
-            {
-                SetConsoleErrorPause?.Invoke(ConsoleOptions.ErrorPause);
-            }
-            catch (Exception)
-            {
-                // Error pause can be unavailable outside play mode.
-            }
-
-            UpdateToolbarStates();
-            _window.Repaint();
         }
 
         private void ToggleLogLevel(int flag)
@@ -964,92 +1313,50 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 case LogLevelLogFlag:
                     ConsoleOptions.LogLevelLog = !ConsoleOptions.LogLevelLog;
-                    SetNativeFlag(LogLevelLogFlag, ConsoleOptions.LogLevelLog);
                     break;
                 case LogLevelWarningFlag:
                     ConsoleOptions.LogLevelWarning = !ConsoleOptions.LogLevelWarning;
-                    SetNativeFlag(LogLevelWarningFlag, ConsoleOptions.LogLevelWarning);
                     break;
                 case LogLevelErrorFlag:
                     ConsoleOptions.LogLevelError = !ConsoleOptions.LogLevelError;
-                    SetNativeFlag(LogLevelErrorFlag, ConsoleOptions.LogLevelError);
                     break;
-                default:
-                    return;
             }
-
-            ReloadLogs();
-            UpdateToolbarStates();
-            _window.Repaint();
         }
 
         private void ShowClearMenu()
         {
             var menu = new GenericMenu();
             menu.AddItem(new GUIContent(L10n.Tr("Clear")), false, ClearLogs);
-            menu.AddItem(new GUIContent(L10n.Tr("Clear on Play")), ConsoleOptions.ClearOnPlay, () =>
-            {
-                ConsoleOptions.ClearOnPlay = !ConsoleOptions.ClearOnPlay;
-                SetNativeFlag(ClearOnPlayFlag, ConsoleOptions.ClearOnPlay);
-            });
-            menu.AddItem(new GUIContent(L10n.Tr("Clear on Build")), ConsoleOptions.ClearOnBuild, () =>
-            {
-                ConsoleOptions.ClearOnBuild = !ConsoleOptions.ClearOnBuild;
-                SetNativeFlag(ClearOnBuildFlag, ConsoleOptions.ClearOnBuild);
-            });
-            menu.AddItem(new GUIContent(L10n.Tr("Clear on Recompile")), ConsoleOptions.ClearOnRecompile, () =>
-            {
-                ConsoleOptions.ClearOnRecompile = !ConsoleOptions.ClearOnRecompile;
-                SetNativeFlag(ClearOnRecompileFlag, ConsoleOptions.ClearOnRecompile);
-            });
+            menu.AddItem(new GUIContent(L10n.Tr("Clear on Play")), ConsoleOptions.ClearOnPlay,
+                () => ConsoleOptions.ClearOnPlay = !ConsoleOptions.ClearOnPlay);
+            menu.AddItem(new GUIContent(L10n.Tr("Clear on Build")), ConsoleOptions.ClearOnBuild,
+                () => ConsoleOptions.ClearOnBuild = !ConsoleOptions.ClearOnBuild);
+            menu.AddItem(new GUIContent(L10n.Tr("Clear on Recompile")), ConsoleOptions.ClearOnRecompile,
+                () => ConsoleOptions.ClearOnRecompile = !ConsoleOptions.ClearOnRecompile);
             ShowNativeMenu(menu);
         }
 
         private void ShowSettingsMenu()
         {
             var menu = new GenericMenu();
-            menu.AddItem(new GUIContent(L10n.Tr("Collapse")), ConsoleOptions.Collapse, () =>
-            {
-                ConsoleOptions.Collapse = !ConsoleOptions.Collapse;
-                SetNativeFlag(CollapseFlag, ConsoleOptions.Collapse);
-                ReloadLogs();
-                UpdateToolbarStates();
-                _window.Repaint();
-            });
-            menu.AddItem(new GUIContent(L10n.Tr("Show Timestamp")), ConsoleOptions.ShowTimestamp, () =>
-            {
-                ConsoleOptions.ShowTimestamp = !ConsoleOptions.ShowTimestamp;
-                SetNativeFlag(ShowTimestampFlag, ConsoleOptions.ShowTimestamp);
-                ReloadLogs();
-                UpdateToolbarStates();
-                _window.Repaint();
-            });
-            menu.AddItem(new GUIContent(L10n.Tr("Strip logging callstack")), ConsoleOptions.StripCallstack, () =>
-            {
-                ConsoleOptions.StripCallstack = !ConsoleOptions.StripCallstack;
-                SetNativeFlag(StripLoggingCallstackFlag, ConsoleOptions.StripCallstack);
-                ReloadLogs();
-                UpdateToolbarStates();
-                _window.Repaint();
-            });
-            menu.AddItem(new GUIContent(L10n.Tr("Use Monospace font")), ConsoleOptions.Monospace, () =>
-            {
-                ConsoleOptions.Monospace = !ConsoleOptions.Monospace;
-                SetNativeFlag(UseMonospaceFontFlag, ConsoleOptions.Monospace);
-                ApplyFilter();
-                _window.Repaint();
-            });
+            menu.AddItem(new GUIContent("label.preferences.console_sync_with_unity".S()),
+                ConsoleOptions.SyncWithUnity, () => ConsoleOptions.SyncWithUnity = !ConsoleOptions.SyncWithUnity);
+            menu.AddSeparator(string.Empty);
+            menu.AddItem(new GUIContent(L10n.Tr("Collapse")), ConsoleOptions.Collapse,
+                () => ConsoleOptions.Collapse = !ConsoleOptions.Collapse);
+            menu.AddItem(new GUIContent(L10n.Tr("Show Timestamp")), ConsoleOptions.ShowTimestamp,
+                () => ConsoleOptions.ShowTimestamp = !ConsoleOptions.ShowTimestamp);
+            menu.AddItem(new GUIContent(L10n.Tr("Strip logging callstack")), ConsoleOptions.StripCallstack,
+                () => ConsoleOptions.StripCallstack = !ConsoleOptions.StripCallstack);
+            menu.AddItem(new GUIContent(L10n.Tr("Use Monospace font")), ConsoleOptions.Monospace,
+                () => ConsoleOptions.Monospace = !ConsoleOptions.Monospace);
             menu.AddSeparator(string.Empty);
             for (var lineCount = 1; lineCount <= 10; lineCount++)
             {
                 var captured = lineCount;
                 var label = L10n.Tr(captured == 1 ? "Log Entry/1 Line" : $"Log Entry/{captured} Lines");
-                menu.AddItem(new GUIContent(label), ConsoleOptions.MaxLines == captured, () =>
-                {
-                    ConsoleOptions.MaxLines = captured;
-                    ApplyFilter();
-                    _window.Repaint();
-                });
+                menu.AddItem(new GUIContent(label), ConsoleOptions.MaxLines == captured,
+                    () => ConsoleOptions.MaxLines = captured);
             }
 
             menu.AddSeparator(string.Empty);
@@ -1161,10 +1468,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 _selectedItem = null;
                 _selectedRow = null;
                 _selectedGlobalLineIndex = -1;
+                _selectedKey = string.Empty;
             }
             else if (_selectedItem != null)
             {
                 _selectedGlobalLineIndex = _selectedItem.GlobalLineIndex;
+                _selectedKey = _selectedItem.Key;
             }
 
             _selectedRow = null;
@@ -1255,6 +1564,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _selectedItem = item;
             _selectedRow = row;
             _selectedGlobalLineIndex = item.GlobalLineIndex;
+            _selectedKey = item.Key;
             row.AddToClassList("utkp-console-row--selected");
             RenderDetail(item);
             if (item.Context != null) SelectAndPing(item.Context);
@@ -1415,6 +1725,124 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             return builder.ToString();
+        }
+
+        private static List<(string TypeName, string MethodName)> GetHiddenFrameMatchers()
+        {
+            if (_hiddenFrameMatchers != null) return _hiddenFrameMatchers;
+            var matchers = new List<(string TypeName, string MethodName)>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            void AddMethod(MethodInfo? method)
+            {
+                var declaringType = method?.DeclaringType;
+                if (method == null || declaringType == null) return;
+                var typeName = declaringType.Name;
+                if (string.IsNullOrEmpty(typeName) || string.IsNullOrEmpty(method.Name)) return;
+                if (!seen.Add(typeName + ":" + method.Name)) return;
+                matchers.Add((typeName, method.Name));
+            }
+
+            try
+            {
+                if (ConsoleWindowType != null &&
+                    Reflect.For(ConsoleWindowType).Field("s_MethodsToHideInCallstack")
+                        .TryGet<IEnumerable<MethodInfo>>(out var nativeMethods) && nativeMethods != null)
+                {
+                    foreach (var method in nativeMethods) AddMethod(method);
+                }
+            }
+            catch (Exception)
+            {
+                // Fall through to attribute scanning below.
+            }
+
+            var hideAttribute = ReflectionUtils.FindType("UnityEngine.HideInCallstackAttribute");
+            var stackTraceHiddenAttribute = ReflectionUtils.FindType("System.Diagnostics.StackTraceHiddenAttribute");
+            if (hideAttribute != null || stackTraceHiddenAttribute != null)
+            {
+                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    Type[] types;
+                    try
+                    {
+                        if (assembly.IsDynamic) continue;
+                        types = assembly.GetTypes();
+                    }
+                    catch (ReflectionTypeLoadException exception)
+                    {
+                        types = exception.Types.Where(type => type != null).Cast<Type>().ToArray();
+                    }
+                    catch (Exception)
+                    {
+                        continue;
+                    }
+
+                    foreach (var type in types)
+                    {
+                        if (type == null) continue;
+                        try
+                        {
+                            foreach (var method in ReflectionUtils.GetDeclaredMethods(type))
+                            {
+                                if ((hideAttribute != null && method.IsDefined(hideAttribute, false)) ||
+                                    (stackTraceHiddenAttribute != null &&
+                                     method.IsDefined(stackTraceHiddenAttribute, false)))
+                                    AddMethod(method);
+                            }
+                        }
+                        catch (Exception)
+                        {
+                            // Ignore types whose methods cannot be inspected.
+                        }
+                    }
+                }
+            }
+
+            _hiddenFrameMatchers = matchers;
+            return matchers;
+        }
+
+        private static bool LineMatchesHiddenFrame(string line, List<(string TypeName, string MethodName)> matchers)
+        {
+            if (string.IsNullOrEmpty(line)) return false;
+            foreach (var matcher in matchers)
+            {
+                var needle = ":" + matcher.MethodName;
+                var searchFrom = 0;
+                while (searchFrom < line.Length)
+                {
+                    var position = line.IndexOf(needle, searchFrom, StringComparison.Ordinal);
+                    if (position < 0) break;
+                    var after = position + needle.Length;
+                    if (after >= line.Length || line[after] == ' ' || line[after] == '(' || line[after] == '<' ||
+                        line[after] == '[')
+                    {
+                        if (line.IndexOf(matcher.TypeName, 0, position, StringComparison.Ordinal) >= 0) return true;
+                    }
+
+                    searchFrom = position + 1;
+                }
+            }
+
+            return false;
+        }
+
+        private static List<string> ApplyImprovedCallstackStrip(List<string> lines)
+        {
+            if (lines.Count <= 1) return lines;
+            var matchers = GetHiddenFrameMatchers();
+            if (matchers.Count == 0) return lines;
+            var visible = new List<string>(lines.Count);
+            var hidden = new List<string>();
+            foreach (var line in lines)
+            {
+                if (LineMatchesHiddenFrame(line, matchers)) hidden.Add(line);
+                else visible.Add(line);
+            }
+
+            if (hidden.Count == 0 || visible.Count == 0) return lines;
+            visible.AddRange(hidden);
+            return visible;
         }
 
         private Font? GetMonospaceFont()

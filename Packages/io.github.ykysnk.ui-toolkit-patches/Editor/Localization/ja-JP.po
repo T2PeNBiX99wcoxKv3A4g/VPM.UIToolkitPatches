@@ -368,3 +368,33 @@ msgstr "Console 設定"
 
 msgid "unity:console.settings"
 msgstr "Settings"
+
+msgid "label.preferences.console_sync_with_unity"
+msgstr "Unity の Console 設定と同期"
+
+msgid "label.preferences.console_sync_with_unity:tooltip"
+msgstr "有効にすると Console の設定は Unity ネイティブの Console 設定に従い、変更もネイティブ設定に書き込まれます。無効にするとこのパッケージ独自の値を使用します。"
+
+msgid "label.preferences.console_max_lines"
+msgstr "ログの行数"
+
+msgid "label.preferences.console_max_lines:tooltip"
+msgstr "Console の各ログブロックに表示する行数（1～10）。"
+
+msgid "unity:console.show_timestamp"
+msgstr "Show Timestamp"
+
+msgid "unity:console.strip_callstack"
+msgstr "Strip logging callstack"
+
+msgid "unity:console.monospace"
+msgstr "Use Monospace font"
+
+msgid "unity:console.clear_on_play"
+msgstr "Clear on Play"
+
+msgid "unity:console.clear_on_build"
+msgstr "Clear on Build"
+
+msgid "unity:console.clear_on_recompile"
+msgstr "Clear on Recompile"
