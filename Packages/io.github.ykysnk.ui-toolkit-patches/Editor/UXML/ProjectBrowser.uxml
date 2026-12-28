@@ -8,7 +8,7 @@
                 <ui:Image name="searchIcon" class="utkp-pb-search-icon"/>
                 <ui:TextField name="searchField" class="utkp-pb-search-field"/>
                 <ui:Button name="searchClearButton" class="utkp-pb-embedded-button utkp-pb-search-clear"/>
-                <ui:Button name="searchJumpButton" class="utkp-pb-embedded-button"/>
+                <ui:Button name="searchJumpButton" class="utkp-pb-embedded-button utkp-pb-search-jump"/>
             </ui:VisualElement>
             <ui:Button name="typeButton" class="utkp-pb-button"/>
             <ui:Button name="labelButton" class="utkp-pb-button"/>

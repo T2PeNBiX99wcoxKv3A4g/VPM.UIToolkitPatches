@@ -186,6 +186,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public int FavoriteId;
             public SavedSearchState? Saved;
             public string DisplayName = string.Empty;
+            public int TreeId;
         }
 
         private sealed class RowData
@@ -355,6 +356,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 _resizingTree = true;
                 evt.StopPropagation();
             });
+            _overlay.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0 || _resizingTree) return;
+                var boundary = _treePane.worldBound.xMax;
+                if (Mathf.Abs(evt.position.x - boundary) > 4f) return;
+                _resizingTree = true;
+                evt.StopPropagation();
+            }, TrickleDown.TrickleDown);
             _overlay.RegisterCallback<PointerMoveEvent>(evt =>
             {
                 if (!_resizingTree) return;
@@ -380,11 +389,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (element != null) _assetTreeVisibleEntries.Remove(element);
             };
             _assetTreeHost.Add(_assetTree);
-            _assetTreeHost.RegisterCallback<ContextClickEvent>(evt =>
-            {
-                evt.StopPropagation();
-                ShowCurrentFolderContextMenu(evt.mousePosition);
-            });
+            _assetTreeHost.RegisterCallback<ContextClickEvent>(OnAssetTreeContextClick, TrickleDown.TrickleDown);
+            _folderTree.RegisterCallback<ContextClickEvent>(OnFolderTreeContextClick, TrickleDown.TrickleDown);
             _assetScroll = root.Q<ScrollView>("assetScroll")!;
             _listContent = root.Q<VisualElement>("listRows")!;
             _emptyLabel = root.Q<Label>("emptyLabel")!;
@@ -749,7 +755,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 {
                     Path = "saved:" + savedId,
                     IsSaved = true,
-                    Saved = saved
+                    Saved = saved,
+                    TreeId = savedId
                 }));
             }
             foreach (var favorite in _favoritePaths)
@@ -760,7 +767,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     Path = "favorite-path:" + favoriteNodeId,
                     IsPathFavorite = true,
                     FavoritePath = favorite.path,
-                    FavoriteIsFolder = favorite.isFolder
+                    FavoriteIsFolder = favorite.isFolder,
+                    TreeId = favoriteNodeId
                 }));
             }
 
@@ -769,7 +777,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             roots.Add(new TreeViewItemData<FolderNode>(favoritesId, new FolderNode
             {
                 Path = "favorites",
-                IsFavoritesRoot = true
+                IsFavoritesRoot = true,
+                TreeId = favoritesId
             }, favoriteChildren));
 
             roots.Add(BuildFolderNode("Assets"));
@@ -882,6 +891,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     Path = "favorite:" + favoriteId,
                     IsSaved = true,
                     FavoriteId = favoriteId,
+                    TreeId = nodeId,
                     Saved = new SavedSearchState
                     {
                         name = displayName,
@@ -901,7 +911,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 children.Add(BuildFolderNode(child));
             _folderDisplayNames.TryGetValue(folder, out var displayName);
             return new TreeViewItemData<FolderNode>(id,
-                new FolderNode { Path = folder, DisplayName = displayName ?? string.Empty }, children);
+                new FolderNode { Path = folder, DisplayName = displayName ?? string.Empty, TreeId = id }, children);
         }
 
         private void SyncTreeSelection(string folder, bool expandAncestors = true)
@@ -1045,13 +1055,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (row.userData is FolderNode node && !node.IsSaved && !node.IsFavoritesRoot)
                     BeginDragCandidate(node.Path, true, evt.position);
             });
-            row.RegisterCallback<ContextClickEvent>(evt =>
-            {
-                evt.StopPropagation();
-                if (row.userData is not FolderNode node) return;
-                SelectTreeRowForContextMenu(node);
-                ShowTreeContextMenu(row, node, evt.mousePosition);
-            });
             return row;
         }
 
@@ -1101,14 +1104,65 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             else SelectFolder(node.Path, true);
         }
 
+        private static VisualElement? FindTreeItemContainer(VisualElement element)
+        {
+            for (var current = element; current != null; current = current.parent)
+            {
+                if (current.ClassListContains("unity-tree-view__item")) return current;
+            }
+
+            return null;
+        }
+
+        private void OnFolderTreeContextClick(ContextClickEvent evt)
+        {
+            foreach (var row in _treeItemRows)
+            {
+                if (row == null || row.panel == null || row.userData is not FolderNode node) continue;
+                var item = FindTreeItemContainer(row);
+                if (item == null || !item.worldBound.Contains(evt.mousePosition)) continue;
+                evt.StopPropagation();
+                SelectTreeRowForContextMenu(node);
+                ShowTreeContextMenu(row, node, evt.mousePosition);
+                return;
+            }
+        }
+
+        private void OnAssetTreeContextClick(ContextClickEvent evt)
+        {
+            evt.StopPropagation();
+            foreach (var pair in _assetTreeVisibleEntries)
+            {
+                var row = pair.Key;
+                var entry = pair.Value;
+                if (row == null || row.panel == null || entry == null) continue;
+                var item = FindTreeItemContainer(row);
+                if (item == null || !item.worldBound.Contains(evt.mousePosition)) continue;
+                SelectAssetTreeEntry(entry);
+                ShowAssetsMenu(evt.mousePosition);
+                return;
+            }
+
+            ShowCurrentFolderContextMenu(evt.mousePosition);
+        }
+
+        private void SelectAssetTreeEntry(AssetTreeEntry entry)
+        {
+            _selectedPath = entry.Path;
+            _selectedInstanceId = entry.InstanceId;
+            var target = entry.IsSubAsset ? entry.SubAsset : entry.AssetObject;
+            if (target != null) Selection.activeObject = target;
+            UpdateRowSelection();
+            UpdateBottomBar();
+        }
+
         private void SelectTreeRowForContextMenu(FolderNode node)
         {
-            if (node == null || node.IsSaved || node.IsPathFavorite || node.IsFavoritesRoot) return;
-            if (!_folderIds.TryGetValue(node.Path, out var id)) return;
+            if (node == null || node.IsFavoritesRoot || node.TreeId <= 0) return;
             _syncingTreeSelection = true;
             try
             {
-                _folderTree.SetSelectionByIdWithoutNotify(new[] { id });
+                _folderTree.SetSelectionByIdWithoutNotify(new[] { node.TreeId });
             }
             finally
             {
@@ -1865,18 +1919,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (evt.button != 0) return;
                 if (row.userData is AssetTreeEntry entry && !entry.IsSubAsset)
                     BeginDragCandidate(entry.Path, entry.IsFolder, evt.position);
-            });
-            row.RegisterCallback<ContextClickEvent>(evt =>
-            {
-                evt.StopPropagation();
-                if (row.userData is not AssetTreeEntry entry) return;
-                _selectedPath = entry.Path;
-                _selectedInstanceId = entry.InstanceId;
-                var target = entry.IsSubAsset ? entry.SubAsset : entry.AssetObject;
-                if (target != null) Selection.activeObject = target;
-                UpdateRowSelection();
-                UpdateBottomBar();
-                ShowAssetsMenu(evt.mousePosition);
             });
             return row;
         }
