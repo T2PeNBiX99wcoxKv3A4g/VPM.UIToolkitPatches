@@ -101,6 +101,18 @@
                         <ui:SliderInt name="editorUpdateRateLimitHz" label="label.preferences.editor_update_rate_limit_hz" low-value="15" high-value="240" show-input-field="true" class="utkp-slider"/>
                         <ui:Label text="label.preferences.editor_update_rate_limit_hz:tooltip" class="utkp-hint"/>
                     </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="increaseAssetImportWorkers" text="label.preferences.increase_asset_import_workers" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.increase_asset_import_workers:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="importWorkerOptions" class="utkp-subcard">
+                        <ui:SliderInt name="assetImportWorkerCount" label="label.preferences.asset_import_worker_count" low-value="1" high-value="16" show-input-field="true" class="utkp-slider"/>
+                        <ui:Label text="label.preferences.asset_import_worker_count:tooltip" class="utkp-hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="optimizeLilEditorToolboxPolygonCounter" text="label.preferences.optimize_lil_editor_toolbox_polygon_counter" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

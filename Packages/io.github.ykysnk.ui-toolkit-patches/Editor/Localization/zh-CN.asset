@@ -207,6 +207,36 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.increase_asset_import_workers
+    translate: "\u589e\u52a0 Asset Import Worker \u6570\u91cf"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.increase_asset_import_workers:tooltip
+    translate: "\u5c06\u672c\u9879\u76ee\u7684 Asset Import Worker \u671f\u671b\u6570\u91cf\u63d0\u9ad8\u5230 Unity \u9ed8\u8ba4\u503c\u4ee5\u4e0a\u3002\u66f4\u591a Worker \u53ef\u5e76\u884c\u5904\u7406\u8d44\u6e90\u5305\u3001\u8d34\u56fe\u548c\u6a21\u578b\u7b49\u6279\u91cf\u5bfc\u5165\uff0c\u4f46\u4e0d\u4f1a\u52a0\u5feb\u5355\u6587\u4ef6\u5bfc\u5165\u6216\u811a\u672c\u57df\u91cd\u8f7d\u3002\u5173\u95ed\u540e\u4f1a\u6062\u590d\u6b64\u9879\u76ee\u4e4b\u524d\u7684\u503c\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.asset_import_worker_count
+    translate: "Asset Import Worker \u6570\u91cf"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.asset_import_worker_count:tooltip
+    translate: "\u672c\u9879\u76ee\u5e76\u884c Asset Import Worker \u7684\u671f\u671b\u6570\u91cf\uff081 \u5230\u903b\u8f91 CPU \u6570\u91cf\uff0c\u9ed8\u8ba4 8\uff09\u3002\u5173\u95ed\u8be5\u9009\u9879\u540e\u4f1a\u6062\u590d\u6b64\u9879\u76ee\u4e4b\u524d\u7684\u503c\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.optimize_lil_editor_toolbox_polygon_counter
+    translate: "\u4f18\u5316 lilEditorToolbox Hierarchy Polygon Counter"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip
+    translate: "\u7528\u6bcf\u5e27\u7f13\u5b58\u7684\u5b50\u6811\u8ba1\u6570\u66ff\u4ee3 lilEditorToolbox \u7684 Hierarchy Polygon Counter \u904d\u5386\u3002\u907f\u514d\u6bcf\u6b21 Hierarchy \u91cd\u7ed8\u65f6\u91cd\u590d\u8c03\u7528 GetComponentsInChildren \u548c\u5206\u914d mesh.triangles \u6570\u7ec4\uff0c\u540c\u65f6\u4fdd\u6301\u76f8\u540c\u7684\u591a\u8fb9\u5f62\u6570\u91cf\u4e0e\u6807\u7b7e\u3002\u9ed8\u8ba4\u5173\u95ed\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: "\u8BED\u8A00"
     tooltip: "\u66F4\u6539\u7F16\u8F91\u5668\u4E2D\u7684\u663E\u793A\u8BED\u8A00\u3002"

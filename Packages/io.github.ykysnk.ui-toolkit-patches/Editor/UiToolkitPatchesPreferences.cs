@@ -57,6 +57,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string ProjectBrowserShowSuffixKey =
             "io.github.ykysnk.ui-toolkit-patches.project-browser-show-suffix";
 
+        private const string IncreaseAssetImportWorkersKey =
+            "io.github.ykysnk.ui-toolkit-patches.increase-asset-import-workers";
+
+        private const string AssetImportWorkerCountKey =
+            "io.github.ykysnk.ui-toolkit-patches.asset-import-worker-count";
+
+        private const string OptimizeLilEditorToolboxPolygonCounterKey =
+            "io.github.ykysnk.ui-toolkit-patches.optimize-lil-editor-toolbox-polygon-counter";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         internal const int MinAutoCleanupIntervalSeconds = 15;
         internal const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -66,6 +75,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const int DefaultEditorUpdateRateLimitHz = 120;
         internal const int MinEditorUpdateRateLimitHz = 15;
         internal const int MaxEditorUpdateRateLimitHz = 240;
+        private const int DefaultAssetImportWorkerCount = 8;
+        internal const int MinAssetImportWorkerCount = 1;
+        internal static int MaxAssetImportWorkerCount => Mathf.Clamp(SystemInfo.processorCount, 1, 64);
 
         private static bool _autoCleanupUnusedAssets;
         private static int _autoCleanupIntervalSeconds;
@@ -81,6 +93,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _fixUnitySearchFolderScore;
         private static bool _rewriteProjectBrowser;
         private static bool _projectBrowserShowSuffix;
+        private static bool _increaseAssetImportWorkers;
+        private static int _assetImportWorkerCount;
+        private static bool _optimizeLilEditorToolboxPolygonCounter;
 
         static UiToolkitPatchesPreferences()
         {
@@ -117,6 +132,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.GetBool(RewriteProjectBrowserKey, false);
             _projectBrowserShowSuffix =
                 EditorPrefs.GetBool(ProjectBrowserShowSuffixKey, true);
+            _increaseAssetImportWorkers =
+                EditorPrefs.GetBool(IncreaseAssetImportWorkersKey, false);
+            _assetImportWorkerCount = Mathf.Clamp(
+                EditorPrefs.GetInt(AssetImportWorkerCountKey, DefaultAssetImportWorkerCount),
+                MinAssetImportWorkerCount, MaxAssetImportWorkerCount);
+            _optimizeLilEditorToolboxPolygonCounter =
+                EditorPrefs.GetBool(OptimizeLilEditorToolboxPolygonCounterKey, false);
         }
 
         internal static bool OverrideStateMachineInspector
@@ -324,6 +346,43 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        internal static bool IncreaseAssetImportWorkers
+        {
+            get => _increaseAssetImportWorkers;
+            set
+            {
+                if (_increaseAssetImportWorkers == value) return;
+                _increaseAssetImportWorkers = value;
+                EditorPrefs.SetBool(IncreaseAssetImportWorkersKey, value);
+                AssetImportWorkerSettings.ApplyPreference();
+            }
+        }
+
+        internal static int AssetImportWorkerCount
+        {
+            get => _assetImportWorkerCount;
+            set
+            {
+                value = Mathf.Clamp(value, MinAssetImportWorkerCount, MaxAssetImportWorkerCount);
+                if (_assetImportWorkerCount == value) return;
+                _assetImportWorkerCount = value;
+                EditorPrefs.SetInt(AssetImportWorkerCountKey, value);
+                if (_increaseAssetImportWorkers) AssetImportWorkerSettings.ApplyPreference();
+            }
+        }
+
+        internal static bool OptimizeLilEditorToolboxPolygonCounter
+        {
+            get => _optimizeLilEditorToolboxPolygonCounter;
+            set
+            {
+                if (_optimizeLilEditorToolboxPolygonCounter == value) return;
+                _optimizeLilEditorToolboxPolygonCounter = value;
+                EditorPrefs.SetBool(OptimizeLilEditorToolboxPolygonCounterKey, value);
+                Loader.SyncPatches();
+            }
+        }
+
         [SettingsProvider]
         internal static SettingsProvider CreateSettingsProvider()
         {
@@ -335,7 +394,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 {
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
                     "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Armature Lock", "NDMF",
-                    "Property Monitor", "Update Loop", "Unity Search", "Search Index", "Project Browser"
+                    "Property Monitor", "Update Loop", "Unity Search", "Search Index", "Project Browser",
+                    "Import Workers", "Asset Pipeline", "Polygon Counter", "Hierarchy"
                 }
             };
         }

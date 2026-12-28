@@ -129,6 +129,24 @@ msgstr "Project ブラウザーに拡張子を表示"
 msgid "label.preferences.project_browser_show_suffix:tooltip"
 msgstr "書き換え後の Project ブラウザーで、アセット名の末尾に拡張子（.cs、.prefab、.asset など）を表示します。既定ではオンで、オフにすると拡張子なしの名前のみを表示します。"
 
+msgid "label.preferences.increase_asset_import_workers"
+msgstr "Asset Import Worker 数を増やす"
+
+msgid "label.preferences.increase_asset_import_workers:tooltip"
+msgstr "このプロジェクトの Asset Import Worker の希望数を Unity の既定値より増やします。パッケージ、テクスチャ、モデルなどの一括インポートを並列化しますが、単一ファイルのインポートやスクリプトのドメインリロードは速くなりません。オフにすると以前のプロジェクト設定値に戻します。"
+
+msgid "label.preferences.asset_import_worker_count"
+msgstr "Asset Import Worker 数"
+
+msgid "label.preferences.asset_import_worker_count:tooltip"
+msgstr "このプロジェクトで使用する並列 Asset Import Worker の希望数（1 ～ 論理 CPU 数、既定は 8）。オプションをオフにすると以前のプロジェクト設定値に戻します。"
+
+msgid "label.preferences.optimize_lil_editor_toolbox_polygon_counter"
+msgstr "lilEditorToolbox Hierarchy Polygon Counter を最適化"
+
+msgid "label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip"
+msgstr "lilEditorToolbox の Hierarchy Polygon Counter の走査を、フレームごとにキャッシュするサブツリー集計に置き換えます。Hierarchy の再描画ごとの GetComponentsInChildren の繰り返しと mesh.triangles 配列の割り当てを避け、ポリゴン数と表示は同じままです。既定はオフです。"
+
 msgid "label.language"
 msgstr "言語"
 

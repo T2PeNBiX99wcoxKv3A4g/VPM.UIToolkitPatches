@@ -207,6 +207,36 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.increase_asset_import_workers
+    translate: "Increase Asset Import Workers"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.increase_asset_import_workers:tooltip
+    translate: "Set this project's desired asset import worker count above Unity's default. More workers parallelize batch imports such as packages, textures and models; single-file imports and script domain reloads are not sped up. Turning this off restores the previous project value."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.asset_import_worker_count
+    translate: "Asset Import Worker Count"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.asset_import_worker_count:tooltip
+    translate: "Desired number of parallel asset import workers for this project (1 to the logical CPU count, default 8). Turning the option off restores the previous project value."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.optimize_lil_editor_toolbox_polygon_counter
+    translate: "Optimize lilEditorToolbox Hierarchy Polygon Counter"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip
+    translate: "Replace lilEditorToolbox's Hierarchy Polygon Counter traversal with a per-frame cached subtree count. Avoids repeated GetComponentsInChildren calls and mesh.triangles array allocations on every Hierarchy repaint while keeping the same polygon counts and label. Default off."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.language
     translate: Language
     tooltip: Change your target language in the editor.

@@ -126,6 +126,15 @@ Performance and memory options (all disabled by default):
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped
   while compiling, importing, playing or building).
+- **Increase Asset Import Workers** (default off, worker count default 8): sets this project's
+  `EditorUserSettings.desiredImportWorkerCount` to the configured count (1 to the logical CPU count). More workers
+  parallelize batch imports such as packages, textures and models; single-file imports and script domain reloads are
+  not sped up. The previous project value is stored while enabled and restored when the option is turned off.
+- **Optimize lilEditorToolbox Hierarchy Polygon Counter** (default off): when lilEditorToolbox is installed, replaces
+  `PolygonCounter.OnGUI`'s repeated `GetComponentsInChildren<SkinnedMeshRenderer/MeshFilter>()` calls and
+  `mesh.triangles` array allocations with a per-frame cached subtree index count. Active child handling matches
+  Unity's default `GetComponentsInChildren` behavior and the same polygon count/label is drawn, while large Hierarchy
+  repaints avoid repeatedly walking every descendant for each visible row.
 
 When all options are off, the package removes its maintenance/limiter update subscribers entirely and caches the
 hot preference values, so it adds no per-frame EditorPrefs or update callback overhead.

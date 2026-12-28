@@ -137,6 +137,33 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 UiToolkitPatchesPreferences.MaxEditorUpdateRateLimitHz,
                 UiToolkitPatchesPreferences.EditorUpdateRateLimitHz,
                 value => UiToolkitPatchesPreferences.EditorUpdateRateLimitHz = value);
+
+            var importWorkerToggle = tree.Q<Toggle>("increaseAssetImportWorkers")!;
+            var importWorkerOptions = tree.Q<VisualElement>("importWorkerOptions")!;
+            void SyncImportWorkerOptions()
+            {
+                var enabled = importWorkerToggle.value;
+                importWorkerOptions.SetEnabled(enabled);
+                importWorkerOptions.EnableInClassList("utkp-subcard--disabled", !enabled);
+            }
+
+            importWorkerToggle.SetValueWithoutNotify(UiToolkitPatchesPreferences.IncreaseAssetImportWorkers);
+            SyncImportWorkerOptions();
+            importWorkerToggle.RegisterValueChangedCallback(evt =>
+            {
+                UiToolkitPatchesPreferences.IncreaseAssetImportWorkers = evt.newValue;
+                SyncImportWorkerOptions();
+            });
+
+            BindIntSlider(tree, "assetImportWorkerCount",
+                UiToolkitPatchesPreferences.MinAssetImportWorkerCount,
+                UiToolkitPatchesPreferences.MaxAssetImportWorkerCount,
+                UiToolkitPatchesPreferences.AssetImportWorkerCount,
+                value => UiToolkitPatchesPreferences.AssetImportWorkerCount = value);
+
+            BindToggle(tree, "optimizeLilEditorToolboxPolygonCounter",
+                UiToolkitPatchesPreferences.OptimizeLilEditorToolboxPolygonCounter,
+                value => UiToolkitPatchesPreferences.OptimizeLilEditorToolboxPolygonCounter = value);
         }
 
         private static void BindToggle(VisualElement tree, string name, bool initialValue, Action<bool> setter)

@@ -129,6 +129,24 @@ msgstr "在 Project 浏览器中显示文件后缀"
 msgid "label.preferences.project_browser_show_suffix:tooltip"
 msgstr "在改写后的 Project 浏览器中，在资源名称后显示扩展名（例如 .cs、.prefab、.asset）。默认开启；关闭后仅显示不含后缀的名称。"
 
+msgid "label.preferences.increase_asset_import_workers"
+msgstr "增加 Asset Import Worker 数量"
+
+msgid "label.preferences.increase_asset_import_workers:tooltip"
+msgstr "将本项目的 Asset Import Worker 期望数量提高到 Unity 默认值以上。更多 Worker 可并行处理资源包、贴图和模型等批量导入，但不会加快单文件导入或脚本域重载。关闭后会恢复此项目之前的值。"
+
+msgid "label.preferences.asset_import_worker_count"
+msgstr "Asset Import Worker 数量"
+
+msgid "label.preferences.asset_import_worker_count:tooltip"
+msgstr "本项目并行 Asset Import Worker 的期望数量（1 到逻辑 CPU 数量，默认 8）。关闭该选项后会恢复此项目之前的值。"
+
+msgid "label.preferences.optimize_lil_editor_toolbox_polygon_counter"
+msgstr "优化 lilEditorToolbox Hierarchy Polygon Counter"
+
+msgid "label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip"
+msgstr "用每帧缓存的子树计数替代 lilEditorToolbox 的 Hierarchy Polygon Counter 遍历。避免每次 Hierarchy 重绘时重复调用 GetComponentsInChildren 和分配 mesh.triangles 数组，同时保持相同的多边形数量与标签。默认关闭。"
+
 msgid "label.language"
 msgstr "语言"
 
