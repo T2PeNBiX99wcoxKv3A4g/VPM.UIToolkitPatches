@@ -32,6 +32,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             "io.github.ykysnk.ui-toolkit-patches.project-browser.skip-hidden-packages.";
         private const string FavoritesExpandedPrefsPrefix =
             "io.github.ykysnk.ui-toolkit-patches.project-browser.favorites-expanded.";
+        private const string BrowseIconSizePrefsPrefix =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser.browse-icon-size.";
+        private const string SearchIconSizePrefsPrefix =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser.search-icon-size.";
+        private const float DefaultBrowseIconSize = 16f;
+        private const float DefaultSearchIconSize = 32f;
         private static readonly string ProjectRoot =
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
 
@@ -129,7 +135,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private string _labelFilter = string.Empty;
         private string _logFilter = string.Empty;
         private float _treeWidth = DefaultTreeWidth;
-        private float _iconSize = 16f;
+        private float _browseIconSize = DefaultBrowseIconSize;
+        private float _searchIconSize = DefaultSearchIconSize;
         private bool _skipHiddenPackages;
         private bool _favoritesExpanded = true;
         private bool _refreshQueued;
@@ -156,6 +163,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private PopupMenuKind _popupMenuKind;
         private object? _popupInputData;
         private Delegate? _popupSelectCallback;
+        private Action? _pendingContextMenu;
+        private int _pendingContextMenuRepaints;
+        private int _pendingContextMenuHandledFrame = -1;
 
         private delegate bool ImportLogCountsDelegate(GUID guid, out int errors, out int warnings);
         private static readonly ImportLogCountsDelegate? ImportLogCounts = CreateImportLogCounts();
@@ -268,6 +278,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 SkipHiddenPackagesPrefsPrefix + ProjectRoot.GetHashCode(), false);
             _favoritesExpanded = EditorPrefs.GetBool(
                 FavoritesExpandedPrefsPrefix + ProjectRoot.GetHashCode(), true);
+            _browseIconSize = Mathf.Clamp(EditorPrefs.GetFloat(
+                BrowseIconSizePrefsPrefix + ProjectRoot.GetHashCode(), DefaultBrowseIconSize), 16f, 64f);
+            _searchIconSize = Mathf.Clamp(EditorPrefs.GetFloat(
+                SearchIconSizePrefsPrefix + ProjectRoot.GetHashCode(), DefaultSearchIconSize), 16f, 64f);
             _currentFolder = ResolveInitialFolder();
             LoadSavedSearches();
             LoadFavoritePaths();
@@ -410,11 +424,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _bottomPathIcon.scaleMode = ScaleMode.ScaleToFit;
             _bottomPathLabel = root.Q<Label>("bottomPathLabel")!;
             _iconSizeSlider = root.Q<Slider>("iconSizeSlider")!;
-            _iconSizeSlider.value = 16f;
+            _iconSizeSlider.SetValueWithoutNotify(ActiveIconSize);
             _iconSizeSlider.tooltip = "Icon size";
             _iconSizeSlider.RegisterValueChangedCallback(evt =>
             {
-                _iconSize = Mathf.Round(evt.newValue);
+                var size = Mathf.Round(evt.newValue);
+                if (IsSearching)
+                {
+                    _searchIconSize = size;
+                    EditorPrefs.SetFloat(SearchIconSizePrefsPrefix + ProjectRoot.GetHashCode(), size);
+                }
+                else
+                {
+                    _browseIconSize = size;
+                    EditorPrefs.SetFloat(BrowseIconSizePrefsPrefix + ProjectRoot.GetHashCode(), size);
+                }
+
                 RefreshAssets();
             });
 
@@ -578,6 +603,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             CaptureTreeExpansion();
             CaptureAssetTreeExpansion();
+            _pendingContextMenu = null;
             _disposed = true;
             EditorApplication.projectChanged -= OnProjectChanged;
             Selection.selectionChanged -= OnSelectionChanged;
@@ -591,6 +617,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             CaptureTreeExpansion();
             CaptureAssetTreeExpansion();
+            _pendingContextMenu = null;
             _disposed = true;
             _searchSchedule?.Pause();
             _searchSchedule = null;
@@ -705,6 +732,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _searchSchedule?.Pause();
             _searchSchedule = _overlay.schedule.Execute(RefreshAssets).StartingIn(180);
         }
+
+        private float ActiveIconSize => IsSearching ? _searchIconSize : _browseIconSize;
 
         private bool IsSearching =>
             !string.IsNullOrWhiteSpace(_searchText) || _typeFilter.Length != 0 ||
@@ -1139,7 +1168,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var item = FindTreeItemContainer(row);
                 if (item == null || !item.worldBound.Contains(evt.mousePosition)) continue;
                 SelectAssetTreeEntry(entry);
-                ShowAssetsMenu(evt.mousePosition);
+                ShowAssetsMenuDeferred(evt.mousePosition);
                 return;
             }
 
@@ -1183,7 +1212,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     PersistFavoritePaths();
                     RefreshTree();
                 });
-                pathMenu.ShowAsContext();
+                RunAfterRepaint(pathMenu.ShowAsContext);
                 return;
             }
             if (node.IsSaved && node.Saved != null)
@@ -1210,7 +1239,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     }
                     RefreshTree();
                 });
-                menu.ShowAsContext();
+                RunAfterRepaint(menu.ShowAsContext);
                 return;
             }
 
@@ -1220,7 +1249,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (folderObject != null) Selection.activeObject = folderObject;
             UpdateRowSelection();
             UpdateBottomBar();
-            ShowAssetsMenu(position);
+            ShowAssetsMenuDeferred(position);
         }
 
         [MenuItem("Assets/Add to Favorites", true)]
@@ -1362,7 +1391,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             });
 
             _emptyLabel.EnableInClassList("utkp-pb-hidden", entries.Count != 0);
-            var gridMode = _iconSize > 16f;
+            var iconSize = ActiveIconSize;
+            _iconSizeSlider.SetValueWithoutNotify(iconSize);
+            var gridMode = iconSize > 16f;
             if (gridMode)
             {
                 _assetTreeHost.style.display = DisplayStyle.None;
@@ -1699,6 +1730,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var asset = LoadAssetObject(path, isFolder);
             var instanceId = asset != null ? asset.GetInstanceID() : 0;
             var guid = AssetDatabase.AssetPathToGUID(path);
+            var iconSize = ActiveIconSize;
             var icon = isFolder ? GetFolderIcon(path) : GetFileIcon(path, asset);
             var row = new VisualElement { tooltip = path };
             row.userData = new DropTarget { Path = path, IsFolder = isFolder };
@@ -1708,11 +1740,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var selected = string.Equals(path, _selectedPath, StringComparison.Ordinal) &&
                            (_selectedInstanceId == 0 || instanceId == _selectedInstanceId);
             if (selected) row.AddToClassList("utkp-pb-row--selected");
-            row.style.width = Mathf.Max(76f, _iconSize + 44f);
-            row.style.height = _iconSize + 30f;
+            row.style.width = Mathf.Max(76f, iconSize + 44f);
+            row.style.height = iconSize + 30f;
 
             var image = new Image { image = icon };
-            StyleIcon(image, _iconSize);
+            StyleIcon(image, iconSize);
             image.AddToClassList("utkp-pb-row-icon");
             row.Add(image);
 
@@ -1726,7 +1758,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var label = new Label(GetAssetDisplayName(path, isFolder));
             label.AddToClassList("utkp-pb-row-label");
-            label.style.maxWidth = Mathf.Max(72f, _iconSize + 40f);
+            label.style.maxWidth = Mathf.Max(72f, iconSize + 40f);
             row.Add(label);
 
             var capturedPath = path;
@@ -1759,7 +1791,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (capturedAsset != null) Selection.activeObject = capturedAsset;
                 UpdateRowSelection();
                 UpdateBottomBar();
-                ShowAssetsMenu(evt.mousePosition);
+                ShowAssetsMenuDeferred(evt.mousePosition);
             });
 
             _listContent.Add(row);
@@ -2026,7 +2058,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void UpdateRowSelection()
         {
-            if (_iconSize <= 16f) SyncAssetTreeSelection();
+            if (ActiveIconSize <= 16f) SyncAssetTreeSelection();
             foreach (var entry in _rows)
             {
                 if (entry.Row == null) continue;
@@ -2041,6 +2073,40 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             EditorUtility.DisplayPopupMenu(new Rect(position.x, position.y, 0f, 0f), "Assets/", null);
         }
 
+        private void RunAfterRepaint(Action action)
+        {
+            // The native context menu blocks UI Toolkit repainting while it is open. Queue it for an IMGUI repaint
+            // callback after one full repaint so the clicked row is already highlighted on screen underneath the menu.
+            _pendingContextMenu = action;
+            _pendingContextMenuRepaints = 1;
+            _pendingContextMenuHandledFrame = -1;
+            _window.Repaint();
+        }
+
+        private void FlushPendingContextMenu()
+        {
+            if (_pendingContextMenu == null) return;
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            var frame = Time.frameCount;
+            if (frame == _pendingContextMenuHandledFrame) return;
+            _pendingContextMenuHandledFrame = frame;
+            if (_pendingContextMenuRepaints > 0)
+            {
+                _pendingContextMenuRepaints--;
+                _window.Repaint();
+                return;
+            }
+
+            var action = _pendingContextMenu;
+            _pendingContextMenu = null;
+            action?.Invoke();
+        }
+
+        private void ShowAssetsMenuDeferred(Vector2 position)
+        {
+            RunAfterRepaint(() => ShowAssetsMenu(position));
+        }
+
         private void ShowCurrentFolderContextMenu(Vector2 position)
         {
             _selectedPath = string.Empty;
@@ -2049,7 +2115,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (folderObject != null) Selection.activeObject = folderObject;
             UpdateRowSelection();
             UpdateBottomBar();
-            ShowAssetsMenu(position);
+            ShowAssetsMenuDeferred(position);
         }
 
         private void ShowCreateMenu()
@@ -2629,6 +2695,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void DrawTreeExtensionCallbacks()
         {
+            FlushPendingContextMenu();
             if (_disposed) return;
             var onItem = EditorApplication.projectWindowItemOnGUI;
             var onInstance = EditorApplication.projectWindowItemInstanceOnGUI;
@@ -2670,13 +2737,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void DrawExtensionCallbacks()
         {
+            FlushPendingContextMenu();
             if (_disposed) return;
             var onItem = EditorApplication.projectWindowItemOnGUI;
             var onInstance = EditorApplication.projectWindowItemInstanceOnGUI;
             if (onItem == null && onInstance == null) return;
 
             var overlayRect = _callbackOverlay.worldBound;
-            var gridMode = _iconSize > 16f;
+            var gridMode = ActiveIconSize > 16f;
             var viewRect = gridMode ? _assetScroll.worldBound : _assetTreeHost.worldBound;
             if (overlayRect.width <= 0f || overlayRect.height <= 0f) return;
 

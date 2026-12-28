@@ -109,7 +109,9 @@ Performance and memory options (all disabled by default):
   (including after the current folder), UI Toolkit `TreeView` asset list with native foldout arrows for collapsible
   subassets and alternating row backgrounds, natural base-name sorting, empty-folder hint,
   bottom selected-path bar with an item icon and an icon-size slider (leftmost is list/tree mode; dragging right
-  switches to icon grid; grid cells load async `AssetPreview` thumbnails for models, materials and other assets), and
+  switches to icon grid; grid cells load async `AssetPreview` thumbnails for models, materials and other assets;
+  normal browsing and search results keep independent size settings, defaulting to list 16px for browsing and
+  32px grid for search), and
   Unity's native `Assets/` context menu for rows, the folder tree and empty areas; right-clicking a file or folder
   selects that item (including its tree row) before the context menu opens. Assets and folders can be dragged onto
   folder rows in the tree/list or breadcrumb segments to move them with
@@ -117,7 +119,8 @@ Performance and memory options (all disabled by default):
   Object Shelf tray can react to and accept the dragged asset. Extension callbacks
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
   IMGUIContainer overlay with matching native indentation rects, including subasset rows, so plugin overlays such as
-  EditorToolbox's hierarchy lines and prefab badges still draw. lilEditorToolbox's alternating project background
+  EditorToolbox's hierarchy lines and prefab badges still draw. Right-click context menus are queued until after a
+  repaint so the clicked row is visibly highlighted before the native menu opens. lilEditorToolbox's alternating project background
   component is skipped while the rewrite is active because the TreeView and grid rows draw their own stable
   alternating stripes. Trial limitations: OS file drag-in and inline rename are not implemented yet; turn off to
   restore the native Project window.
