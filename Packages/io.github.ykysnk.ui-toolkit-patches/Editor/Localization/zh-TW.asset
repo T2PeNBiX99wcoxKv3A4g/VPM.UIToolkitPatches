@@ -427,5 +427,70 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.project_favorite.add
+    translate: "加入最愛"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_favorite.remove
+    translate: "從最愛移除"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.button_tooltip
+    translate: "專案標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.title
+    translate: "專案標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.hint
+    translate: "請在 Project 視窗選取資產或資料夾。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.assigned
+    translate: "標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.none
+    translate: "尚無標籤。請在下方建立。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.new
+    translate: "新增標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.add
+    translate: "新增"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.delete_tooltip
+    translate: "刪除標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.root
+    translate: "標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.breadcrumb
+    translate: "標籤：{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.unitypackage.button_tooltip
+    translate: "Unitypackage 醒目提示"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 19b49f28f17957c4f915f4b1c8c4d208, type: 3}
   poFile: {fileID: 9010515335742159986, guid: e5d0c914c2da00e43a161162f23c7421, type: 3}

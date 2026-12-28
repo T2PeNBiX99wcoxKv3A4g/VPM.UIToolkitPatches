@@ -124,7 +124,14 @@ Performance and memory options (all disabled by default):
   in the right pane. Folder and subasset hierarchy guide lines, folder
   content overlays, custom icon overlays, asset marker highlights, unitypackage import highlights, and prefab/material
   info badges (render queue, shader, variant, prefab type) are drawn with UI Toolkit elements in the rows themselves;
-  in search results badges follow the full asset location instead of overlapping it. Extension callbacks
+  in search results badges follow the full asset location instead of overlapping it. The toolbar also carries a
+  favorite toggle button (adding or removing the selected asset or folder from Favorites) and a Tags button. The
+  Tags popup creates named tags with custom colors, toggles assignments on the selected assets/folders and deletes
+  tags; tags are stored per project, drawn as colored badges on asset rows, and listed in a
+  left-tree Tags section grouped by tag name so assets or folders with several tags appear under every matching
+  group. Selecting a tag group filters the right pane to its assets. When lilEditorToolbox is installed, its
+  UnityEnginepackage selector button is replaced with a UI Toolkit toolbar button using the same icon, import
+  history and popup-menu behavior; its own toolbar root is hidden while the rewrite is active. Extension callbacks
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are still invoked through an
   IMGUIContainer overlay with matching native indentation rects, including subasset rows, so other editor plugins and
   custom project extension components keep receiving their callbacks. While the rewrite is active, the built-in
@@ -148,8 +155,8 @@ Performance and memory options (all disabled by default):
   **Material Shader Badge** append the corresponding info badges to asset-list rows. Asset markers have their own
   toolbar palette button in the rewritten Project Browser that opens a UI Toolkit color dropdown (preset swatches,
   custom color field and Remove Marker); marker colors are stored per project. While the rewrite is active,
-  lilEditorToolbox's own asset marker toolbar button is hidden and the remaining lilEditorToolbox toolbar button is
-  shifted to take its place.
+  lilEditorToolbox's own asset marker and UnityEnginepackage selector toolbar buttons are hidden and replaced by
+  the UI Toolkit favorite, tag and UnityEnginepackage buttons.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped

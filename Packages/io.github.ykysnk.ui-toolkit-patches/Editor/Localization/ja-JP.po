@@ -263,3 +263,42 @@ msgstr "このオブジェクトのオーバーライドを元に戻します。
 
 msgid "label.prefab_comparison.apply:tooltip"
 msgstr "このオブジェクトのオーバーライドを適用します。"
+
+msgid "label.project_favorite.add"
+msgstr "お気に入りに追加"
+
+msgid "label.project_favorite.remove"
+msgstr "お気に入りから削除"
+
+msgid "label.project_tag.button_tooltip"
+msgstr "プロジェクトタグ"
+
+msgid "label.project_tag.title"
+msgstr "プロジェクトタグ"
+
+msgid "label.project_tag.hint"
+msgstr "Project のアセットまたはフォルダーを選択してください。"
+
+msgid "label.project_tag.assigned"
+msgstr "タグ"
+
+msgid "label.project_tag.none"
+msgstr "タグはまだありません。下で作成してください。"
+
+msgid "label.project_tag.new"
+msgstr "新しいタグ"
+
+msgid "label.project_tag.add"
+msgstr "追加"
+
+msgid "label.project_tag.delete_tooltip"
+msgstr "タグを削除"
+
+msgid "label.project_tag.root"
+msgstr "タグ"
+
+msgid "label.project_tag.breadcrumb"
+msgstr "タグ: {0}"
+
+msgid "label.unitypackage.button_tooltip"
+msgstr "Unitypackage のハイライト"

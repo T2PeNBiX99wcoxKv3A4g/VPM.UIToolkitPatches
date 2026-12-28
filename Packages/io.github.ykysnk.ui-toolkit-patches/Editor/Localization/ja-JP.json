@@ -84,5 +84,18 @@
   "label.prefab_overrides.revert_selected:tooltip": "選択したオーバーライドを元に戻します。",
   "label.prefab_overrides.apply_selected:tooltip": "適用先の Prefab を選択し、選択したオーバーライドを適用します。",
   "label.prefab_comparison.revert:tooltip": "このオブジェクトのオーバーライドを元に戻します。",
-  "label.prefab_comparison.apply:tooltip": "このオブジェクトのオーバーライドを適用します。"
+  "label.prefab_comparison.apply:tooltip": "このオブジェクトのオーバーライドを適用します。",
+  "label.project_favorite.add": "お気に入りに追加",
+  "label.project_favorite.remove": "お気に入りから削除",
+  "label.project_tag.button_tooltip": "プロジェクトタグ",
+  "label.project_tag.title": "プロジェクトタグ",
+  "label.project_tag.hint": "Project のアセットまたはフォルダーを選択してください。",
+  "label.project_tag.assigned": "タグ",
+  "label.project_tag.none": "タグはまだありません。下で作成してください。",
+  "label.project_tag.new": "新しいタグ",
+  "label.project_tag.add": "追加",
+  "label.project_tag.delete_tooltip": "タグを削除",
+  "label.project_tag.root": "タグ",
+  "label.project_tag.breadcrumb": "タグ: {0}",
+  "label.unitypackage.button_tooltip": "Unitypackage のハイライト"
 }

@@ -84,5 +84,18 @@
   "label.prefab_overrides.revert_selected:tooltip": "Revert selected overrides.",
   "label.prefab_overrides.apply_selected:tooltip": "Choose a target prefab and apply selected overrides.",
   "label.prefab_comparison.revert:tooltip": "Revert overrides on this object.",
-  "label.prefab_comparison.apply:tooltip": "Apply overrides on this object."
+  "label.prefab_comparison.apply:tooltip": "Apply overrides on this object.",
+  "label.project_favorite.add": "Add to Favorites",
+  "label.project_favorite.remove": "Remove from Favorites",
+  "label.project_tag.button_tooltip": "Project tags",
+  "label.project_tag.title": "Project Tags",
+  "label.project_tag.hint": "Select a Project asset or folder.",
+  "label.project_tag.assigned": "Tags",
+  "label.project_tag.none": "No tags yet. Create one below.",
+  "label.project_tag.new": "New Tag",
+  "label.project_tag.add": "Add",
+  "label.project_tag.delete_tooltip": "Delete tag",
+  "label.project_tag.root": "Tags",
+  "label.project_tag.breadcrumb": "Tag: {0}",
+  "label.unitypackage.button_tooltip": "Unitypackage highlight"
 }

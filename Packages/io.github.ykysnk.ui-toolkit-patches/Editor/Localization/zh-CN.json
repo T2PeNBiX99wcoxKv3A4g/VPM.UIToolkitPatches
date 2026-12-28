@@ -84,5 +84,18 @@
   "label.prefab_overrides.revert_selected:tooltip": "还原选中的覆盖。",
   "label.prefab_overrides.apply_selected:tooltip": "选择目标 Prefab 并应用选中的覆盖。",
   "label.prefab_comparison.revert:tooltip": "还原此对象上的覆盖。",
-  "label.prefab_comparison.apply:tooltip": "应用此对象上的覆盖。"
+  "label.prefab_comparison.apply:tooltip": "应用此对象上的覆盖。",
+  "label.project_favorite.add": "添加到收藏夹",
+  "label.project_favorite.remove": "从收藏夹移除",
+  "label.project_tag.button_tooltip": "项目标签",
+  "label.project_tag.title": "项目标签",
+  "label.project_tag.hint": "请在 Project 中选择资产或文件夹。",
+  "label.project_tag.assigned": "标签",
+  "label.project_tag.none": "尚无标签。请在下方创建。",
+  "label.project_tag.new": "新建标签",
+  "label.project_tag.add": "添加",
+  "label.project_tag.delete_tooltip": "删除标签",
+  "label.project_tag.root": "标签",
+  "label.project_tag.breadcrumb": "标签：{0}",
+  "label.unitypackage.button_tooltip": "Unitypackage 高亮"
 }

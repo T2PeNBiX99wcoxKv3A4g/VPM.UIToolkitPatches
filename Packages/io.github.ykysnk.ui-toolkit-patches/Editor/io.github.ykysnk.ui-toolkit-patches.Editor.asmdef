@@ -17,5 +17,12 @@
   "overrideReferences": false,
   "precompiledReferences": [],
   "defineConstraints": [],
+  "versionDefines": [
+    {
+      "name": "jp.lilxyzw.editortoolbox",
+      "expression": "0.0.0",
+      "define": "UITP_LIL_EDITOR_TOOLBOX"
+    }
+  ],
   "optionalUnityReferences": []
 }

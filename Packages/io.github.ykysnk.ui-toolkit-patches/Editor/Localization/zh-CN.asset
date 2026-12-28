@@ -427,5 +427,70 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.project_favorite.add
+    translate: "添加到收藏夹"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_favorite.remove
+    translate: "从收藏夹移除"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.button_tooltip
+    translate: "项目标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.title
+    translate: "项目标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.hint
+    translate: "请在 Project 中选择资产或文件夹。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.assigned
+    translate: "标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.none
+    translate: "尚无标签。请在下方创建。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.new
+    translate: "新建标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.add
+    translate: "添加"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.delete_tooltip
+    translate: "删除标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.root
+    translate: "标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.breadcrumb
+    translate: "标签：{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.unitypackage.button_tooltip
+    translate: "Unitypackage 高亮"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 8853028e56d1c5847bd3abd0ce788e1f, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 6b1a6d83871ac4049996ae9372a9c2f8, type: 3}

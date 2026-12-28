@@ -28,6 +28,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             ReflectionUtils.FindType(NamespacePrefix + "UnitypackageImporter");
         private static readonly Type? UnitypackageHilighterDataType =
             ReflectionUtils.FindType(NamespacePrefix + "UnitypackageHilighter+UnitypackageHilighterData");
+        private static readonly Type? UnitypackageHilighterType =
+            ReflectionUtils.FindType(NamespacePrefix + "UnitypackageHilighter");
 
         internal static void SyncAssetMarkerToolbar(bool rewriteActive)
         {
@@ -63,7 +65,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 {
                     if (Reflect.For(ProjectToolbarExtensionType).Field("root").TryGet<VisualElement>(out var root) &&
                         root != null)
-                        root.style.marginLeft = rewriteActive ? 59f : 36f;
+                    {
+                        root.style.marginLeft = 36f;
+                        root.style.display = rewriteActive ? DisplayStyle.None : DisplayStyle.Flex;
+                    }
                 }
                 catch (Exception)
                 {
@@ -109,6 +114,46 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             catch (Exception)
             {
                 return string.Empty;
+            }
+        }
+
+        internal static List<string> LoadUnitypackageNames()
+        {
+            var names = new List<string>();
+            if (UnitypackageImporterType == null) return names;
+            try
+            {
+                if (!Reflect.For(UnitypackageImporterType).Property("instance").TryGet<object>(out var instance) ||
+                    instance == null) return names;
+                if (!Reflect.For(instance).Field("importedAssets").TryGet<IEnumerable>(out var imported) ||
+                    imported == null) return names;
+                foreach (var item in imported)
+                {
+                    if (item == null) continue;
+                    if (!Reflect.For(item).Field("name").TryGet<string>(out var name) ||
+                        string.IsNullOrEmpty(name)) continue;
+                    if (!names.Contains(name!)) names.Add(name!);
+                }
+            }
+            catch (Exception)
+            {
+                // lilEditorToolbox import history is optional.
+            }
+
+            if (names.Count == 0) names.Add("None");
+            return names;
+        }
+
+        internal static bool SelectUnitypackage(string name)
+        {
+            if (UnitypackageHilighterType == null) return false;
+            try
+            {
+                return Reflect.For(UnitypackageHilighterType).Method("UpdateGUIDs", name).TryInvoke(out _);
+            }
+            catch (Exception)
+            {
+                return false;
             }
         }
 

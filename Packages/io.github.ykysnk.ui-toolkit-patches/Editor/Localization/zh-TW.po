@@ -263,3 +263,42 @@ msgstr "還原此物件上的覆寫。"
 
 msgid "label.prefab_comparison.apply:tooltip"
 msgstr "套用此物件上的覆寫。"
+
+msgid "label.project_favorite.add"
+msgstr "加入最愛"
+
+msgid "label.project_favorite.remove"
+msgstr "從最愛移除"
+
+msgid "label.project_tag.button_tooltip"
+msgstr "專案標籤"
+
+msgid "label.project_tag.title"
+msgstr "專案標籤"
+
+msgid "label.project_tag.hint"
+msgstr "請在 Project 視窗選取資產或資料夾。"
+
+msgid "label.project_tag.assigned"
+msgstr "標籤"
+
+msgid "label.project_tag.none"
+msgstr "尚無標籤。請在下方建立。"
+
+msgid "label.project_tag.new"
+msgstr "新增標籤"
+
+msgid "label.project_tag.add"
+msgstr "新增"
+
+msgid "label.project_tag.delete_tooltip"
+msgstr "刪除標籤"
+
+msgid "label.project_tag.root"
+msgstr "標籤"
+
+msgid "label.project_tag.breadcrumb"
+msgstr "標籤：{0}"
+
+msgid "label.unitypackage.button_tooltip"
+msgstr "Unitypackage 醒目提示"

@@ -84,5 +84,18 @@
   "label.prefab_overrides.revert_selected:tooltip": "還原選取的覆寫。",
   "label.prefab_overrides.apply_selected:tooltip": "選擇目標 Prefab 並套用選取的覆寫。",
   "label.prefab_comparison.revert:tooltip": "還原此物件上的覆寫。",
-  "label.prefab_comparison.apply:tooltip": "套用此物件上的覆寫。"
+  "label.prefab_comparison.apply:tooltip": "套用此物件上的覆寫。",
+  "label.project_favorite.add": "加入最愛",
+  "label.project_favorite.remove": "從最愛移除",
+  "label.project_tag.button_tooltip": "專案標籤",
+  "label.project_tag.title": "專案標籤",
+  "label.project_tag.hint": "請在 Project 視窗選取資產或資料夾。",
+  "label.project_tag.assigned": "標籤",
+  "label.project_tag.none": "尚無標籤。請在下方建立。",
+  "label.project_tag.new": "新增標籤",
+  "label.project_tag.add": "新增",
+  "label.project_tag.delete_tooltip": "刪除標籤",
+  "label.project_tag.root": "標籤",
+  "label.project_tag.breadcrumb": "標籤：{0}",
+  "label.unitypackage.button_tooltip": "Unitypackage 醒目提示"
 }

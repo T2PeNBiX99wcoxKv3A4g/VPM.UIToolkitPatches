@@ -263,3 +263,42 @@ msgstr "还原此对象上的覆盖。"
 
 msgid "label.prefab_comparison.apply:tooltip"
 msgstr "应用此对象上的覆盖。"
+
+msgid "label.project_favorite.add"
+msgstr "添加到收藏夹"
+
+msgid "label.project_favorite.remove"
+msgstr "从收藏夹移除"
+
+msgid "label.project_tag.button_tooltip"
+msgstr "项目标签"
+
+msgid "label.project_tag.title"
+msgstr "项目标签"
+
+msgid "label.project_tag.hint"
+msgstr "请在 Project 中选择资产或文件夹。"
+
+msgid "label.project_tag.assigned"
+msgstr "标签"
+
+msgid "label.project_tag.none"
+msgstr "尚无标签。请在下方创建。"
+
+msgid "label.project_tag.new"
+msgstr "新建标签"
+
+msgid "label.project_tag.add"
+msgstr "添加"
+
+msgid "label.project_tag.delete_tooltip"
+msgstr "删除标签"
+
+msgid "label.project_tag.root"
+msgstr "标签"
+
+msgid "label.project_tag.breadcrumb"
+msgstr "标签：{0}"
+
+msgid "label.unitypackage.button_tooltip"
+msgstr "Unitypackage 高亮"

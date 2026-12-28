@@ -10,6 +10,9 @@
                     <ui:VisualElement class="utkp-pb-marker-dot utkp-pb-marker-dot--c" picking-mode="Ignore"/>
                 </ui:VisualElement>
             </ui:Button>
+            <ui:Button name="favoriteButton" class="utkp-pb-button utkp-pb-favorite-button" tooltip="Toggle favorite"/>
+            <ui:Button name="projectTagButton" class="utkp-pb-button utkp-pb-tag-button" tooltip="Project tags"/>
+            <ui:VisualElement name="unityPackageSlot" class="utkp-pb-unitypackage-slot"/>
             <ui:VisualElement class="utkp-pb-toolbar-spacer"/>
             <ui:VisualElement name="searchBox" class="utkp-pb-search-box">
                 <ui:Image name="searchIcon" class="utkp-pb-search-icon"/>

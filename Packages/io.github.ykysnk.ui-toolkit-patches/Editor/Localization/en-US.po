@@ -263,3 +263,42 @@ msgstr "Revert overrides on this object."
 
 msgid "label.prefab_comparison.apply:tooltip"
 msgstr "Apply overrides on this object."
+
+msgid "label.project_favorite.add"
+msgstr "Add to Favorites"
+
+msgid "label.project_favorite.remove"
+msgstr "Remove from Favorites"
+
+msgid "label.project_tag.button_tooltip"
+msgstr "Project tags"
+
+msgid "label.project_tag.title"
+msgstr "Project Tags"
+
+msgid "label.project_tag.hint"
+msgstr "Select a Project asset or folder."
+
+msgid "label.project_tag.assigned"
+msgstr "Tags"
+
+msgid "label.project_tag.none"
+msgstr "No tags yet. Create one below."
+
+msgid "label.project_tag.new"
+msgstr "New Tag"
+
+msgid "label.project_tag.add"
+msgstr "Add"
+
+msgid "label.project_tag.delete_tooltip"
+msgstr "Delete tag"
+
+msgid "label.project_tag.root"
+msgstr "Tags"
+
+msgid "label.project_tag.breadcrumb"
+msgstr "Tag: {0}"
+
+msgid "label.unitypackage.button_tooltip"
+msgstr "Unitypackage highlight"

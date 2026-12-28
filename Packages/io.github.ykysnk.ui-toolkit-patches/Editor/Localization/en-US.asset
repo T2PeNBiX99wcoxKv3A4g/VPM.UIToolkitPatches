@@ -427,5 +427,70 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.project_favorite.add
+    translate: "Add to Favorites"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_favorite.remove
+    translate: "Remove from Favorites"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.button_tooltip
+    translate: "Project tags"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.title
+    translate: "Project Tags"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.hint
+    translate: "Select a Project asset or folder."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.assigned
+    translate: "Tags"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.none
+    translate: "No tags yet. Create one below."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.new
+    translate: "New Tag"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.add
+    translate: "Add"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.delete_tooltip
+    translate: "Delete tag"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.root
+    translate: "Tags"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.project_tag.breadcrumb
+    translate: "Tag: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.unitypackage.button_tooltip
+    translate: "Unitypackage highlight"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: fd51324995198ec46b11661c162264bf, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 790682e78ecb72e46b6e93244e8238e4, type: 3}

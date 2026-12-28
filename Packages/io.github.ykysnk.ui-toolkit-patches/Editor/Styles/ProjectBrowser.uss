@@ -16,6 +16,10 @@
 .utkp-pb-hidden-icon { left: 3px; top: 2px; }
 .utkp-pb-hidden-label { position: absolute; left: 20px; top: 1px; color: rgb(210, 210, 210); font-size: 11px; }
 .utkp-pb-marker-button { width: 24px; }
+.utkp-pb-favorite-button, .utkp-pb-tag-button, .utkp-pb-unitypackage-button { width: 24px; }
+.utkp-pb-favorite-button--active, .utkp-pb-favorite-button--active:hover { background-color: rgb(70, 110, 145); }
+.utkp-pb-unitypackage-slot { flex-direction: row; flex-shrink: 0; }
+.utkp-pb-unitypackage-button .utkp-pb-button-icon { left: 4px; top: 2px; width: 16px; height: 16px; }
 .utkp-pb-marker-button--active, .utkp-pb-marker-button--active:hover { background-color: rgb(70, 110, 145); }
 .utkp-pb-marker-icon { position: absolute; left: 4px; top: 2px; width: 16px; height: 16px; }
 .utkp-pb-marker-dot { position: absolute; width: 7px; height: 7px; border-width: 1px; border-color: rgba(20, 20, 20, 0.8); border-radius: 4px; }

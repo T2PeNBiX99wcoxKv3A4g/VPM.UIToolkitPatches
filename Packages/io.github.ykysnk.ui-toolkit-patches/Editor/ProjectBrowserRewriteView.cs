@@ -38,10 +38,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             "io.github.ykysnk.ui-toolkit-patches.project-browser.browse-icon-size.";
         private const string SearchIconSizePrefsPrefix =
             "io.github.ykysnk.ui-toolkit-patches.project-browser.search-icon-size.";
+        private const string TagsExpandedPrefsPrefix =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser.tags-expanded.";
+        private const string CollapsedTagsPrefsPrefix =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser.tags-collapsed.";
         private const float DefaultBrowseIconSize = 16f;
         private const float DefaultSearchIconSize = 32f;
         private static readonly string ProjectRoot =
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
+        private static Texture2D? _favoriteIconFilled;
+        private static Texture2D? _favoriteIconOutline;
 
         private static readonly (string Label, string[] Types)[] PopupTypeItems =
         {
@@ -106,6 +112,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly Label _bottomPathLabel;
         private readonly Button _createButton;
         private readonly Button _assetMarkerButton;
+        private readonly Button _favoriteButton;
+        private readonly Image _favoriteButtonIcon;
+        private readonly Button _projectTagButton;
+#if UITP_LIL_EDITOR_TOOLBOX
+        private Button? _unityPackageButton;
+#endif
         private readonly Button _typeButton;
         private readonly Button _labelButton;
         private readonly Button _logButton;
@@ -163,6 +175,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _nativeDragActive;
         private int _nextFolderId = 1;
         private int _favoritesRootId;
+        private int _tagsRootId;
+        private bool _tagsExpanded = true;
+        private readonly HashSet<string> _collapsedTags = new(StringComparer.Ordinal);
+        private string _activeTagId = string.Empty;
+        private readonly Dictionary<string, int> _tagNodeIds = new(StringComparer.Ordinal);
         private SearchScope _searchScope = SearchScope.All;
         private bool _dragPointerDown;
         private bool _dragging;
@@ -213,6 +230,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public string Path = string.Empty;
             public bool IsSaved;
             public bool IsFavoritesRoot;
+            public bool IsTagsRoot;
+            public bool IsTagNode;
+            public bool IsTaggedItem;
+            public string TagId = string.Empty;
+            public string TaggedPath = string.Empty;
+            public bool TaggedIsFolder;
             public bool IsPathFavorite;
             public bool FavoriteIsFolder;
             public string FavoritePath = string.Empty;
@@ -388,6 +411,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 SkipHiddenPackagesPrefsPrefix + ProjectRoot.GetHashCode(), false);
             _favoritesExpanded = EditorPrefs.GetBool(
                 FavoritesExpandedPrefsPrefix + ProjectRoot.GetHashCode(), true);
+            _tagsExpanded = EditorPrefs.GetBool(
+                TagsExpandedPrefsPrefix + ProjectRoot.GetHashCode(), true);
+            LoadCollapsedTags();
             _browseIconSize = Mathf.Clamp(EditorPrefs.GetFloat(
                 BrowseIconSizePrefsPrefix + ProjectRoot.GetHashCode(), DefaultBrowseIconSize), 16f, 64f);
             _searchIconSize = Mathf.Clamp(EditorPrefs.GetFloat(
@@ -410,6 +436,38 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _assetMarkerButton = root.Q<Button>("assetMarkerButton")!;
             _assetMarkerButton.tooltip = "label.asset_marker.tooltip".S();
             _assetMarkerButton.clicked += OpenAssetMarkerPopup;
+            _favoriteButton = root.Q<Button>("favoriteButton")!;
+            _favoriteButtonIcon = new Image
+            {
+                image = GetFavoriteIcon(false),
+                pickingMode = PickingMode.Ignore
+            };
+            _favoriteButtonIcon.AddToClassList("utkp-pb-button-icon");
+            _favoriteButtonIcon.AddToClassList("utkp-pb-toolbar-icon");
+            _favoriteButton.Add(_favoriteButtonIcon);
+            _favoriteButton.tooltip = "label.project_favorite.add".S();
+            _favoriteButton.clicked += ToggleSelectedFavorite;
+            _projectTagButton = root.Q<Button>("projectTagButton")!;
+            AttachButtonIcon(_projectTagButton, "FilterByLabel");
+            _projectTagButton.tooltip = "label.project_tag.button_tooltip".S();
+            _projectTagButton.clicked += OpenProjectTagPopup;
+#if UITP_LIL_EDITOR_TOOLBOX
+            var unityPackageSlot = root.Q<VisualElement>("unityPackageSlot")!;
+            _unityPackageButton = new Button(ShowUnityPackageMenu);
+            _unityPackageButton.AddToClassList("utkp-pb-button");
+            _unityPackageButton.AddToClassList("utkp-pb-unitypackage-button");
+            var unityPackageIcon = new Image
+            {
+                image = EditorGUIUtility.IconContent("LightingSettings Icon").image,
+                pickingMode = PickingMode.Ignore,
+                scaleMode = ScaleMode.ScaleToFit
+            };
+            unityPackageIcon.AddToClassList("utkp-pb-button-icon");
+            unityPackageIcon.AddToClassList("utkp-pb-toolbar-icon");
+            _unityPackageButton.Add(unityPackageIcon);
+            _unityPackageButton.tooltip = "label.unitypackage.button_tooltip".S();
+            unityPackageSlot.Add(_unityPackageButton);
+#endif
 
             var searchIcon = root.Q<Image>("searchIcon")!;
             searchIcon.image = EditorGUIUtility.IconContent("Search Icon").image;
@@ -419,6 +477,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _searchField.RegisterValueChangedCallback(evt =>
             {
                 _searchText = evt.newValue ?? string.Empty;
+                if (!string.IsNullOrEmpty(_activeTagId))
+                {
+                    _activeTagId = string.Empty;
+                    SyncTreeSelection(_currentFolder);
+                }
                 UpdateToolbarStates();
                 ScheduleSearch();
             });
@@ -891,6 +954,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!Directory.Exists(ToAbsolutePath(folder))) return;
 
             if (IsSearching) ClearSearchFields();
+            _activeTagId = string.Empty;
             _currentFolder = folder;
             _selectedPath = string.Empty;
             _treePaneActive = fromTree;
@@ -921,6 +985,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _folderIds.Clear();
             _nextFolderId = 1;
             _favoritesRootId = 0;
+            _tagsRootId = 0;
+            _tagNodeIds.Clear();
             var roots = new List<TreeViewItemData<FolderNode>>();
 
             var favoriteChildren = new List<TreeViewItemData<FolderNode>>();
@@ -959,6 +1025,72 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 TreeId = favoritesId
             }, favoriteChildren));
 
+            var tagChildren = new List<TreeViewItemData<FolderNode>>();
+            foreach (var tag in ProjectTagStore.GetTags())
+            {
+                var tagNodeId = _nextFolderId++;
+                _tagNodeIds[tag.Id] = tagNodeId;
+                var items = new List<(string Path, bool IsFolder, string Guid)>();
+                foreach (var guid in ProjectTagStore.GetGuidsForTag(tag.Id))
+                {
+                    var path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (string.IsNullOrEmpty(path)) continue;
+                    var isFolder = AssetDatabase.IsValidFolder(path);
+                    if (isFolder)
+                    {
+                        if (!Directory.Exists(ToAbsolutePath(path))) continue;
+                    }
+                    else if (AssetDatabase.LoadMainAssetAtPath(path) == null ||
+                             !File.Exists(ToAbsolutePath(path))) continue;
+                    items.Add((path, isFolder, guid));
+                }
+
+                items.Sort((left, right) =>
+                {
+                    if (left.IsFolder != right.IsFolder) return left.IsFolder ? -1 : 1;
+                    var compare = EditorUtility.NaturalCompare(
+                        GetAssetDisplayName(left.Path, left.IsFolder),
+                        GetAssetDisplayName(right.Path, right.IsFolder));
+                    return compare != 0
+                        ? compare
+                        : string.Compare(left.Path, right.Path, StringComparison.OrdinalIgnoreCase);
+                });
+                var itemChildren = new List<TreeViewItemData<FolderNode>>();
+                foreach (var item in items)
+                {
+                    var itemId = _nextFolderId++;
+                    itemChildren.Add(new TreeViewItemData<FolderNode>(itemId, new FolderNode
+                    {
+                        Path = "tagged:" + tag.Id + ":" + item.Guid,
+                        IsTaggedItem = true,
+                        TagId = tag.Id,
+                        TaggedPath = item.Path,
+                        TaggedIsFolder = item.IsFolder,
+                        DisplayName = GetAssetDisplayName(item.Path, item.IsFolder),
+                        TreeId = itemId
+                    }));
+                }
+
+                tagChildren.Add(new TreeViewItemData<FolderNode>(tagNodeId, new FolderNode
+                {
+                    Path = "tag:" + tag.Id,
+                    IsTagNode = true,
+                    TagId = tag.Id,
+                    DisplayName = tag.Name,
+                    TreeId = tagNodeId
+                }, itemChildren));
+            }
+
+            var tagsId = _nextFolderId++;
+            _tagsRootId = tagsId;
+            roots.Add(new TreeViewItemData<FolderNode>(tagsId, new FolderNode
+            {
+                Path = "tags",
+                IsTagsRoot = true,
+                DisplayName = "label.project_tag.root".S(),
+                TreeId = tagsId
+            }, tagChildren));
+
             roots.Add(BuildFolderNode("Assets"));
             if (Directory.Exists(Path.Combine(ProjectRoot, "Packages")) ||
                 GetVisiblePackages(false).Length > 0)
@@ -981,13 +1113,38 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                 if (_favoritesRootId > 0 && _favoritesExpanded)
                     _folderTree.ExpandItem(_favoritesRootId, false);
+                if (_tagsRootId > 0 && _tagsExpanded)
+                    _folderTree.ExpandItem(_tagsRootId, false);
+                foreach (var pair in _tagNodeIds)
+                {
+                    if (!_collapsedTags.Contains(pair.Key))
+                        _folderTree.ExpandItem(pair.Value, false);
+                }
             }
             finally
             {
                 _restoringTreeExpansion = false;
             }
 
-            SyncTreeSelection(_currentFolder, !_hasStoredTreeExpansion);
+            if (!string.IsNullOrEmpty(_activeTagId) &&
+                _tagNodeIds.TryGetValue(_activeTagId, out var activeTagNodeId))
+            {
+                _syncingTreeSelection = true;
+                try
+                {
+                    _folderTree.SetSelectionByIdWithoutNotify(new[] { activeTagNodeId });
+                }
+                finally
+                {
+                    _syncingTreeSelection = false;
+                }
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(_activeTagId)) _activeTagId = string.Empty;
+                SyncTreeSelection(_currentFolder, !_hasStoredTreeExpansion);
+            }
+
             _treeCallbackOverlay?.MarkDirtyRepaint();
         }
 
@@ -1168,6 +1325,26 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     }
                 }
 
+                if (_tagsRootId > 0)
+                {
+                    var tagsExpanded = _folderTree.IsExpanded(_tagsRootId);
+                    if (tagsExpanded != _tagsExpanded)
+                    {
+                        _tagsExpanded = tagsExpanded;
+                        EditorPrefs.SetBool(TagsExpandedPrefsPrefix + ProjectRoot.GetHashCode(), tagsExpanded);
+                    }
+                }
+
+                var collapsedChanged = false;
+                foreach (var pair in _tagNodeIds)
+                {
+                    var expanded = _folderTree.IsExpanded(pair.Value);
+                    if (expanded) collapsedChanged |= _collapsedTags.Remove(pair.Key);
+                    else collapsedChanged |= _collapsedTags.Add(pair.Key);
+                }
+
+                if (collapsedChanged) PersistCollapsedTags();
+
                 var current = new HashSet<string>(_expandedFolders, StringComparer.OrdinalIgnoreCase);
                 foreach (var pair in _folderIds)
                 {
@@ -1184,6 +1361,35 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             catch (Exception)
             {
                 // Expansion persistence is best-effort.
+            }
+        }
+
+        private void LoadCollapsedTags()
+        {
+            _collapsedTags.Clear();
+            try
+            {
+                var raw = EditorPrefs.GetString(CollapsedTagsPrefsPrefix + ProjectRoot.GetHashCode(), string.Empty);
+                if (string.IsNullOrEmpty(raw)) return;
+                foreach (var id in raw.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+                    _collapsedTags.Add(id);
+            }
+            catch (Exception)
+            {
+                _collapsedTags.Clear();
+            }
+        }
+
+        private void PersistCollapsedTags()
+        {
+            try
+            {
+                EditorPrefs.SetString(CollapsedTagsPrefsPrefix + ProjectRoot.GetHashCode(),
+                    string.Join(",", _collapsedTags));
+            }
+            catch (Exception)
+            {
+                // Saving tag expansion state is best-effort.
             }
         }
 
@@ -1220,17 +1426,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             row.RegisterCallback<MouseDownEvent>(evt =>
             {
                 if (evt.button != 0 || evt.clickCount < 2) return;
-                if (row.userData is FolderNode node)
-                {
-                    if (node.IsPathFavorite) OpenFavoritePath(node);
-                    else if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
-                    else if (!node.IsFavoritesRoot) SelectFolder(node.Path, true);
-                }
+                if (row.userData is FolderNode node) ActivateTreeFolderNode(node);
             });
             row.RegisterCallback<PointerDownEvent>(evt =>
             {
                 if (evt.button != 0) return;
-                if (row.userData is FolderNode node && !node.IsSaved && !node.IsFavoritesRoot)
+                if (row.userData is FolderNode node && !node.IsSaved && !node.IsFavoritesRoot &&
+                    !node.IsPathFavorite && !node.IsTagsRoot && !node.IsTagNode && !node.IsTaggedItem)
                     BeginDragCandidate(node.Path, true, evt.position);
             });
             return row;
@@ -1248,10 +1450,35 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var decorationPath = string.Empty;
             var guid = string.Empty;
             var isFolder = false;
+            Color? iconTint = null;
             if (node.IsFavoritesRoot)
             {
                 baseIcon = EditorGUIUtility.IconContent("Favorite")?.image;
                 label.text = "Favorites";
+            }
+            else if (node.IsTagsRoot)
+            {
+                baseIcon = EditorGUIUtility.IconContent("FilterByLabel")?.image;
+                label.text = "label.project_tag.root".S();
+            }
+            else if (node.IsTagNode)
+            {
+                var tag = ProjectTagStore.FindTag(node.TagId);
+                baseIcon = EditorGUIUtility.IconContent("FilterByLabel")?.image;
+                label.text = tag?.Name ?? "Tag";
+                if (tag != null) iconTint = tag.Color;
+            }
+            else if (node.IsTaggedItem)
+            {
+                decorationPath = node.TaggedPath;
+                guid = AssetDatabase.AssetPathToGUID(node.TaggedPath);
+                isFolder = node.TaggedIsFolder;
+                baseIcon = isFolder
+                    ? GetFolderIcon(node.TaggedPath)
+                    : GetFileIcon(node.TaggedPath, LoadAssetObject(node.TaggedPath, false));
+                label.text = string.IsNullOrEmpty(node.DisplayName)
+                    ? Path.GetFileName(node.TaggedPath)
+                    : node.DisplayName;
             }
             else if (node.IsPathFavorite)
             {
@@ -1280,6 +1507,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             ConfigureIconHost(iconHost, baseIcon, decorationPath, isFolder, guid, 16f, false);
+            if (iconTint.HasValue)
+            {
+                var baseImage = iconHost.Q<Image>("baseIcon");
+                if (baseImage != null) baseImage.tintColor = iconTint.Value;
+            }
             ApplyRowDecorations(element, decorationPath, isFolder, guid, false);
             ConfigureFolderTreeLine(element, node);
         }
@@ -1290,14 +1522,80 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var index = indices.DefaultIfEmpty(-1).First();
             if (index < 0) return;
             var node = _folderTree.GetItemDataForIndex<FolderNode>(index);
-            if (node == null || node.IsFavoritesRoot) return;
+            if (node == null || node.IsFavoritesRoot || node.IsTagsRoot) return;
             _treePaneActive = true;
-            _selectedTreeFolder = !node.IsPathFavorite && !node.IsSaved && IsRealDirectoryPath(node.Path)
+            _selectedTreeFolder = !node.IsPathFavorite && !node.IsSaved && !node.IsTagNode &&
+                                  !node.IsTaggedItem && IsRealDirectoryPath(node.Path)
                 ? node.Path
                 : string.Empty;
+            if (node.IsTagNode)
+            {
+                SelectTagFilter(node.TagId);
+                return;
+            }
+
+            if (node.IsTaggedItem)
+            {
+                ActivateTaggedItem(node);
+                return;
+            }
+
             if (node.IsPathFavorite) OpenFavoritePath(node);
             else if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
             else SelectFolder(node.Path, true);
+        }
+
+        private void ActivateTreeFolderNode(FolderNode node)
+        {
+            if (node == null || node.IsFavoritesRoot || node.IsTagsRoot) return;
+            if (node.IsTagNode)
+            {
+                SelectTagFilter(node.TagId);
+                return;
+            }
+
+            if (node.IsTaggedItem)
+            {
+                ActivateTaggedItem(node);
+                return;
+            }
+
+            if (node.IsPathFavorite) OpenFavoritePath(node);
+            else if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
+            else SelectFolder(node.Path, true);
+        }
+
+        private void SelectTagFilter(string tagId)
+        {
+            if (string.IsNullOrEmpty(tagId)) return;
+            if (IsSearching) ClearSearchFields();
+            _activeTagId = tagId;
+            _selectedPath = string.Empty;
+            _selectedInstanceId = 0;
+            UpdateToolbarStates();
+            RefreshBreadcrumbs();
+            RefreshAssets();
+        }
+
+        private void ActivateTaggedItem(FolderNode node)
+        {
+            if (node == null || string.IsNullOrEmpty(node.TaggedPath)) return;
+            var path = node.TaggedPath;
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                SelectFolder(path);
+                return;
+            }
+
+            var parent = Path.GetDirectoryName(path)?.Replace('\\', '/') ?? "Assets";
+            SelectFolder(parent);
+            _selectedPath = path;
+            var asset = AssetDatabase.LoadMainAssetAtPath(path);
+            _selectedInstanceId = asset != null ? asset.GetInstanceID() : 0;
+            if (asset != null) Selection.activeObject = asset;
+            UpdateRowSelection();
+            UpdateBottomBar();
+            UpdateToolbarStates();
         }
 
         private static VisualElement? FindTreeItemContainer(VisualElement element)
@@ -1358,7 +1656,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (node == null || node.IsFavoritesRoot || node.TreeId <= 0) return;
             _treePaneActive = true;
-            _selectedTreeFolder = !node.IsPathFavorite && !node.IsSaved && IsRealDirectoryPath(node.Path)
+            _selectedTreeFolder = !node.IsPathFavorite && !node.IsSaved && !node.IsTagNode &&
+                                  !node.IsTaggedItem && IsRealDirectoryPath(node.Path)
                 ? node.Path
                 : string.Empty;
             _syncingTreeSelection = true;
@@ -1374,7 +1673,46 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ShowTreeContextMenu(VisualElement row, FolderNode node, Vector2 position)
         {
-            if (node.IsFavoritesRoot) return;
+            if (node.IsFavoritesRoot || node.IsTagsRoot) return;
+            if (node.IsTagNode)
+            {
+                var tagMenu = new GenericMenu();
+                var tagId = node.TagId;
+                tagMenu.AddItem(new GUIContent("Delete Tag"), false, () =>
+                {
+                    ProjectTagStore.DeleteTag(tagId);
+                    if (string.Equals(_activeTagId, tagId, StringComparison.Ordinal))
+                        _activeTagId = string.Empty;
+                    RefreshTree();
+                    RefreshAssets();
+                });
+                RunAfterRepaint(tagMenu.ShowAsContext);
+                return;
+            }
+            if (node.IsTaggedItem)
+            {
+                var taggedPath = node.TaggedPath;
+                var taggedMenu = new GenericMenu();
+                taggedMenu.AddItem(new GUIContent("Select"), false, () => ActivateTaggedItem(node));
+                taggedMenu.AddItem(new GUIContent("Show in Project"), false, () =>
+                {
+                    if (AssetDatabase.IsValidFolder(taggedPath))
+                    {
+                        SelectFolder(taggedPath);
+                        return;
+                    }
+
+                    var parent = Path.GetDirectoryName(taggedPath)?.Replace('\\', '/') ?? "Assets";
+                    SelectFolder(parent);
+                    _selectedPath = taggedPath;
+                    var asset = AssetDatabase.LoadMainAssetAtPath(taggedPath);
+                    if (asset != null) Selection.activeObject = asset;
+                    UpdateRowSelection();
+                    UpdateBottomBar();
+                });
+                RunAfterRepaint(taggedMenu.ShowAsContext);
+                return;
+            }
             if (node.IsPathFavorite)
             {
                 var pathMenu = new GenericMenu();
@@ -1507,6 +1845,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (string.IsNullOrEmpty(node.FavoritePath)) return;
             if (IsSearching) ClearSearchFields();
+            _activeTagId = string.Empty;
             if (node.FavoriteIsFolder)
             {
                 _currentFolder = node.FavoritePath.TrimEnd('/');
@@ -1527,6 +1866,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ApplySavedSearch(SavedSearchState saved)
         {
+            _activeTagId = string.Empty;
             _searchField.SetValueWithoutNotify(saved.query ?? string.Empty);
             _searchText = saved.query ?? string.Empty;
             _typeFilter = saved.type ?? string.Empty;
@@ -1547,9 +1887,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _rows.Clear();
 
             var filter = _searchText.Trim();
-            var entries = IsSearching
-                ? CollectSearchEntries(filter)
-                : CollectFolderEntries(filter);
+            var entries = !string.IsNullOrEmpty(_activeTagId)
+                ? CollectTagEntries(_activeTagId)
+                : IsSearching
+                    ? CollectSearchEntries(filter)
+                    : CollectFolderEntries(filter);
             entries.Sort((left, right) =>
             {
                 if (left.IsFolder != right.IsFolder) return left.IsFolder ? -1 : 1;
@@ -1607,6 +1949,29 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (filter.Length == 0 ||
                     Path.GetFileName(file).IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
                     entries.Add((file, false));
+            }
+
+            return entries;
+        }
+
+        private List<(string Path, bool IsFolder)> CollectTagEntries(string tagId)
+        {
+            var entries = new List<(string Path, bool IsFolder)>();
+            if (string.IsNullOrEmpty(tagId)) return entries;
+            foreach (var guid in ProjectTagStore.GetGuidsForTag(tagId))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (string.IsNullOrEmpty(path)) continue;
+                var isFolder = AssetDatabase.IsValidFolder(path);
+                if (isFolder)
+                {
+                    if (!Directory.Exists(ToAbsolutePath(path))) continue;
+                }
+                else if (AssetDatabase.LoadMainAssetAtPath(path) == null ||
+                         !File.Exists(ToAbsolutePath(path))) continue;
+                if (_skipHiddenPackages && path.StartsWith("Packages/", StringComparison.Ordinal) &&
+                    !IsInVisiblePackage(path)) continue;
+                entries.Add((path, isFolder));
             }
 
             return entries;
@@ -1698,6 +2063,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RefreshBreadcrumbs()
         {
             _breadcrumbBar.Clear();
+            if (!string.IsNullOrEmpty(_activeTagId))
+            {
+                var tag = ProjectTagStore.FindTag(_activeTagId);
+                var tagLabel = new Label("label.project_tag.breadcrumb".Sf(tag != null ? tag.Name : _activeTagId))
+                {
+                    pickingMode = PickingMode.Ignore
+                };
+                tagLabel.AddToClassList("utkp-pb-breadcrumb-label");
+                _breadcrumbBar.Add(tagLabel);
+                return;
+            }
+
             if (IsSearching)
             {
                 var searchLabel = new Label("Search:") { pickingMode = PickingMode.Ignore };
@@ -1866,6 +2243,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var count = HiddenPackagesCount != null ? HiddenPackagesCount() : 0;
             _hiddenPackagesLabel.text = count.ToString();
             UpdateAssetMarkerButtonState();
+            UpdateFavoriteButtonState();
         }
 
         private void UpdateAssetMarkerButtonState()
@@ -1897,6 +2275,194 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             rect.y += windowPosition.y;
             AssetMarkerPopup.Show(rect);
         }
+
+        private void OpenProjectTagPopup()
+        {
+            var bounds = _projectTagButton.worldBound;
+            var rect = new Rect(bounds.x, bounds.y, bounds.width, bounds.height);
+            var windowPosition = _window.position;
+            rect.x += windowPosition.x;
+            rect.y += windowPosition.y;
+            ProjectTagPopup.Show(rect);
+        }
+
+        private string GetFavoriteTargetPath()
+        {
+            var path = string.Empty;
+            if (!string.IsNullOrEmpty(_activeTagId) && !string.IsNullOrEmpty(_selectedPath))
+                path = _selectedPath;
+            else if (!string.IsNullOrEmpty(_selectedPath)) path = _selectedPath;
+            else if (_treePaneActive && !string.IsNullOrEmpty(_selectedTreeFolder)) path = _selectedTreeFolder;
+            if (string.IsNullOrEmpty(path))
+            {
+                var active = Selection.activeObject;
+                if (active != null) path = AssetDatabase.GetAssetPath(active);
+            }
+
+            if (string.IsNullOrEmpty(path)) path = _currentFolder;
+            return string.IsNullOrEmpty(path) ? string.Empty : path.Replace('\\', '/').TrimEnd('/');
+        }
+
+        private bool IsFavoritePath(string path)
+        {
+            return !string.IsNullOrEmpty(path) &&
+                   _favoritePaths.Any(item =>
+                       string.Equals(item.path, path, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void ToggleSelectedFavorite()
+        {
+            var path = GetFavoriteTargetPath();
+            if (string.IsNullOrEmpty(path)) return;
+            var existing = _favoritePaths.FindIndex(item =>
+                string.Equals(item.path, path, StringComparison.OrdinalIgnoreCase));
+            if (existing >= 0)
+            {
+                _favoritePaths.RemoveAt(existing);
+            }
+            else
+            {
+                _favoritePaths.Add(new FavoritePathState
+                {
+                    path = path,
+                    isFolder = AssetDatabase.IsValidFolder(path)
+                });
+            }
+
+            PersistFavoritePaths();
+            RefreshTree();
+            UpdateFavoriteButtonState();
+        }
+
+        private void UpdateFavoriteButtonState()
+        {
+            if (_favoriteButton == null || _favoriteButtonIcon == null) return;
+            var path = GetFavoriteTargetPath();
+            var enabled = !string.IsNullOrEmpty(path);
+            var isFavorite = enabled && IsFavoritePath(path);
+            _favoriteButton.SetEnabled(enabled);
+            _favoriteButtonIcon.image = GetFavoriteIcon(isFavorite);
+            _favoriteButtonIcon.tintColor = isFavorite
+                ? new Color(1f, 0.82f, 0.32f, 1f)
+                : new Color(0.68f, 0.68f, 0.68f, 1f);
+            _favoriteButton.EnableInClassList("utkp-pb-favorite-button--active", isFavorite);
+            _favoriteButton.tooltip = (isFavorite ? "label.project_favorite.remove" : "label.project_favorite.add").S();
+        }
+
+        private static Texture2D GetFavoriteIcon(bool filled)
+        {
+            if (filled)
+            {
+                if (_favoriteIconFilled != null) return _favoriteIconFilled;
+                _favoriteIconFilled = CreateFavoriteIcon(true);
+                return _favoriteIconFilled;
+            }
+
+            if (_favoriteIconOutline != null) return _favoriteIconOutline;
+            _favoriteIconOutline = CreateFavoriteIcon(false);
+            return _favoriteIconOutline;
+        }
+
+        private static Texture2D CreateFavoriteIcon(bool filled)
+        {
+            const int size = 16;
+            const float center = 7.5f;
+            var outer = new Vector2[10];
+            var inner = new Vector2[10];
+            for (var i = 0; i < 10; i++)
+            {
+                var angle = Mathf.PI / 2f + i * Mathf.PI / 5f;
+                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                var radius = i % 2 == 0 ? 6.5f : 2.9f;
+                outer[i] = new Vector2(center, center) + direction * radius;
+                inner[i] = new Vector2(center, center) + direction * (radius * 0.55f);
+            }
+
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = filled ? "UITPFavoriteFilled" : "UITPFavoriteOutline",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            var pixels = new Color32[size * size];
+            for (var y = 0; y < size; y++)
+            {
+                for (var x = 0; x < size; x++)
+                {
+                    var covered = 0;
+                    const int samples = 4;
+                    for (var sy = 0; sy < samples; sy++)
+                    {
+                        for (var sx = 0; sx < samples; sx++)
+                        {
+                            var point = new Vector2(x + (sx + 0.5f) / samples, y + (sy + 0.5f) / samples);
+                            if (!InsidePolygon(point, outer)) continue;
+                            if (!filled && InsidePolygon(point, inner)) continue;
+                            covered++;
+                        }
+                    }
+
+                    var alpha = Mathf.RoundToInt(255f * covered / (samples * samples));
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)alpha);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        private static bool InsidePolygon(Vector2 point, Vector2[] polygon)
+        {
+            var inside = false;
+            var count = polygon.Length;
+            for (int i = 0, j = count - 1; i < count; j = i++)
+            {
+                if (((polygon[i].y > point.y) != (polygon[j].y > point.y)) &&
+                    (point.x < (polygon[j].x - polygon[i].x) * (point.y - polygon[i].y) /
+                        (polygon[j].y - polygon[i].y) + polygon[i].x))
+                    inside = !inside;
+            }
+
+            return inside;
+        }
+
+#if UITP_LIL_EDITOR_TOOLBOX
+        private void ShowUnityPackageMenu()
+        {
+            if (_unityPackageButton == null) return;
+            var names = LilEditorToolboxProjectData.LoadUnitypackageNames();
+            var selected = LilEditorToolboxProjectData.GetSelectedUnitypackageName();
+            if (string.IsNullOrEmpty(selected)) selected = "None";
+            var menu = new GenericDropdownMenu();
+            var width = 160f;
+            foreach (var name in names)
+            {
+                var captured = name;
+                menu.AddItem(name, string.Equals(name, selected, StringComparison.Ordinal), () =>
+                {
+                    if (!LilEditorToolboxProjectData.SelectUnitypackage(captured)) return;
+                    ReloadDecorationData();
+                    RefreshTree();
+                    RefreshAssets();
+                });
+                try
+                {
+                    var measured = EditorStyles.label.CalcSize(new GUIContent(name)).x + 48f;
+                    if (measured > width) width = measured;
+                }
+                catch (Exception)
+                {
+                    // Best-effort menu width; the label still renders at the default width.
+                }
+            }
+
+            var rect = _unityPackageButton.worldBound;
+            rect.width = Mathf.Clamp(width, 160f, 360f);
+            menu.DropDown(rect, _unityPackageButton, anchored: true);
+        }
+#endif
 
         private string GetAssetSortName(string path, bool isFolder)
         {
@@ -2683,6 +3249,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             UpdateRowSelection();
             UpdateBottomBar();
             UpdateAssetMarkerButtonState();
+            UpdateFavoriteButtonState();
         }
 
         private void OnWindowKeyDown(KeyDownEvent evt)
@@ -3645,7 +4212,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             foreach (var row in _treeItemRows)
             {
                 if (row == null || row.panel == null || !(row.userData is FolderNode node)) continue;
-                if (node.IsSaved || node.IsFavoritesRoot) continue;
+                if (node.IsSaved || node.IsFavoritesRoot || node.IsTagsRoot || node.IsTagNode ||
+                    node.IsTaggedItem) continue;
                 var worldRect = row.worldBound;
                 if (worldRect.width < 1f || worldRect.height < 1f) continue;
                 if (worldRect.yMax < viewRect.yMin || worldRect.yMin > viewRect.yMax) continue;
@@ -4001,13 +4569,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void BindAssetBadges(VisualElement badges, AssetTreeEntry entry)
         {
             badges.Clear();
-            if (entry.IsSubAsset || entry.IsFolder)
+            if (entry.IsSubAsset)
             {
                 badges.AddToClassList("utkp-pb-hidden");
                 return;
             }
 
+            AddTagBadges(badges, entry.Guid);
             var extension = Path.GetExtension(entry.Path).ToLowerInvariant();
+            if (entry.IsFolder)
+            {
+                if (badges.childCount == 0) badges.AddToClassList("utkp-pb-hidden");
+                else badges.RemoveFromClassList("utkp-pb-hidden");
+                return;
+            }
+
             if (extension == ".prefab" && UiToolkitPatchesPreferences.ProjectBrowserPrefabInfo &&
                 entry.AssetObject != null)
             {
@@ -4038,6 +4614,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (badges.childCount == 0) badges.AddToClassList("utkp-pb-hidden");
             else badges.RemoveFromClassList("utkp-pb-hidden");
+        }
+
+        private void AddTagBadges(VisualElement badges, string guid)
+        {
+            if (string.IsNullOrEmpty(guid)) return;
+            foreach (var tag in ProjectTagStore.GetTagsForGuid(guid))
+            {
+                var label = new Label(tag.Name) { pickingMode = PickingMode.Ignore, tooltip = tag.Name };
+                label.AddToClassList("utkp-pb-badge");
+                label.AddToClassList("utkp-pb-tag-badge");
+                label.style.backgroundColor = tag.Color;
+                label.style.color = tag.Color.grayscale > 0.58f
+                    ? new Color(0.08f, 0.08f, 0.08f, 1f)
+                    : new Color(0.96f, 0.96f, 0.96f, 1f);
+                badges.Add(label);
+            }
         }
 
         private static bool IsRealDirectoryPath(string path)
