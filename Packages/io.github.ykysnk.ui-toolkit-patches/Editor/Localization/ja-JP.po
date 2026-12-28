@@ -210,6 +210,30 @@ msgstr "lilEditorToolbox Hierarchy Polygon Counter を最適化"
 msgid "label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip"
 msgstr "lilEditorToolbox の Hierarchy Polygon Counter の走査を、フレームごとにキャッシュするサブツリー集計に置き換えます。Hierarchy の再描画ごとの GetComponentsInChildren の繰り返しと mesh.triangles 配列の割り当てを避け、ポリゴン数と表示は同じままです。既定はオフです。"
 
+msgid "label.asset_marker.title"
+msgstr "アセットマーカー"
+
+msgid "label.asset_marker.tooltip"
+msgstr "選択したアセットにカラーマーカーを設定"
+
+msgid "label.asset_marker.hint"
+msgstr "Project ウィンドウでアセットまたはフォルダーを選択してください。"
+
+msgid "label.asset_marker.selection.one"
+msgstr "選択中: {0}"
+
+msgid "label.asset_marker.selection.many"
+msgstr "{0} 個のアセットを選択中"
+
+msgid "label.asset_marker.custom"
+msgstr "カスタムカラー"
+
+msgid "label.asset_marker.apply"
+msgstr "適用"
+
+msgid "label.asset_marker.remove"
+msgstr "マーカーを削除"
+
 msgid "label.language"
 msgstr "言語"
 

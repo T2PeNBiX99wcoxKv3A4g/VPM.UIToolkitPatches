@@ -210,6 +210,30 @@ msgstr "最佳化 lilEditorToolbox Hierarchy Polygon Counter"
 msgid "label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip"
 msgstr "以每幀快取的子樹計數取代 lilEditorToolbox 的 Hierarchy Polygon Counter 走訪。避免每次 Hierarchy 重繪時重複呼叫 GetComponentsInChildren 與配置 mesh.triangles 陣列，同時維持相同的多邊形數量與標籤。預設關閉。"
 
+msgid "label.asset_marker.title"
+msgstr "資產標記"
+
+msgid "label.asset_marker.tooltip"
+msgstr "為選取的資產設定顏色標記"
+
+msgid "label.asset_marker.hint"
+msgstr "請在 Project 視窗選取資產或資料夾。"
+
+msgid "label.asset_marker.selection.one"
+msgstr "已選取：{0}"
+
+msgid "label.asset_marker.selection.many"
+msgstr "已選取 {0} 個資產"
+
+msgid "label.asset_marker.custom"
+msgstr "自訂顏色"
+
+msgid "label.asset_marker.apply"
+msgstr "套用"
+
+msgid "label.asset_marker.remove"
+msgstr "移除標記"
+
 msgid "label.language"
 msgstr "語言"
 

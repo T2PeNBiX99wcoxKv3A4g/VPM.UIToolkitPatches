@@ -3,6 +3,13 @@
     <ui:VisualElement name="utkp-project-browser-rewrite" class="utkp-pb-root">
         <ui:VisualElement name="toolbar" class="utkp-pb-toolbar">
             <ui:Button name="createButton" class="utkp-pb-button utkp-pb-create-button"/>
+            <ui:Button name="assetMarkerButton" class="utkp-pb-button utkp-pb-marker-button" tooltip="Asset marker colors">
+                <ui:VisualElement class="utkp-pb-marker-icon" picking-mode="Ignore">
+                    <ui:VisualElement class="utkp-pb-marker-dot utkp-pb-marker-dot--a" picking-mode="Ignore"/>
+                    <ui:VisualElement class="utkp-pb-marker-dot utkp-pb-marker-dot--b" picking-mode="Ignore"/>
+                    <ui:VisualElement class="utkp-pb-marker-dot utkp-pb-marker-dot--c" picking-mode="Ignore"/>
+                </ui:VisualElement>
+            </ui:Button>
             <ui:VisualElement class="utkp-pb-toolbar-spacer"/>
             <ui:VisualElement name="searchBox" class="utkp-pb-search-box">
                 <ui:Image name="searchIcon" class="utkp-pb-search-icon"/>

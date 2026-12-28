@@ -387,5 +387,45 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.asset_marker.title
+    translate: "資產標記"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.tooltip
+    translate: "為選取的資產設定顏色標記"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.hint
+    translate: "請在 Project 視窗選取資產或資料夾。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.selection.one
+    translate: "已選取：{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.selection.many
+    translate: "已選取 {0} 個資產"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.custom
+    translate: "自訂顏色"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.apply
+    translate: "套用"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.remove
+    translate: "移除標記"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 19b49f28f17957c4f915f4b1c8c4d208, type: 3}
   poFile: {fileID: 9010515335742159986, guid: e5d0c914c2da00e43a161162f23c7421, type: 3}

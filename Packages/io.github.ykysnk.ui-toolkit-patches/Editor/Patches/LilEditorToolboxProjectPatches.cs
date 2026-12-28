@@ -22,6 +22,37 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         {
         }
 
+        [UsedImplicitly]
+        private sealed class SkipAssetMarkerToolbarButton : PatchMethod<SkipAssetMarkerToolbarButton>
+        {
+            private const string TargetTypeName = "jp.lilxyzw.editortoolbox.AssetMarkerData+AssetMarkerButton";
+
+            private static MethodInfo? FindTarget()
+            {
+                var type = ReflectionUtils.FindType(TargetTypeName);
+                return type == null ? null : ReflectionUtils.FindMethod(type, "UpdateButton");
+            }
+
+            public override string QualifiedName =>
+                $"{LilEditorToolboxProjectPatches.Instance.QualifiedName}.skip-asset-marker-toolbar-button";
+
+            public override string DisplayName =>
+                "UI Toolkit Patches / lilEditorToolbox asset marker toolbar button";
+
+            public override MethodInfo? TargetMethod => FindTarget();
+
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.RewriteProjectBrowser && FindTarget() != null;
+
+            [UsedImplicitly]
+            private static bool Prefix()
+            {
+                if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return true;
+                LilEditorToolboxProjectData.SyncAssetMarkerToolbar(true);
+                return false;
+            }
+        }
+
         private abstract class SkipProjectComponent<T> : PatchMethod<T> where T : PatchMethod<T>, new()
         {
             protected abstract string ComponentName { get; }

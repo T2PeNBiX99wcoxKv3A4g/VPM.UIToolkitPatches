@@ -387,5 +387,45 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.asset_marker.title
+    translate: "资源标记"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.tooltip
+    translate: "为选中的资源设置颜色标记"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.hint
+    translate: "请在 Project 窗口选择资源或文件夹。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.selection.one
+    translate: "已选择：{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.selection.many
+    translate: "已选择 {0} 个资源"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.custom
+    translate: "自定义颜色"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.apply
+    translate: "应用"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.remove
+    translate: "移除标记"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 8853028e56d1c5847bd3abd0ce788e1f, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 6b1a6d83871ac4049996ae9372a9c2f8, type: 3}

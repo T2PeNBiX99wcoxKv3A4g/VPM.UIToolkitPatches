@@ -15,6 +15,13 @@
 .utkp-pb-toolbar-icon { left: 1px; top: 1px; }
 .utkp-pb-hidden-icon { left: 3px; top: 2px; }
 .utkp-pb-hidden-label { position: absolute; left: 20px; top: 1px; color: rgb(210, 210, 210); font-size: 11px; }
+.utkp-pb-marker-button { width: 24px; }
+.utkp-pb-marker-button--active, .utkp-pb-marker-button--active:hover { background-color: rgb(70, 110, 145); }
+.utkp-pb-marker-icon { position: absolute; left: 4px; top: 2px; width: 16px; height: 16px; }
+.utkp-pb-marker-dot { position: absolute; width: 7px; height: 7px; border-width: 1px; border-color: rgba(20, 20, 20, 0.8); border-radius: 4px; }
+.utkp-pb-marker-dot--a { left: 1px; top: 1px; background-color: rgb(224, 108, 117); }
+.utkp-pb-marker-dot--b { right: 1px; top: 2px; background-color: rgb(229, 192, 123); }
+.utkp-pb-marker-dot--c { left: 4px; bottom: 0; background-color: rgb(97, 175, 239); }
 .utkp-pb-search-box { width: 300px; height: 16px; margin-top: 2px; margin-bottom: 2px; flex-direction: row; align-items: center; overflow: hidden; background-color: rgb(42, 42, 42); border-width: 1px; border-color: rgb(34, 34, 34); border-radius: 4px; }
 .utkp-pb-search-icon { width: 14px; height: 14px; margin-left: 5px; margin-right: 2px; }
 .utkp-pb-search-field { flex-grow: 1; flex-shrink: 1; height: 14px; margin: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }

@@ -387,5 +387,45 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.asset_marker.title
+    translate: "Asset Marker"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.tooltip
+    translate: "Set a color marker for the selected assets"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.hint
+    translate: "Select a Project asset or folder."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.selection.one
+    translate: "Selected: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.selection.many
+    translate: "{0} assets selected"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.custom
+    translate: "Custom color"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.apply
+    translate: "Apply"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.asset_marker.remove
+    translate: "Remove Marker"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: fd51324995198ec46b11661c162264bf, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 790682e78ecb72e46b6e93244e8238e4, type: 3}

@@ -135,10 +135,14 @@ Performance and memory options (all disabled by default):
   in the folder tree and asset list/grid; **Folder & Subasset Hierarchy Lines** draws UI Toolkit guide lines between
   folders and subassets; **Folder Content Overlay** overlays a small icon of the dominant file type on folder icons;
   **Custom Icon Overlays** draws per-asset overlay textures from existing Icon Overlay data (read from
-  lilEditorToolbox when installed); **Asset Marker Colors** applies existing Asset Marker colors as list row tints and
-  grid icon tints; **Unitypackage Import Highlight** highlights assets from the currently selected unitypackage and
-  marks folders containing them; **Prefab Info Badges**, **Material Variant Badge**, **Material Render Queue Badge**
-  and **Material Shader Badge** append the corresponding info badges to asset-list rows.
+  lilEditorToolbox when installed); **Asset Marker Colors** applies marker colors as list row tints and grid icon
+  tints; **Unitypackage Import Highlight** highlights assets from the currently selected unitypackage and marks
+  folders containing them; **Prefab Info Badges**, **Material Variant Badge**, **Material Render Queue Badge** and
+  **Material Shader Badge** append the corresponding info badges to asset-list rows. Asset markers have their own
+  toolbar palette button in the rewritten Project Browser that opens a UI Toolkit color dropdown (preset swatches,
+  custom color field and Remove Marker); marker colors are stored per project. While the rewrite is active,
+  lilEditorToolbox's own asset marker toolbar button is hidden and the remaining lilEditorToolbox toolbar button is
+  shifted to take its place.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped

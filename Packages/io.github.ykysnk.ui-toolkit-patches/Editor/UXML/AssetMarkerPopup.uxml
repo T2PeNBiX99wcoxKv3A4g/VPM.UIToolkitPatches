@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/AssetMarkerPopup.uss?guid=98d13ea55b7b4ef39cb788028695e847&amp;type=3"/>
+    <ui:VisualElement name="markerPopup" class="utkp-marker-popup">
+        <ui:Label text="label.asset_marker.title" class="utkp-marker-title"/>
+        <ui:Label name="selectionLabel" text="label.asset_marker.hint" class="utkp-marker-subtitle"/>
+        <ui:VisualElement name="swatches" class="utkp-marker-swatches"/>
+        <ui:VisualElement class="utkp-marker-custom-row">
+            <ui:Label text="label.asset_marker.custom" class="utkp-marker-custom-label"/>
+            <ui:VisualElement name="customPreview" class="utkp-marker-custom-preview" picking-mode="Ignore"/>
+            <ui:TextField name="customHex" max-length="7" class="utkp-marker-hex-field"/>
+            <ui:Button name="applyCustomButton" text="label.asset_marker.apply" class="utkp-marker-button utkp-marker-apply"/>
+        </ui:VisualElement>
+        <ui:Button name="removeButton" text="label.asset_marker.remove" class="utkp-marker-button utkp-marker-remove"/>
+    </ui:VisualElement>
+</ui:UXML>

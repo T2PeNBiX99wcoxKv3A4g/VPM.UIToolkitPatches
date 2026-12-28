@@ -210,6 +210,30 @@ msgstr "Optimize lilEditorToolbox Hierarchy Polygon Counter"
 msgid "label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip"
 msgstr "Replace lilEditorToolbox's Hierarchy Polygon Counter traversal with a per-frame cached subtree count. Avoids repeated GetComponentsInChildren calls and mesh.triangles array allocations on every Hierarchy repaint while keeping the same polygon counts and label. Default off."
 
+msgid "label.asset_marker.title"
+msgstr "Asset Marker"
+
+msgid "label.asset_marker.tooltip"
+msgstr "Set a color marker for the selected assets"
+
+msgid "label.asset_marker.hint"
+msgstr "Select a Project asset or folder."
+
+msgid "label.asset_marker.selection.one"
+msgstr "Selected: {0}"
+
+msgid "label.asset_marker.selection.many"
+msgstr "{0} assets selected"
+
+msgid "label.asset_marker.custom"
+msgstr "Custom color"
+
+msgid "label.asset_marker.apply"
+msgstr "Apply"
+
+msgid "label.asset_marker.remove"
+msgstr "Remove Marker"
+
 msgid "label.language"
 msgstr "Language"
 

@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using io.github.ykysnk.utils.NonUdon.ReflectionDelegate;
+using io.github.ykysnk.Localization.Editor;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -104,6 +105,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly Image _bottomPathIcon;
         private readonly Label _bottomPathLabel;
         private readonly Button _createButton;
+        private readonly Button _assetMarkerButton;
         private readonly Button _typeButton;
         private readonly Button _labelButton;
         private readonly Button _logButton;
@@ -247,7 +249,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             private readonly VisualElement _item;
             public VisualElement? Row;
             private int _depth = -1;
-            private bool _hasChildrenStem;
+            private bool _hasChildren;
             private bool _hasNextSibling;
             private readonly List<int> _ancestorLevels = new();
 
@@ -257,11 +259,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Row = row;
             }
 
-            public void Configure(int depth, bool hasChildrenStem, bool hasNextSibling,
+            public void Configure(int depth, bool hasChildren, bool hasNextSibling,
                 List<int>? ancestorLevels)
             {
                 _depth = depth;
-                _hasChildrenStem = hasChildrenStem;
+                _hasChildren = hasChildren;
                 _hasNextSibling = hasNextSibling;
                 _ancestorLevels.Clear();
                 if (ancestorLevels != null)
@@ -275,7 +277,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public void Clear()
             {
                 _depth = -1;
-                _hasChildrenStem = false;
+                _hasChildren = false;
                 _hasNextSibling = false;
                 _ancestorLevels.Clear();
                 _item.MarkDirtyRepaint();
@@ -283,7 +285,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             public void Draw(MeshGenerationContext context)
             {
-                if (_depth < 0 || Row == null || _item.panel == null) return;
+                if (_depth < 1 || Row == null || _item.panel == null) return;
                 var height = _item.layout.height;
                 if (float.IsNaN(height) || height <= 0f) height = Row.layout.height;
                 if (float.IsNaN(height) || height <= 0f) height = 16f;
@@ -292,15 +294,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var rects = new List<Rect>(8);
                 foreach (var level in _ancestorLevels)
                     AddRect(rects, 8f + 15f * level, 0f, 1f, height);
-                if (_depth >= 1)
-                {
-                    var column = 8f + 15f * (_depth - 1);
-                    AddRect(rects, column, 0f, 1f, _hasNextSibling ? height : mid);
-                    AddRect(rects, column, mid, Mathf.Max(1f, rowOffsetX - 2f - column), 1f);
-                }
-
-                if (_hasChildrenStem)
-                    AddRect(rects, 8f + 15f * _depth, mid, 1f, height - mid);
+                var parentColumn = 8f + 15f * (_depth - 1);
+                AddRect(rects, parentColumn, 0f, 1f, _hasNextSibling ? height : mid);
+                var branchEnd = _hasChildren ? 15f * _depth - 2f : rowOffsetX - 2f;
+                AddRect(rects, parentColumn, mid, Mathf.Max(1f, branchEnd - parentColumn), 1f);
                 if (rects.Count == 0) return;
 
                 var vertices = new Vertex[rects.Count * 4];
@@ -411,6 +408,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             AttachButtonIcon(_createButton, "CreateAddNew", "utkp-pb-create-plus");
             AttachButtonIcon(_createButton, "Dropdown", "utkp-pb-create-arrow");
             _createButton.clicked += ShowCreateMenu;
+            _assetMarkerButton = root.Q<Button>("assetMarkerButton")!;
+            _assetMarkerButton.tooltip = "label.asset_marker.tooltip".S();
+            _assetMarkerButton.clicked += OpenAssetMarkerPopup;
 
             var searchIcon = root.Q<Image>("searchIcon")!;
             searchIcon.image = EditorGUIUtility.IconContent("Search Icon").image;
@@ -588,6 +588,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             Selection.selectionChanged += OnSelectionChanged;
             Events.registeredPackages += OnRegisteredPackages;
 
+            LilEditorToolboxProjectData.SyncAssetMarkerToolbar(true);
             UpdateToolbarStates();
             RefreshTree();
             RefreshAssets();
@@ -1847,6 +1848,37 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _searchClearButton.EnableInClassList("utkp-pb-hidden", string.IsNullOrEmpty(_searchField.value));
             var count = HiddenPackagesCount != null ? HiddenPackagesCount() : 0;
             _hiddenPackagesLabel.text = count.ToString();
+            UpdateAssetMarkerButtonState();
+        }
+
+        private void UpdateAssetMarkerButtonState()
+        {
+            var hasMarker = false;
+            var guids = Selection.assetGUIDs;
+            if (guids != null)
+            {
+                foreach (var guid in guids)
+                {
+                    if (string.IsNullOrEmpty(guid)) continue;
+                    var path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (string.IsNullOrEmpty(path)) continue;
+                    if (!ProjectAssetMarkerStore.TryGetColor(guid, out _)) continue;
+                    hasMarker = true;
+                    break;
+                }
+            }
+
+            _assetMarkerButton.EnableInClassList("utkp-pb-marker-button--active", hasMarker);
+        }
+
+        private void OpenAssetMarkerPopup()
+        {
+            var bounds = _assetMarkerButton.worldBound;
+            var rect = new Rect(bounds.x, bounds.y, bounds.width, bounds.height);
+            var windowPosition = _window.position;
+            rect.x += windowPosition.x;
+            rect.y += windowPosition.y;
+            AssetMarkerPopup.Show(rect);
         }
 
         private string GetAssetSortName(string path, bool isFolder)
@@ -2629,6 +2661,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _selectedInstanceId = instanceId;
             UpdateRowSelection();
             UpdateBottomBar();
+            UpdateAssetMarkerButtonState();
         }
 
         private void BeginDragCandidate(string path, bool isFolder, Vector3 position)
@@ -2996,7 +3029,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void ReloadDecorationData()
         {
             _assetMarkers = UiToolkitPatchesPreferences.ProjectBrowserAssetMarker
-                ? LilEditorToolboxProjectData.LoadAssetMarkers()
+                ? ProjectAssetMarkerStore.LoadAll()
                 : new Dictionary<string, Color>(StringComparer.Ordinal);
             _iconOverlays = UiToolkitPatchesPreferences.ProjectBrowserIconOverlay
                 ? LilEditorToolboxProjectData.LoadIconOverlays()
@@ -3018,16 +3051,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void PollDecorationData()
         {
             if (_disposed) return;
+            LilEditorToolboxProjectData.SyncAssetMarkerToolbar(true);
             var changed = false;
-            var markers = UiToolkitPatchesPreferences.ProjectBrowserAssetMarker
-                ? LilEditorToolboxProjectData.LoadAssetMarkers()
-                : new Dictionary<string, Color>(StringComparer.Ordinal);
-            if (!SameColors(_assetMarkers, markers))
-            {
-                _assetMarkers = markers;
-                changed = true;
-            }
-
             var overlays = UiToolkitPatchesPreferences.ProjectBrowserIconOverlay
                 ? LilEditorToolboxProjectData.LoadIconOverlays()
                 : new Dictionary<string, Texture>(StringComparer.Ordinal);
@@ -3060,17 +3085,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!changed) return;
             RefreshTree();
             RefreshAssets();
-        }
-
-        private static bool SameColors(Dictionary<string, Color> left, Dictionary<string, Color> right)
-        {
-            if (left.Count != right.Count) return false;
-            foreach (var pair in left)
-            {
-                if (!right.TryGetValue(pair.Key, out var color) || color != pair.Value) return false;
-            }
-
-            return true;
         }
 
         private static bool SameTextures(Dictionary<string, Texture> left, Dictionary<string, Texture> right)
@@ -3479,13 +3493,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            var state = GetTreeLineState(row);
-            if (state == null) return;
             var path = node.Path;
             var depth = GetFolderTreeDepth(path);
-            var hasChildrenStem = node.TreeId > 0 && _folderTree.IsExpanded(node.TreeId) &&
-                                  GetSubFolders(path).Count > 0;
-            var hasNextSibling = depth >= 1 && FolderHasNextSibling(path);
+            if (depth < 1)
+            {
+                ClearTreeLine(row);
+                return;
+            }
+
+            var state = GetTreeLineState(row);
+            if (state == null) return;
+            var hasChildren = GetSubFolders(path).Count > 0;
+            var hasNextSibling = FolderHasNextSibling(path);
             List<int>? ancestors = null;
             if (depth >= 2)
             {
@@ -3499,7 +3518,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
             }
 
-            state.Configure(depth, hasChildrenStem, hasNextSibling, ancestors);
+            state.Configure(depth, hasChildren, hasNextSibling, ancestors);
         }
 
         private void ConfigureAssetTreeLine(VisualElement row, AssetTreeEntry entry)
@@ -3510,18 +3529,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
+            if (!entry.IsSubAsset)
+            {
+                ClearTreeLine(row);
+                return;
+            }
+
             var state = GetTreeLineState(row);
             if (state == null) return;
-            if (entry.IsSubAsset)
-            {
-                state.Configure(1, false, !entry.IsLastSubAsset, null);
-            }
-            else
-            {
-                var expanded = entry.SubAssetCount > 0 && entry.TreeId > 0 &&
-                               _assetTree.IsExpanded(entry.TreeId);
-                state.Configure(0, expanded, false, null);
-            }
+            state.Configure(1, false, !entry.IsLastSubAsset, null);
         }
 
         private void ScheduleTreeLineRefresh()

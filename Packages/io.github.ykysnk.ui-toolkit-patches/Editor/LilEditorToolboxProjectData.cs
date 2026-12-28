@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.UIToolkitPatches.Editor
 {
@@ -16,40 +17,59 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     internal static class LilEditorToolboxProjectData
     {
         private const string NamespacePrefix = "jp.lilxyzw.editortoolbox.";
-        private static readonly Type? AssetMarkerDataType =
-            ReflectionUtils.FindType(NamespacePrefix + "AssetMarkerData");
         private static readonly Type? IconOverlayDataType =
             ReflectionUtils.FindType(NamespacePrefix + "IconOverlayData");
+        private static readonly Type? AssetMarkerButtonType =
+            ReflectionUtils.FindType(NamespacePrefix + "AssetMarkerData+AssetMarkerButton");
+        private static readonly Type? ProjectToolbarExtensionType =
+            ReflectionUtils.FindType(NamespacePrefix + "ProjectToolbarExtension");
+        private static DisplayStyle? _savedMarkerButtonDisplay;
         private static readonly Type? UnitypackageImporterType =
             ReflectionUtils.FindType(NamespacePrefix + "UnitypackageImporter");
         private static readonly Type? UnitypackageHilighterDataType =
             ReflectionUtils.FindType(NamespacePrefix + "UnitypackageHilighter+UnitypackageHilighterData");
 
-        internal static Dictionary<string, Color> LoadAssetMarkers()
+        internal static void SyncAssetMarkerToolbar(bool rewriteActive)
         {
-            var result = new Dictionary<string, Color>(StringComparer.Ordinal);
-            if (AssetMarkerDataType == null) return result;
-            try
+            if (AssetMarkerButtonType != null)
             {
-                if (!Reflect.For(AssetMarkerDataType).Property("instance").TryGet<object>(out var instance) ||
-                    instance == null) return result;
-                if (!Reflect.For(instance).Field("colors").TryGet<IEnumerable>(out var colors) || colors == null)
-                    return result;
-                foreach (var item in colors)
+                try
                 {
-                    if (item == null) continue;
-                    if (!Reflect.For(item).Field("guid").TryGet<string>(out var guid) ||
-                        string.IsNullOrEmpty(guid)) continue;
-                    if (!Reflect.For(item).Field("color").TryGet<Color>(out var color)) continue;
-                    result[guid!] = color;
+                    if (Reflect.For(AssetMarkerButtonType).Field("button").TryGet<VisualElement>(out var button) &&
+                        button != null)
+                    {
+                        if (rewriteActive)
+                        {
+                            _savedMarkerButtonDisplay ??= button.resolvedStyle.display;
+                            if (button.style.display.value != DisplayStyle.None)
+                                button.style.display = DisplayStyle.None;
+                        }
+                        else if (_savedMarkerButtonDisplay.HasValue)
+                        {
+                            button.style.display = _savedMarkerButtonDisplay.Value;
+                            _savedMarkerButtonDisplay = null;
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // Toolbar replacement is best-effort; the UI Toolkit button still works independently.
                 }
             }
-            catch (Exception)
-            {
-                // lilEditorToolbox data is optional; an unreadable snapshot disables only the marker overlay.
-            }
 
-            return result;
+            if (ProjectToolbarExtensionType != null)
+            {
+                try
+                {
+                    if (Reflect.For(ProjectToolbarExtensionType).Field("root").TryGet<VisualElement>(out var root) &&
+                        root != null)
+                        root.style.marginLeft = rewriteActive ? 59f : 36f;
+                }
+                catch (Exception)
+                {
+                    // Ignore lilEditorToolbox toolbar layout changes.
+                }
+            }
         }
 
         internal static Dictionary<string, Texture> LoadIconOverlays()

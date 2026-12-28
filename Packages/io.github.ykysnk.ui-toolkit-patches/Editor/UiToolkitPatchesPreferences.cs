@@ -390,6 +390,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.SetBool(RewriteProjectBrowserKey, value);
                 if (!value) ProjectBrowserRewriteView.DisposeAll();
                 Loader.SyncPatches();
+                LilEditorToolboxProjectData.SyncAssetMarkerToolbar(value);
                 EditorApplication.RepaintProjectWindow();
             }
         }

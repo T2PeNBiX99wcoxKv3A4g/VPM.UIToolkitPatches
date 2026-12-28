@@ -210,6 +210,30 @@ msgstr "优化 lilEditorToolbox Hierarchy Polygon Counter"
 msgid "label.preferences.optimize_lil_editor_toolbox_polygon_counter:tooltip"
 msgstr "用每帧缓存的子树计数替代 lilEditorToolbox 的 Hierarchy Polygon Counter 遍历。避免每次 Hierarchy 重绘时重复调用 GetComponentsInChildren 和分配 mesh.triangles 数组，同时保持相同的多边形数量与标签。默认关闭。"
 
+msgid "label.asset_marker.title"
+msgstr "资源标记"
+
+msgid "label.asset_marker.tooltip"
+msgstr "为选中的资源设置颜色标记"
+
+msgid "label.asset_marker.hint"
+msgstr "请在 Project 窗口选择资源或文件夹。"
+
+msgid "label.asset_marker.selection.one"
+msgstr "已选择：{0}"
+
+msgid "label.asset_marker.selection.many"
+msgstr "已选择 {0} 个资源"
+
+msgid "label.asset_marker.custom"
+msgstr "自定义颜色"
+
+msgid "label.asset_marker.apply"
+msgstr "应用"
+
+msgid "label.asset_marker.remove"
+msgstr "移除标记"
+
 msgid "label.language"
 msgstr "语言"
 
