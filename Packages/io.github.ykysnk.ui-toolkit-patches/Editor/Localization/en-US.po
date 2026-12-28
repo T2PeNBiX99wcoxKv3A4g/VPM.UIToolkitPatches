@@ -124,7 +124,7 @@ msgid "label.preferences.rewrite_project_browser"
 msgstr "Rewrite Project Browser (Trial)"
 
 msgid "label.preferences.rewrite_project_browser:tooltip"
-msgstr "Replace Unity's IMGUI Project window content with a UI Toolkit view while keeping the native Project window, toolbar extensions, and projectWindowItemOnGUI/projectWindowItemInstanceOnGUI callbacks working. Includes Create menu, search with advanced Search window entry, type/label/import-log filters, saved searches, hidden package toggle, folder tree with resizing and scrollbars, breadcrumb bar, bottom path and icon size slider, and the native Assets context menu. Drag and drop and inline rename are still not implemented; turn off to restore the native Project window."
+msgstr "Replace the Project window's IMGUI content with a UI Toolkit view while keeping the native window host, toolbar extensions and project callbacks working. Turn off to restore the native Project window."
 
 msgid "label.preferences.project_browser_show_suffix"
 msgstr "Show File Suffix in Project Browser"

@@ -25,6 +25,36 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         }
 
         [UsedImplicitly]
+        private sealed class RedirectNativeRename : PatchMethod<RedirectNativeRename>
+        {
+            private const string ProjectBrowserTypeName = "UnityEditor.ProjectBrowser";
+
+            private static MethodInfo? FindTarget()
+            {
+                var type = ReflectionUtils.FindType(ProjectBrowserTypeName);
+                return type == null ? null : ReflectionUtils.FindMethod(type, "RenameSelectedAssets");
+            }
+
+            public override string QualifiedName =>
+                $"{ProjectBrowserRewritePatches.Instance.QualifiedName}.redirect-rename";
+
+            public override string DisplayName => "UI Toolkit Patches / Project Browser rename";
+
+            public override MethodInfo? TargetMethod => FindTarget();
+
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.RewriteProjectBrowser && FindTarget() != null;
+
+            [UsedImplicitly]
+            private static bool Prefix()
+            {
+                if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return true;
+                ProjectBrowserRewriteView.TryBeginInlineRename(EditorWindow.focusedWindow);
+                return false;
+            }
+        }
+
+        [UsedImplicitly]
         private sealed class SkipNativeProjectBrowserOnGui : PatchMethod<SkipNativeProjectBrowserOnGui>
         {
             private const string ProjectBrowserTypeName = "UnityEditor.ProjectBrowser";

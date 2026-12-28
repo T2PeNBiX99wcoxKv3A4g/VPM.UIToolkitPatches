@@ -170,6 +170,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _dragCandidateIsFolder;
         private VisualElement? _dragGhost;
         private Label? _dragGhostLabel;
+        private VisualElement? _importDragGhost;
+        private Label? _importDragGhostLabel;
+        private TextField? _renameField;
+        private Label? _renameHiddenLabel;
+        private string _renamePath = string.Empty;
+        private bool _renameIsFolder;
+        private bool _renameFinishing;
+        private bool _treePaneActive;
+        private string _selectedTreeFolder = string.Empty;
         private IVisualElementScheduledItem? _searchSchedule;
         private IVisualElementScheduledItem? _previewSchedule;
         private PopupMenuKind _popupMenuKind;
@@ -249,7 +258,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             private readonly VisualElement _item;
             public VisualElement? Row;
             private int _depth = -1;
-            private bool _hasChildren;
             private bool _hasNextSibling;
             private readonly List<int> _ancestorLevels = new();
 
@@ -259,11 +267,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Row = row;
             }
 
-            public void Configure(int depth, bool hasChildren, bool hasNextSibling,
-                List<int>? ancestorLevels)
+            public void Configure(int depth, bool hasNextSibling, List<int>? ancestorLevels)
             {
                 _depth = depth;
-                _hasChildren = hasChildren;
                 _hasNextSibling = hasNextSibling;
                 _ancestorLevels.Clear();
                 if (ancestorLevels != null)
@@ -277,7 +283,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public void Clear()
             {
                 _depth = -1;
-                _hasChildren = false;
                 _hasNextSibling = false;
                 _ancestorLevels.Clear();
                 _item.MarkDirtyRepaint();
@@ -290,13 +295,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (float.IsNaN(height) || height <= 0f) height = Row.layout.height;
                 if (float.IsNaN(height) || height <= 0f) height = 16f;
                 var mid = Mathf.Floor(height * 0.5f);
-                var rowOffsetX = Row.worldBound.x - _item.worldBound.x;
                 var rects = new List<Rect>(8);
                 foreach (var level in _ancestorLevels)
                     AddRect(rects, 8f + 15f * level, 0f, 1f, height);
                 var parentColumn = 8f + 15f * (_depth - 1);
                 AddRect(rects, parentColumn, 0f, 1f, _hasNextSibling ? height : mid);
-                var branchEnd = _hasChildren ? 15f * _depth - 2f : rowOffsetX - 2f;
+                var branchEnd = 15f * _depth - 2f;
                 AddRect(rects, parentColumn, mid, Mathf.Max(1f, branchEnd - parentColumn), 1f);
                 if (rects.Count == 0) return;
 
@@ -580,6 +584,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.RegisterCallback<DragUpdatedEvent>(OnOverlayDragUpdated);
             _overlay.RegisterCallback<DragPerformEvent>(OnOverlayDragPerform);
             _overlay.RegisterCallback<DragExitedEvent>(OnOverlayDragExited);
+            _overlay.focusable = true;
+            _window.rootVisualElement.RegisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
             _overlay.schedule.Execute(CaptureTreeExpansion).Every(250);
             _overlay.schedule.Execute(CaptureAssetTreeExpansion).Every(250);
             _overlay.schedule.Execute(SyncNativeDragState).Every(100);
@@ -725,8 +731,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             CaptureTreeExpansion();
             CaptureAssetTreeExpansion();
+            CancelInlineRename();
             _pendingContextMenu = null;
             _disposed = true;
+            _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
             if (_treeLineRefreshQueued)
             {
                 _treeLineRefreshQueued = false;
@@ -747,6 +755,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CaptureAssetTreeExpansion();
             _pendingContextMenu = null;
             _disposed = true;
+            CancelInlineRename();
+            _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
             _searchSchedule?.Pause();
             _searchSchedule = null;
             _previewSchedule?.Pause();
@@ -888,6 +898,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (IsSearching) ClearSearchFields();
             _currentFolder = folder;
             _selectedPath = string.Empty;
+            _treePaneActive = fromTree;
+            _selectedTreeFolder = fromTree && IsRealDirectoryPath(folder) ? folder : string.Empty;
             _selectedInstanceId = 0;
             var folderObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(folder);
             if (folderObject != null) Selection.activeObject = folderObject;
@@ -1284,6 +1296,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (index < 0) return;
             var node = _folderTree.GetItemDataForIndex<FolderNode>(index);
             if (node == null || node.IsFavoritesRoot) return;
+            _treePaneActive = true;
+            _selectedTreeFolder = !node.IsPathFavorite && !node.IsSaved && IsRealDirectoryPath(node.Path)
+                ? node.Path
+                : string.Empty;
             if (node.IsPathFavorite) OpenFavoritePath(node);
             else if (node.IsSaved && node.Saved != null) ApplySavedSearch(node.Saved);
             else SelectFolder(node.Path, true);
@@ -1333,6 +1349,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void SelectAssetTreeEntry(AssetTreeEntry entry)
         {
+            _treePaneActive = false;
+            _selectedTreeFolder = string.Empty;
             _selectedPath = entry.Path;
             _selectedInstanceId = entry.InstanceId;
             var target = entry.IsSubAsset ? entry.SubAsset : entry.AssetObject;
@@ -1344,6 +1362,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void SelectTreeRowForContextMenu(FolderNode node)
         {
             if (node == null || node.IsFavoritesRoot || node.TreeId <= 0) return;
+            _treePaneActive = true;
+            _selectedTreeFolder = !node.IsPathFavorite && !node.IsSaved && IsRealDirectoryPath(node.Path)
+                ? node.Path
+                : string.Empty;
             _syncingTreeSelection = true;
             try
             {
@@ -1981,6 +2003,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             row.RegisterCallback<MouseDownEvent>(evt =>
             {
                 if (evt.button != 0) return;
+                _treePaneActive = false;
+                _selectedTreeFolder = string.Empty;
                 _selectedPath = capturedPath;
                 _selectedInstanceId = capturedAsset != null ? capturedAsset.GetInstanceID() : 0;
                 if (capturedAsset != null) Selection.activeObject = capturedAsset;
@@ -2222,6 +2246,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_syncingAssetTreeSelection || _disposed) return;
             var index = indices.DefaultIfEmpty(-1).First();
             if (index < 0) return;
+            _treePaneActive = false;
+            _selectedTreeFolder = string.Empty;
             var entry = _assetTree.GetItemDataForIndex<AssetTreeEntry>(index);
             if (entry == null) return;
             _selectedPath = entry.Path;
@@ -2664,6 +2690,359 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             UpdateAssetMarkerButtonState();
         }
 
+        private void OnWindowKeyDown(KeyDownEvent evt)
+        {
+            if (_disposed || _renameField != null) return;
+            if (IsTextInputFocused()) return;
+
+            if (evt.keyCode == KeyCode.F2)
+            {
+                evt.StopPropagation();
+                BeginInlineRename();
+                return;
+            }
+
+            if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter)
+            {
+                if (OpenSelectedItem()) evt.StopPropagation();
+                return;
+            }
+
+            if (evt.keyCode == KeyCode.Delete)
+            {
+                if (HasProjectSelection() && ExecuteNativeDelete()) evt.StopPropagation();
+                return;
+            }
+
+            var control = evt.ctrlKey || evt.commandKey;
+            if (!control) return;
+            switch (evt.keyCode)
+            {
+                case KeyCode.D:
+                    if (!HasProjectSelection()) return;
+                    evt.StopPropagation();
+                    EditorApplication.ExecuteMenuItem("Edit/Duplicate");
+                    break;
+                case KeyCode.C:
+                    if (!HasProjectSelection()) return;
+                    evt.StopPropagation();
+                    EditorApplication.ExecuteMenuItem("Edit/Copy");
+                    break;
+                case KeyCode.V:
+                    evt.StopPropagation();
+                    EditorApplication.ExecuteMenuItem("Edit/Paste");
+                    break;
+                case KeyCode.X:
+                    if (!HasProjectSelection()) return;
+                    evt.StopPropagation();
+                    EditorApplication.ExecuteMenuItem("Edit/Cut");
+                    break;
+            }
+        }
+
+        private bool IsTextInputFocused()
+        {
+            var focused = _window.rootVisualElement.focusController?.focusedElement as VisualElement;
+            for (var current = focused; current != null; current = current.parent)
+            {
+                if (current is TextField) return true;
+            }
+
+            return false;
+        }
+
+        private bool HasProjectSelection()
+        {
+            return !string.IsNullOrEmpty(_selectedPath) ||
+                   (!string.IsNullOrEmpty(_selectedTreeFolder) && IsRealDirectoryPath(_selectedTreeFolder));
+        }
+
+        private bool OpenSelectedItem()
+        {
+            if (_treePaneActive && !string.IsNullOrEmpty(_selectedTreeFolder))
+            {
+                if (AssetDatabase.IsValidFolder(_selectedTreeFolder))
+                {
+                    SelectFolder(_selectedTreeFolder, true);
+                    return true;
+                }
+            }
+
+            var path = _selectedPath;
+            if (string.IsNullOrEmpty(path)) return false;
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                SelectFolder(path);
+                return true;
+            }
+
+            var active = Selection.activeObject;
+            if (active != null)
+            {
+                AssetDatabase.OpenAsset(active);
+                return true;
+            }
+
+            var main = AssetDatabase.LoadMainAssetAtPath(path);
+            if (main == null) return false;
+            AssetDatabase.OpenAsset(main);
+            return true;
+        }
+
+        private static bool ExecuteNativeDelete()
+        {
+            var type = ReflectionUtils.FindType("UnityEditor.ProjectBrowser");
+            if (type == null) return false;
+            try
+            {
+                if (Reflect.For(type).Method("CanDeleteSelectedAssets").TryInvoke(out var result) &&
+                    result is bool canDelete && canDelete)
+                {
+                    return Reflect.For(type).Method("DeleteSelectedAssets", true).TryInvoke(out _);
+                }
+            }
+            catch (Exception)
+            {
+                // Fall back to Unity's Edit menu command below.
+            }
+
+            return EditorApplication.ExecuteMenuItem("Edit/Delete");
+        }
+
+        internal static bool TryBeginInlineRename(EditorWindow? window)
+        {
+            if (Views.Count == 0) return false;
+            ProjectBrowserRewriteView? view = null;
+            if (window != null && Views.TryGetValue(window, out var exact)) view = exact;
+            if (view == null) view = Views.Values.FirstOrDefault(item => !item._disposed);
+            if (view == null) return false;
+            view.BeginInlineRename();
+            return true;
+        }
+
+        private bool BeginInlineRename()
+        {
+            if (_disposed || _renameField != null) return false;
+            if (!TryResolveRenameTarget(out var targetPath, out var label) || label == null) return false;
+            if (label.panel == null || _overlay.panel == null) return false;
+
+            var fileName = Path.GetFileName(targetPath.Replace('\\', '/'));
+            if (string.IsNullOrEmpty(fileName)) return false;
+            var overlayBounds = _overlay.worldBound;
+            var labelBounds = label.worldBound;
+            if (labelBounds.xMax < overlayBounds.xMin || labelBounds.xMin > overlayBounds.xMax ||
+                labelBounds.yMax < overlayBounds.yMin || labelBounds.yMin > overlayBounds.yMax) return false;
+
+            _renamePath = targetPath;
+            _renameIsFolder = AssetDatabase.IsValidFolder(targetPath);
+            _renameHiddenLabel = label;
+            label.style.visibility = Visibility.Hidden;
+
+            var left = labelBounds.x - overlayBounds.x - 2f;
+            var top = labelBounds.y - overlayBounds.y - 1f;
+            var availableWidth = overlayBounds.xMax - labelBounds.x - 6f;
+            var width = Mathf.Max(90f, Mathf.Min(labelBounds.width + 46f, availableWidth));
+            _renameField = new TextField { name = "renameField", value = fileName };
+            _renameField.AddToClassList("utkp-pb-rename-field");
+            _renameField.style.position = Position.Absolute;
+            _renameField.style.left = left;
+            _renameField.style.top = top;
+            _renameField.style.width = width;
+            _renameField.style.height = 18f;
+            _renameField.RegisterCallback<KeyDownEvent>(OnRenameFieldKeyDown, TrickleDown.TrickleDown);
+            _renameField.RegisterCallback<FocusOutEvent>(OnRenameFieldFocusOut);
+            _overlay.Add(_renameField);
+            _renameField.schedule.Execute(() =>
+            {
+                if (_renameField == null) return;
+                _renameField.Focus();
+                _renameField.SelectAll();
+            }).StartingIn(0);
+            return true;
+        }
+
+        private bool TryResolveRenameTarget(out string targetPath, out Label? label)
+        {
+            targetPath = string.Empty;
+            label = null;
+            if (_treePaneActive)
+            {
+                var folder = _selectedTreeFolder.Replace('\\', '/').TrimEnd('/');
+                if (string.IsNullOrEmpty(folder) || folder == "Assets" || folder == "Packages" ||
+                    folder.StartsWith("Packages/", StringComparison.Ordinal) ||
+                    !Directory.Exists(ToAbsolutePath(folder))) return false;
+                targetPath = folder;
+                foreach (var row in _treeItemRows)
+                {
+                    if (row == null || row.panel == null || row.userData is not FolderNode node) continue;
+                    if (!string.Equals(node.Path, folder, StringComparison.OrdinalIgnoreCase)) continue;
+                    label = row.Q<Label>("nameLabel");
+                    return label != null;
+                }
+
+                return false;
+            }
+
+            var selected = _selectedPath.Replace('\\', '/').TrimEnd('/');
+            if (string.IsNullOrEmpty(selected) || selected == "Assets" || selected == "Packages" ||
+                selected.StartsWith("Packages/", StringComparison.Ordinal)) return false;
+            var isFolder = AssetDatabase.IsValidFolder(selected);
+            if (!isFolder && !File.Exists(ToAbsolutePath(selected))) return false;
+            targetPath = selected;
+
+            if (ActiveIconSize > 16f)
+            {
+                foreach (var row in _rows)
+                {
+                    if (row == null || row.IsSubAsset || row.Row == null || row.Row.panel == null) continue;
+                    if (!string.Equals(row.Path, selected, StringComparison.Ordinal)) continue;
+                    label = row.Row.Q<Label>(className: "utkp-pb-row-label");
+                    return label != null;
+                }
+
+                return false;
+            }
+
+            foreach (var pair in _assetTreeVisibleEntries)
+            {
+                var row = pair.Key;
+                var entry = pair.Value;
+                if (row == null || row.panel == null || entry == null || entry.IsSubAsset) continue;
+                if (!string.Equals(entry.Path, selected, StringComparison.Ordinal)) continue;
+                label = row.Q<Label>("nameLabel");
+                return label != null;
+            }
+
+            return false;
+        }
+
+        private void OnRenameFieldKeyDown(KeyDownEvent evt)
+        {
+            if (_renameField == null) return;
+            if (evt.keyCode == KeyCode.Escape)
+            {
+                evt.StopPropagation();
+                CancelInlineRename();
+                return;
+            }
+
+            if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter)
+            {
+                evt.StopPropagation();
+                EndInlineRename(true);
+            }
+        }
+
+        private void OnRenameFieldFocusOut(FocusOutEvent evt)
+        {
+            if (_renameField == null || _renameFinishing) return;
+            EndInlineRename(true);
+        }
+
+        private void CancelInlineRename()
+        {
+            if (_renameFinishing) return;
+            EndInlineRename(false);
+        }
+
+        private void EndInlineRename(bool commit)
+        {
+            if (_renameFinishing) return;
+            if (_renameField == null && _renameHiddenLabel == null) return;
+            _renameFinishing = true;
+            var field = _renameField;
+            var path = _renamePath;
+            var isFolder = _renameIsFolder;
+            var value = field?.value ?? string.Empty;
+            var hidden = _renameHiddenLabel;
+            _renameField = null;
+            _renameHiddenLabel = null;
+            _renamePath = string.Empty;
+            _renameIsFolder = false;
+            if (hidden != null) hidden.style.visibility = Visibility.Visible;
+            try
+            {
+                field?.RemoveFromHierarchy();
+            }
+            catch (Exception)
+            {
+                // The overlay may already be detached.
+            }
+            _renameFinishing = false;
+            if (commit && !string.IsNullOrEmpty(path))
+                PerformInlineRename(path, isFolder, value);
+            RestoreInlineRenameFocus();
+        }
+
+        private void RestoreInlineRenameFocus()
+        {
+            if (_disposed) return;
+            _overlay.schedule.Execute(() =>
+            {
+                if (_disposed || _overlay.panel == null || _renameField != null) return;
+                _overlay.Focus();
+            }).StartingIn(0);
+        }
+
+        private void PerformInlineRename(string path, bool isFolder, string value)
+        {
+            value = value.Trim();
+            if (string.IsNullOrEmpty(value)) return;
+            if (value == "." || value == ".." || value.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return;
+            var normalized = path.Replace('\\', '/').TrimEnd('/');
+            var existingName = Path.GetFileName(normalized);
+            if (string.IsNullOrEmpty(existingName) || string.Equals(existingName, value, StringComparison.Ordinal))
+                return;
+            var parent = Path.GetDirectoryName(normalized)?.Replace('\\', '/') ?? string.Empty;
+            var extension = isFolder ? string.Empty : Path.GetExtension(normalized);
+            string renameName;
+            string newFileName;
+            string? moveDestination = null;
+            if (isFolder || string.IsNullOrEmpty(extension))
+            {
+                newFileName = value;
+                renameName = value;
+            }
+            else if (value.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+            {
+                newFileName = value;
+                renameName = Path.GetFileNameWithoutExtension(value);
+            }
+            else if (!Path.HasExtension(value))
+            {
+                newFileName = value + extension;
+                renameName = value;
+            }
+            else
+            {
+                newFileName = value;
+                renameName = string.Empty;
+                moveDestination = (string.IsNullOrEmpty(parent) ? string.Empty : parent + "/") + newFileName;
+            }
+
+            var error = moveDestination != null
+                ? AssetDatabase.MoveAsset(normalized, moveDestination)
+                : AssetDatabase.RenameAsset(normalized, renameName);
+            if (!string.IsNullOrEmpty(error))
+            {
+                Debug.LogWarning("UI Toolkit Patches: rename failed: " + error);
+                return;
+            }
+
+            var newPath = (string.IsNullOrEmpty(parent) ? string.Empty : parent + "/") + newFileName;
+            if (string.Equals(_selectedPath, path, StringComparison.Ordinal)) _selectedPath = newPath;
+            if (string.Equals(_selectedTreeFolder, path, StringComparison.OrdinalIgnoreCase))
+                _selectedTreeFolder = newPath;
+            if (string.Equals(_currentFolder, path, StringComparison.OrdinalIgnoreCase)) _currentFolder = newPath;
+            _subFolders.Clear();
+            _folderDisplayNames.Clear();
+            _folderIcons.Clear();
+            _folderOverlayIcons.Clear();
+            _subAssetCache.Clear();
+            RefreshTree();
+            RefreshAssets();
+        }
+
         private void BeginDragCandidate(string path, bool isFolder, Vector3 position)
         {
             if (_disposed || string.IsNullOrEmpty(path)) return;
@@ -2744,48 +3123,201 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        private static bool TryGetExternalImportPaths(out List<string> paths)
+        {
+            paths = new List<string>();
+            var rawPaths = DragAndDrop.paths;
+            if (rawPaths == null || rawPaths.Length == 0) return false;
+            foreach (var rawPath in rawPaths)
+            {
+                if (string.IsNullOrWhiteSpace(rawPath) || !Path.IsPathRooted(rawPath)) continue;
+                string fullPath;
+                try
+                {
+                    fullPath = Path.GetFullPath(rawPath);
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+
+                var isFile = File.Exists(fullPath);
+                var isDirectory = !isFile && Directory.Exists(fullPath);
+                if (!isFile && !isDirectory) continue;
+                if (IsPathUnderDirectory(fullPath, ProjectRoot)) continue;
+                if (isFile && fullPath.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                paths.Add(fullPath);
+            }
+
+            return paths.Count > 0;
+        }
+
+        private bool IsWritableImportFolder(string folder)
+        {
+            if (string.IsNullOrEmpty(folder)) return false;
+            folder = folder.Replace('\\', '/').TrimEnd('/');
+            return (folder == "Assets" || folder.StartsWith("Assets/", StringComparison.Ordinal)) &&
+                   Directory.Exists(ToAbsolutePath(folder));
+        }
+
+        private string FindImportTarget(Vector2 panelPosition)
+        {
+            var target = FindDropTarget(panelPosition);
+            if (!string.IsNullOrEmpty(target)) return target;
+            var panel = _overlay.panel;
+            if (panel == null) return string.Empty;
+            var picked = panel.Pick(panelPosition);
+            for (var current = picked; current != null && !ReferenceEquals(current, _overlay);
+                 current = current.parent)
+            {
+                if (ReferenceEquals(current, _rightPane)) return _currentFolder;
+            }
+
+            return string.Empty;
+        }
+
+        private void EnsureImportDragGhost()
+        {
+            if (_importDragGhost != null) return;
+            _importDragGhost = new VisualElement { pickingMode = PickingMode.Ignore };
+            _importDragGhost.AddToClassList("utkp-pb-drag-ghost");
+            _importDragGhostLabel = new Label();
+            _importDragGhostLabel.AddToClassList("utkp-pb-drag-ghost-label");
+            _importDragGhost.Add(_importDragGhostLabel);
+            _overlay.Add(_importDragGhost);
+        }
+
+        private void UpdateImportDragVisual(Vector2 panelPosition, List<string> sourcePaths, string targetFolder)
+        {
+            if (sourcePaths == null || sourcePaths.Count == 0 || string.IsNullOrEmpty(targetFolder))
+            {
+                ClearImportDragVisual();
+                return;
+            }
+
+            EnsureImportDragGhost();
+            if (_importDragGhost == null || _importDragGhostLabel == null) return;
+            var overlayBounds = _overlay.worldBound;
+            _importDragGhost.style.display = DisplayStyle.Flex;
+            _importDragGhost.style.left = panelPosition.x - overlayBounds.x + 10f;
+            _importDragGhost.style.top = panelPosition.y - overlayBounds.y + 8f;
+            var sourceName = sourcePaths.Count == 1
+                ? Path.GetFileName(sourcePaths[0].TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+                : sourcePaths.Count + " items";
+            if (string.IsNullOrEmpty(sourceName)) sourceName = sourcePaths.Count == 1 ? sourcePaths[0] : "items";
+            _importDragGhostLabel.text = "Import " + sourceName + " to " +
+                                         GetAssetDisplayName(targetFolder.TrimEnd('/'), true);
+        }
+
+        private void ClearImportDragVisual()
+        {
+            try
+            {
+                _importDragGhost?.RemoveFromHierarchy();
+            }
+            catch (Exception)
+            {
+                // The overlay may already be detached.
+            }
+
+            _importDragGhost = null;
+            _importDragGhostLabel = null;
+        }
+
         private void OnOverlayDragEnter(DragEnterEvent evt)
         {
-            if (_disposed || !_nativeDragActive) return;
-            UpdateDragVisual(new Vector2(evt.mousePosition.x, evt.mousePosition.y));
+            if (_disposed) return;
+            var position = new Vector2(evt.mousePosition.x, evt.mousePosition.y);
+            if (_nativeDragActive)
+            {
+                UpdateDragVisual(position);
+                return;
+            }
+
+            if (!TryGetExternalImportPaths(out var paths)) return;
+            var target = FindImportTarget(position);
+            if (IsWritableImportFolder(target)) UpdateImportDragVisual(position, paths, target);
+            else ClearImportDragVisual();
         }
 
         private void OnOverlayDragLeave(DragLeaveEvent evt)
         {
-            if (_disposed || !_nativeDragActive || _dragGhost == null) return;
-            _dragGhost.style.display = DisplayStyle.None;
+            if (_disposed) return;
+            if (_nativeDragActive)
+            {
+                if (_dragGhost != null) _dragGhost.style.display = DisplayStyle.None;
+            }
+            else
+            {
+                ClearImportDragVisual();
+            }
         }
 
         private void OnOverlayDragUpdated(DragUpdatedEvent evt)
         {
-            if (_disposed || !_nativeDragActive) return;
+            if (_disposed) return;
             var position = new Vector2(evt.mousePosition.x, evt.mousePosition.y);
-            UpdateDragVisual(position);
-            var target = FindDropTarget(position);
-            DragAndDrop.visualMode = string.IsNullOrEmpty(target)
-                ? DragAndDropVisualMode.None
-                : DragAndDropVisualMode.Move;
+            if (_nativeDragActive)
+            {
+                UpdateDragVisual(position);
+                var target = FindDropTarget(position);
+                DragAndDrop.visualMode = string.IsNullOrEmpty(target)
+                    ? DragAndDropVisualMode.None
+                    : DragAndDropVisualMode.Move;
+                evt.StopPropagation();
+                return;
+            }
+
+            if (!TryGetExternalImportPaths(out var paths)) return;
+            var importTarget = FindImportTarget(position);
+            var writable = IsWritableImportFolder(importTarget);
+            if (writable) UpdateImportDragVisual(position, paths, importTarget);
+            else ClearImportDragVisual();
+            DragAndDrop.visualMode = writable ? DragAndDropVisualMode.Copy : DragAndDropVisualMode.None;
             evt.StopPropagation();
         }
 
         private void OnOverlayDragPerform(DragPerformEvent evt)
         {
-            if (_disposed || !_nativeDragActive) return;
+            if (_disposed) return;
             var position = new Vector2(evt.mousePosition.x, evt.mousePosition.y);
-            var target = FindDropTarget(position);
-            if (!string.IsNullOrEmpty(target) && !string.IsNullOrEmpty(_dragCandidatePath))
+            if (_nativeDragActive)
             {
-                PerformDrop(_dragCandidatePath, target);
-                DragAndDrop.AcceptDrag();
+                var target = FindDropTarget(position);
+                if (!string.IsNullOrEmpty(target) && !string.IsNullOrEmpty(_dragCandidatePath))
+                {
+                    PerformDrop(_dragCandidatePath, target);
+                    DragAndDrop.AcceptDrag();
+                }
+
+                ClearDragState();
+                evt.StopPropagation();
+                return;
             }
 
-            ClearDragState();
+            if (!TryGetExternalImportPaths(out var paths))
+            {
+                ClearImportDragVisual();
+                return;
+            }
+
+            var importTarget = FindImportTarget(position);
+            var writable = IsWritableImportFolder(importTarget);
+            if (writable) DragAndDrop.AcceptDrag();
+            ClearImportDragVisual();
+            if (writable) ImportExternalPaths(paths, importTarget);
             evt.StopPropagation();
         }
 
         private void OnOverlayDragExited(DragExitedEvent evt)
         {
-            if (_disposed || !_nativeDragActive) return;
+            if (_disposed) return;
+            if (!_nativeDragActive)
+            {
+                ClearImportDragVisual();
+                return;
+            }
+
             if (DragAndDrop.objectReferences == null || DragAndDrop.objectReferences.Length == 0)
                 ClearDragState();
             else if (_dragGhost != null) _dragGhost.style.display = DisplayStyle.None;
@@ -2833,6 +3365,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             _dragGhost = null;
             _dragGhostLabel = null;
+            ClearImportDragVisual();
             try
             {
                 DragAndDrop.objectReferences = Array.Empty<Object>();
@@ -2856,6 +3389,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (current.userData is DropTarget target && target.IsFolder) return target.Path;
                 if (current.userData is FolderNode node && !node.IsSaved && Directory.Exists(ToAbsolutePath(node.Path)))
                     return node.Path;
+                if (current.userData is AssetTreeEntry entry && entry.IsFolder && !entry.IsSubAsset &&
+                    IsRealDirectoryPath(entry.Path)) return entry.Path;
                 current = current.parent;
             }
 
@@ -2879,6 +3414,136 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var error = AssetDatabase.MoveAsset(sourcePath, destination);
             if (!string.IsNullOrEmpty(error)) Debug.LogWarning("UI Toolkit Patches: " + error);
+        }
+
+        private void ImportExternalPaths(List<string> sourcePaths, string targetFolder)
+        {
+            if (sourcePaths == null || sourcePaths.Count == 0) return;
+            var targetAbsolute = ToAbsolutePath(targetFolder);
+            if (!Directory.Exists(targetAbsolute)) return;
+            var importedAssets = false;
+            foreach (var sourcePath in sourcePaths)
+            {
+                if (string.IsNullOrEmpty(sourcePath)) continue;
+                if (File.Exists(sourcePath) &&
+                    sourcePath.EndsWith(".unitypackage", StringComparison.OrdinalIgnoreCase))
+                {
+                    try
+                    {
+                        AssetDatabase.ImportPackage(sourcePath, true);
+                    }
+                    catch (Exception exception)
+                    {
+                        Debug.LogWarning("UI Toolkit Patches: failed to import unitypackage: " + exception.Message);
+                    }
+
+                    continue;
+                }
+
+                try
+                {
+                    if (Directory.Exists(sourcePath))
+                    {
+                        var name = Path.GetFileName(sourcePath.TrimEnd(Path.DirectorySeparatorChar,
+                            Path.AltDirectorySeparatorChar));
+                        if (string.IsNullOrEmpty(name)) continue;
+                        var destination = GetUniqueDestinationPath(Path.Combine(targetAbsolute, name), true);
+                        CopyDirectory(sourcePath, destination);
+                        importedAssets = true;
+                    }
+                    else if (File.Exists(sourcePath))
+                    {
+                        var name = Path.GetFileName(sourcePath);
+                        if (string.IsNullOrEmpty(name) || ShouldSkipImportFile(name)) continue;
+                        var destination = GetUniqueDestinationPath(Path.Combine(targetAbsolute, name), false);
+                        File.Copy(sourcePath, destination, false);
+                        importedAssets = true;
+                    }
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning("UI Toolkit Patches: failed to import " + sourcePath + ": " + exception.Message);
+                }
+            }
+
+            if (!importedAssets) return;
+            AssetDatabase.Refresh();
+            if (_disposed) return;
+            RefreshTree();
+            RefreshAssets();
+        }
+
+        private static void CopyDirectory(string sourceDirectory, string destinationDirectory)
+        {
+            Directory.CreateDirectory(destinationDirectory);
+            foreach (var file in Directory.GetFiles(sourceDirectory))
+            {
+                var name = Path.GetFileName(file);
+                if (ShouldSkipImportFile(name)) continue;
+                File.Copy(file, Path.Combine(destinationDirectory, name), false);
+            }
+
+            foreach (var directory in Directory.GetDirectories(sourceDirectory))
+            {
+                var name = Path.GetFileName(directory);
+                if (string.IsNullOrEmpty(name) || name.StartsWith(".", StringComparison.Ordinal)) continue;
+                CopyDirectory(directory, Path.Combine(destinationDirectory, name));
+            }
+        }
+
+        private static bool ShouldSkipImportFile(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return true;
+            return name.Equals(".DS_Store", StringComparison.OrdinalIgnoreCase) ||
+                   name.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase) ||
+                   name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string GetUniqueDestinationPath(string path, bool isDirectory)
+        {
+            if (isDirectory)
+            {
+                if (!Directory.Exists(path) && !File.Exists(path)) return path;
+                var parent = Path.GetDirectoryName(path) ?? string.Empty;
+                var name = Path.GetFileName(path);
+                for (var index = 1; index < 10000; index++)
+                {
+                    var candidate = Path.Combine(parent, name + " (" + index + ")");
+                    if (!Directory.Exists(candidate) && !File.Exists(candidate)) return candidate;
+                }
+
+                return path;
+            }
+
+            if (!File.Exists(path) && !Directory.Exists(path)) return path;
+            var directoryPath = Path.GetDirectoryName(path) ?? string.Empty;
+            var fileName = Path.GetFileNameWithoutExtension(path);
+            var extension = Path.GetExtension(path);
+            for (var index = 1; index < 10000; index++)
+            {
+                var candidate = Path.Combine(directoryPath, fileName + " (" + index + ")" + extension);
+                if (!File.Exists(candidate) && !Directory.Exists(candidate)) return candidate;
+            }
+
+            return path;
+        }
+
+        private static bool IsPathUnderDirectory(string path, string directory)
+        {
+            try
+            {
+                var fullPath = Path.GetFullPath(path)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                var fullDirectory = Path.GetFullPath(directory)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                if (string.Equals(fullPath, fullDirectory, StringComparison.OrdinalIgnoreCase)) return true;
+                return fullPath.StartsWith(fullDirectory + Path.DirectorySeparatorChar,
+                    StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private void RefreshGridPreviews()
@@ -3503,7 +4168,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var state = GetTreeLineState(row);
             if (state == null) return;
-            var hasChildren = GetSubFolders(path).Count > 0;
             var hasNextSibling = FolderHasNextSibling(path);
             List<int>? ancestors = null;
             if (depth >= 2)
@@ -3518,7 +4182,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
             }
 
-            state.Configure(depth, hasChildren, hasNextSibling, ancestors);
+            state.Configure(depth, hasNextSibling, ancestors);
         }
 
         private void ConfigureAssetTreeLine(VisualElement row, AssetTreeEntry entry)
@@ -3537,7 +4201,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var state = GetTreeLineState(row);
             if (state == null) return;
-            state.Configure(1, false, !entry.IsLastSubAsset, null);
+            state.Configure(1, !entry.IsLastSubAsset, null);
         }
 
         private void ScheduleTreeLineRefresh()

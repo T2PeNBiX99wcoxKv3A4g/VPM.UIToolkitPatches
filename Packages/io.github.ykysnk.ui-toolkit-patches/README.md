@@ -118,7 +118,10 @@ Performance and memory options (all disabled by default):
   selects that item (including its tree row) before the context menu opens. Assets and folders can be dragged onto
   folder rows in the tree/list or breadcrumb segments to move them with
   `AssetDatabase.MoveAsset`; drags also start a native `DragAndDrop` operation, so tools such as Editor Patcher's
-  Object Shelf tray can react to and accept the dragged asset. Folder and subasset hierarchy guide lines, folder
+  Object Shelf tray can react to and accept the dragged asset. Files and folders dragged from the OS file manager into
+  the right pane, a folder row or a breadcrumb segment are copied into the target `Assets` folder (name collisions get
+  a numbered suffix, `.unitypackage` files open the package importer); dragging into the current folder works anywhere
+  in the right pane. Folder and subasset hierarchy guide lines, folder
   content overlays, custom icon overlays, asset marker highlights, unitypackage import highlights, and prefab/material
   info badges (render queue, shader, variant, prefab type) are drawn with UI Toolkit elements in the rows themselves;
   in search results badges follow the full asset location instead of overlapping it. Extension callbacks
@@ -127,8 +130,10 @@ Performance and memory options (all disabled by default):
   custom project extension components keep receiving their callbacks. While the rewrite is active, the built-in
   lilEditorToolbox Project Extension components are patched to skip their own IMGUI drawing so they do not double-draw
   over the UI Toolkit decorations, while the callback events themselves remain connected. Right-click context menus
-  are queued until after a repaint so the clicked row is visibly highlighted before the native menu opens. Trial
-  limitations: OS file drag-in and inline rename are not implemented yet; turn off to restore the native Project window.
+  are queued until after a repaint so the clicked row is visibly highlighted before the native menu opens. Assets and
+  folders can be renamed inline with F2 or the native `Assets/Rename` context-menu command; Enter opens the selected
+  asset, and Delete / Ctrl+D / Ctrl+C / Ctrl+X / Ctrl+V use Unity's native asset commands. Turn off to restore the
+  native Project window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
   `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions.
 - **Project Browser appearance options** (all on by default): **Alternating Row Backgrounds** shades alternate rows

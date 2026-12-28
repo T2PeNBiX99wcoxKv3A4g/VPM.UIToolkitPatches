@@ -85,10 +85,12 @@
 .utkp-pb-grid-cell .utkp-pb-row-label { font-size: 11px; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .utkp-pb-row-location { color: rgb(150, 150, 150); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; min-width: 0; }
 .utkp-pb-badges { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 2px; }
-.utkp-pb-badge { height: 14px; margin-left: 4px; padding: 0 3px; background-color: rgb(34, 73, 128); color: rgb(225, 235, 248); font-size: 10px; border-radius: 2px; -unity-text-align: middle-center; white-space: nowrap; }
+.utkp-pb-badge { height: 14px; margin-left: 4px; padding: 0 5px; background-color: rgb(34, 73, 128); color: rgb(225, 235, 248); font-size: 10px; border-radius: 7px; -unity-text-align: middle-center; white-space: nowrap; }
 .utkp-pb-tree-row { position: relative; flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
 .utkp-pb-tree-label { color: rgb(210, 210, 210); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
 .utkp-pb-drag-ghost { position: absolute; height: 20px; padding-left: 6px; padding-right: 6px; background-color: rgba(61,61,61,0.95); border-width: 1px; border-color: rgb(34,34,34); }
+.utkp-pb-rename-field { position: absolute; margin: 0; padding: 0; border-width: 0; background-color: rgb(38, 38, 38); color: rgb(235, 235, 235); font-size: 12px; }
+.utkp-pb-rename-field .unity-text-field__input { height: 18px; min-height: 18px; margin: 0; padding: 0 3px; border-width: 1px; border-color: rgb(70, 110, 145); border-radius: 2px; background-color: rgb(38, 38, 38); color: rgb(235, 235, 235); font-size: 12px; }
 .utkp-pb-drag-ghost-label { color: rgb(210, 210, 210); font-size: 11px; }
 
 .utkp-pb-asset-tree-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }

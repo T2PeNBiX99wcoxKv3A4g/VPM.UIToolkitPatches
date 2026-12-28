@@ -124,7 +124,7 @@ msgid "label.preferences.rewrite_project_browser"
 msgstr "重寫 Project 瀏覽器（試驗）"
 
 msgid "label.preferences.rewrite_project_browser:tooltip"
-msgstr "將 Unity IMGUI Project 視窗內容替換為 UI Toolkit 檢視，同時保留原生 Project 視窗、工具列擴充以及 projectWindowItemOnGUI/projectWindowItemInstanceOnGUI 回調。支援建立選單、可開啟進階 Search 視窗的搜尋、類型／標籤／匯入日誌篩選、儲存搜尋、隱藏套件切換、可調整寬度並附捲軸的資料夾樹、麵包屑列、底部路徑與圖示大小滑桿，以及原生 Assets 右鍵選單。拖放與內嵌重新命名仍未實作；關閉即可恢復原生 Project 視窗。"
+msgstr "以 UI Toolkit 取代 Project 視窗的 IMGUI 內容，同時保留原生視窗、工具列延伸與專案回呼。關閉即可還原原生 Project 視窗。"
 
 msgid "label.preferences.project_browser_show_suffix"
 msgstr "在 Project 瀏覽器顯示檔案後綴"
