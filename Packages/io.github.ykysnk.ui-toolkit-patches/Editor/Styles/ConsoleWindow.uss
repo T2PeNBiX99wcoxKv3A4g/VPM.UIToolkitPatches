@@ -1,0 +1,41 @@
+/* Console rewrite view. */
+.utkp-console-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(56, 56, 56); }
+.utkp-console-toolbar { height: 22px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 4px; padding-right: 4px; background-color: rgb(50, 50, 50); border-bottom-width: 1px; border-bottom-color: rgb(34, 34, 34); }
+.utkp-console-clear-group { flex-direction: row; align-items: center; height: 20px; flex-shrink: 0; }
+.utkp-console-button, .utkp-console-toggle, .utkp-console-arrow-button { height: 20px; margin: 0 1px 0 0; padding: 0 6px; border-width: 0; border-radius: 3px; background-color: rgba(0, 0, 0, 0); color: rgb(200, 200, 200); font-size: 11px; -unity-text-align: middle-center; flex-shrink: 0; }
+.utkp-console-button:hover, .utkp-console-toggle:hover, .utkp-console-arrow-button:hover { background-color: rgba(255, 255, 255, 0.08); color: rgb(235, 235, 235); }
+.utkp-console-toggle--active, .utkp-console-toggle--active:hover { background-color: rgb(70, 110, 145); color: white; }
+.utkp-console-clear-button { padding-left: 4px; padding-right: 1px; }
+.utkp-console-arrow-button { width: 17px; padding: 0; }
+.utkp-console-arrow-icon { position: absolute; left: 4px; top: 5px; width: 10px; height: 10px; }
+.utkp-console-editor-button { padding-right: 6px; }
+.utkp-console-toolbar-spacer { flex-grow: 1; flex-shrink: 1; min-width: 4px; }
+.utkp-console-search-box { width: 340px; height: 16px; flex-shrink: 1; min-width: 80px; margin-right: 4px; flex-direction: row; align-items: center; overflow: hidden; background-color: rgb(42, 42, 42); border-width: 1px; border-color: rgb(34, 34, 34); border-radius: 4px; }
+.utkp-console-search-icon { width: 14px; height: 14px; flex-shrink: 0; margin-left: 5px; margin-right: 2px; }
+.utkp-console-search-field { flex-grow: 1; flex-shrink: 1; height: 14px; margin: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.utkp-console-search-field .unity-text-field__input { height: 14px; min-height: 14px; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; margin: 0; padding-left: 2px; padding-right: 2px; font-size: 11px; color: rgb(220, 220, 220); }
+.utkp-console-search-clear { width: 18px; height: 16px; margin: 0; padding: 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); flex-shrink: 0; }
+.utkp-console-search-clear:hover { background-color: rgb(82, 82, 82); }
+.utkp-console-embedded-icon { position: absolute; left: 2px; top: 1px; width: 14px; height: 14px; }
+.utkp-console-count-button { height: 20px; margin: 0 0 0 1px; padding: 0 4px; flex-direction: row; align-items: center; border-width: 0; border-radius: 3px; background-color: rgba(0, 0, 0, 0); flex-shrink: 0; }
+.utkp-console-count-button:hover { background-color: rgba(255, 255, 255, 0.08); }
+.utkp-console-count-button--off { opacity: 0.4; }
+.utkp-console-count-icon { width: 14px; height: 14px; flex-shrink: 0; margin-right: 2px; }
+.utkp-console-count-label { margin: 0; padding: 0; font-size: 11px; color: rgb(210, 210, 210); }
+.utkp-console-body { flex-grow: 1; flex-shrink: 1; position: relative; }
+.utkp-console-list { flex-grow: 1; flex-shrink: 1; background-color: rgb(56, 56, 56); }
+.utkp-console-rows { flex-grow: 1; flex-shrink: 1; flex-direction: column; }
+.utkp-console-row { flex-direction: row; align-items: flex-start; padding: 2px 6px 3px 4px; }
+.utkp-console-row:hover { background-color: rgba(255, 255, 255, 0.025); }
+.utkp-console-row--selected, .utkp-console-row--selected:hover { background-color: rgb(44, 93, 135); }
+.utkp-console-row-icon { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; margin-right: 4px; }
+.utkp-console-row-content { flex-grow: 1; flex-shrink: 1; flex-direction: column; overflow: hidden; }
+.utkp-console-line { margin: 0; padding: 0; font-size: 11px; color: rgb(220, 220, 220); white-space: normal; }
+.utkp-console-line--link { color: rgb(220, 220, 220); }
+.utkp-console-context-button { flex-direction: row; align-items: center; align-self: flex-start; height: 18px; margin: 2px 0 0 0; padding: 0 5px; border-width: 1px; border-color: rgba(97, 175, 239, 0.35); border-radius: 3px; background-color: rgba(97, 175, 239, 0.12); flex-shrink: 0; }
+.utkp-console-context-button:hover { background-color: rgba(97, 175, 239, 0.26); }
+.utkp-console-context-icon { width: 14px; height: 14px; flex-shrink: 0; margin-right: 4px; }
+.utkp-console-context-label { margin: 0; padding: 0; font-size: 10px; color: rgb(200, 225, 255); }
+.utkp-console-count-badge { flex-shrink: 0; min-width: 18px; height: 18px; margin-left: 6px; margin-top: 1px; padding: 0 5px; border-radius: 9px; background-color: rgba(255, 255, 255, 0.12); color: rgb(205, 205, 205); font-size: 10px; -unity-text-align: middle-center; }
+.utkp-console-empty { position: absolute; left: 0; right: 0; top: 10px; margin: 0; padding: 0; font-size: 11px; -unity-text-align: middle-center; color: rgb(150, 150, 150); }
+.utkp-console-hidden { display: none; }

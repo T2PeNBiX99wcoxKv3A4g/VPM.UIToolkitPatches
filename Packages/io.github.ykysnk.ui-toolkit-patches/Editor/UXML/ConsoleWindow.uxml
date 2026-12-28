@@ -1,0 +1,38 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/ConsoleWindow.uss?guid=4472ad837bba4cafafa88ff182565d71&amp;type=3"/>
+    <ui:VisualElement name="utkp-console-rewrite" class="utkp-console-root">
+        <ui:VisualElement name="toolbar" class="utkp-console-toolbar">
+            <ui:VisualElement class="utkp-console-clear-group">
+                <ui:Button name="clearButton" text="label.console.clear" class="utkp-console-button utkp-console-clear-button"/>
+                <ui:Button name="clearMenuButton" class="utkp-console-arrow-button"/>
+            </ui:VisualElement>
+            <ui:Button name="collapseButton" text="label.console.collapse" class="utkp-console-toggle"/>
+            <ui:Button name="errorPauseButton" text="label.console.error_pause" class="utkp-console-toggle"/>
+            <ui:Button name="editorButton" text="label.console.editor" class="utkp-console-button utkp-console-editor-button"/>
+            <ui:VisualElement class="utkp-console-toolbar-spacer"/>
+            <ui:VisualElement class="utkp-console-search-box">
+                <ui:Image name="searchIcon" class="utkp-console-search-icon"/>
+                <ui:TextField name="searchField" class="utkp-console-search-field"/>
+                <ui:Button name="searchClearButton" class="utkp-console-search-clear"/>
+            </ui:VisualElement>
+            <ui:Button name="logCountButton" class="utkp-console-count-button">
+                <ui:Image name="logCountIcon" class="utkp-console-count-icon"/>
+                <ui:Label name="logCountLabel" text="0" class="utkp-console-count-label"/>
+            </ui:Button>
+            <ui:Button name="warningCountButton" class="utkp-console-count-button">
+                <ui:Image name="warningCountIcon" class="utkp-console-count-icon"/>
+                <ui:Label name="warningCountLabel" text="0" class="utkp-console-count-label"/>
+            </ui:Button>
+            <ui:Button name="errorCountButton" class="utkp-console-count-button">
+                <ui:Image name="errorCountIcon" class="utkp-console-count-icon"/>
+                <ui:Label name="errorCountLabel" text="0" class="utkp-console-count-label"/>
+            </ui:Button>
+        </ui:VisualElement>
+        <ui:VisualElement name="body" class="utkp-console-body">
+            <ui:ScrollView name="logScroll" class="utkp-console-list" mode="Vertical">
+                <ui:VisualElement name="logRows" class="utkp-console-rows"/>
+            </ui:ScrollView>
+            <ui:Label name="emptyLabel" text="label.console.empty" class="utkp-console-empty utkp-console-hidden"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

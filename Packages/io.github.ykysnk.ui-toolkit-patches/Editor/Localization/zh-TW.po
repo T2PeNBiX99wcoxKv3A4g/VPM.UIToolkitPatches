@@ -302,3 +302,72 @@ msgstr "標籤：{0}"
 
 msgid "label.unitypackage.button_tooltip"
 msgstr "Unitypackage 醒目提示"
+
+msgid "label.preferences.section.console"
+msgstr "Console"
+
+msgid "label.preferences.rewrite_console"
+msgstr "重寫 Console 視窗"
+
+msgid "label.preferences.rewrite_console:tooltip"
+msgstr "以 UI Toolkit 檢視取代 Unity 原生 Console 視窗，合併重複日誌、讓檔案路徑可點擊，並可從帶有物件內容的日誌跳轉到物件。"
+
+msgid "label.console.clear"
+msgstr "清除"
+
+msgid "label.console.clear_tooltip"
+msgstr "清除所有 Console 日誌"
+
+msgid "label.console.clear_menu_tooltip"
+msgstr "清除選項"
+
+msgid "label.console.collapse"
+msgstr "合併"
+
+msgid "label.console.collapse_tooltip"
+msgstr "合併重複日誌"
+
+msgid "label.console.error_pause"
+msgstr "錯誤暫停"
+
+msgid "label.console.error_pause_tooltip"
+msgstr "發生錯誤時暫停播放模式"
+
+msgid "label.console.editor"
+msgstr "編輯器"
+
+msgid "label.console.editor_tooltip"
+msgstr "編輯器的堆疊追蹤記錄設定"
+
+msgid "label.console.search_tooltip"
+msgstr "搜尋 Console 日誌"
+
+msgid "label.console.search_clear_tooltip"
+msgstr "清除搜尋"
+
+msgid "label.console.log_filter_tooltip"
+msgstr "切換一般日誌"
+
+msgid "label.console.warning_filter_tooltip"
+msgstr "切換警告日誌"
+
+msgid "label.console.error_filter_tooltip"
+msgstr "切換錯誤日誌"
+
+msgid "label.console.clear_on_play"
+msgstr "執行時清除"
+
+msgid "label.console.clear_on_build"
+msgstr "建置時清除"
+
+msgid "label.console.clear_on_recompile"
+msgstr "重新編譯時清除"
+
+msgid "label.console.empty"
+msgstr "Console 是空的。"
+
+msgid "label.console.no_results"
+msgstr "沒有符合搜尋的日誌。"
+
+msgid "label.console.select_object_tooltip"
+msgstr "選取並標示此物件"

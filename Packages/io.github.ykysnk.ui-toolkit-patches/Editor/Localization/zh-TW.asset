@@ -492,5 +492,120 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.section.console
+    translate: "Console"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.rewrite_console
+    translate: "重寫 Console 視窗"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.rewrite_console:tooltip
+    translate: "以 UI Toolkit 檢視取代 Unity 原生 Console 視窗，合併重複日誌、讓檔案路徑可點擊，並可從帶有物件內容的日誌跳轉到物件。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear
+    translate: "清除"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_tooltip
+    translate: "清除所有 Console 日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_menu_tooltip
+    translate: "清除選項"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.collapse
+    translate: "合併"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.collapse_tooltip
+    translate: "合併重複日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_pause
+    translate: "錯誤暫停"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_pause_tooltip
+    translate: "發生錯誤時暫停播放模式"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.editor
+    translate: "編輯器"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.editor_tooltip
+    translate: "編輯器的堆疊追蹤記錄設定"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.search_tooltip
+    translate: "搜尋 Console 日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.search_clear_tooltip
+    translate: "清除搜尋"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.log_filter_tooltip
+    translate: "切換一般日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.warning_filter_tooltip
+    translate: "切換警告日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_filter_tooltip
+    translate: "切換錯誤日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_play
+    translate: "執行時清除"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_build
+    translate: "建置時清除"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_recompile
+    translate: "重新編譯時清除"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.empty
+    translate: "Console 是空的。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.no_results
+    translate: "沒有符合搜尋的日誌。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.select_object_tooltip
+    translate: "選取並標示此物件"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 19b49f28f17957c4f915f4b1c8c4d208, type: 3}
   poFile: {fileID: 9010515335742159986, guid: e5d0c914c2da00e43a161162f23c7421, type: 3}

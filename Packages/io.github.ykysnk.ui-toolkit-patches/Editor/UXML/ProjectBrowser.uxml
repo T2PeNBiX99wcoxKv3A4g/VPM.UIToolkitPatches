@@ -34,7 +34,9 @@
                 <ui:VisualElement name="treeHost" class="utkp-pb-tree-host"/>
                 <ui:VisualElement name="treeCallbacks" class="utkp-pb-overlay" picking-mode="Ignore"/>
             </ui:VisualElement>
-            <ui:VisualElement name="splitter" class="utkp-pb-splitter"/>
+            <ui:VisualElement name="splitter" class="utkp-pb-splitter">
+                <ui:VisualElement class="utkp-pb-splitter-line" picking-mode="Ignore"/>
+            </ui:VisualElement>
             <ui:VisualElement name="assets" class="utkp-pb-assets">
                 <ui:VisualElement name="breadcrumb" class="utkp-pb-breadcrumb"/>
                 <ui:VisualElement name="listArea" class="utkp-pb-list-area">

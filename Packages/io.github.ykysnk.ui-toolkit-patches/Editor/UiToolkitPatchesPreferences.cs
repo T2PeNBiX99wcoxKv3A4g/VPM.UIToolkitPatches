@@ -1,4 +1,5 @@
 using io.github.ykysnk.UIToolkitPatches.Editor.Patches;
+using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEngine;
 
@@ -53,6 +54,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private const string RewriteProjectBrowserKey =
             "io.github.ykysnk.ui-toolkit-patches.rewrite-project-browser";
+
+        private const string RewriteConsoleKey =
+            "io.github.ykysnk.ui-toolkit-patches.rewrite-console";
 
         private const string ProjectBrowserShowSuffixKey =
             "io.github.ykysnk.ui-toolkit-patches.project-browser-show-suffix";
@@ -122,6 +126,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _speedUpUnitySearch;
         private static bool _fixUnitySearchFolderScore;
         private static bool _rewriteProjectBrowser;
+        private static bool _rewriteConsole;
         private static bool _projectBrowserShowSuffix;
         private static bool _projectBrowserAlternatingBackground;
         private static bool _projectBrowserHierarchyLines;
@@ -170,6 +175,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.GetBool(FixUnitySearchFolderScoreKey, false);
             _rewriteProjectBrowser =
                 EditorPrefs.GetBool(RewriteProjectBrowserKey, false);
+            _rewriteConsole =
+                EditorPrefs.GetBool(RewriteConsoleKey, false);
             _projectBrowserShowSuffix =
                 EditorPrefs.GetBool(ProjectBrowserShowSuffixKey, true);
             _projectBrowserAlternatingBackground =
@@ -395,6 +402,31 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        internal static bool RewriteConsole
+        {
+            get => _rewriteConsole;
+            set
+            {
+                if (_rewriteConsole == value) return;
+                _rewriteConsole = value;
+                EditorPrefs.SetBool(RewriteConsoleKey, value);
+                if (!value) ConsoleRewriteView.DisposeAll();
+                Loader.SyncPatches();
+                if (value)
+                {
+                    var consoleType = ReflectionUtils.FindType("UnityEditor.ConsoleWindow");
+                    if (consoleType != null)
+                    {
+                        foreach (var window in Resources.FindObjectsOfTypeAll<EditorWindow>())
+                        {
+                            if (window.GetType() != consoleType) continue;
+                            window.Repaint();
+                        }
+                    }
+                }
+            }
+        }
+
         internal static bool ProjectBrowserShowSuffix
         {
             get => _projectBrowserShowSuffix;
@@ -579,7 +611,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     "Import Workers", "Asset Pipeline", "Polygon Counter", "Hierarchy",
                     "Project Browser", "Folder Overlay", "Hierarchy Lines", "Icon Overlay", "Asset Marker",
                     "Prefab Info", "Material", "Render Queue", "Shader", "Variant", "Unitypackage",
-                    "lilEditorToolbox"
+                    "Console", "Log", "Logs", "Stack Trace", "lilEditorToolbox"
                 }
             };
         }

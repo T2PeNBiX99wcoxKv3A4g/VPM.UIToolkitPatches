@@ -144,6 +144,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "projectBrowserMaterialShader",
                 UiToolkitPatchesPreferences.ProjectBrowserMaterialShader,
                 value => UiToolkitPatchesPreferences.ProjectBrowserMaterialShader = value);
+            BindToggle(tree, "rewriteConsole",
+                UiToolkitPatchesPreferences.RewriteConsole,
+                value => UiToolkitPatchesPreferences.RewriteConsole = value);
 
             var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
             var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;

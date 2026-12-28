@@ -302,3 +302,72 @@ msgstr "Tag: {0}"
 
 msgid "label.unitypackage.button_tooltip"
 msgstr "Unitypackage highlight"
+
+msgid "label.preferences.section.console"
+msgstr "Console"
+
+msgid "label.preferences.rewrite_console"
+msgstr "Rewrite Console Window"
+
+msgid "label.preferences.rewrite_console:tooltip"
+msgstr "Replace Unity's native Console window with a UI Toolkit view that merges duplicate logs, makes file paths clickable, and lets object-context logs jump to their object."
+
+msgid "label.console.clear"
+msgstr "Clear"
+
+msgid "label.console.clear_tooltip"
+msgstr "Clear all Console logs"
+
+msgid "label.console.clear_menu_tooltip"
+msgstr "Clear options"
+
+msgid "label.console.collapse"
+msgstr "Collapse"
+
+msgid "label.console.collapse_tooltip"
+msgstr "Merge duplicate logs"
+
+msgid "label.console.error_pause"
+msgstr "Error Pause"
+
+msgid "label.console.error_pause_tooltip"
+msgstr "Pause play mode on error"
+
+msgid "label.console.editor"
+msgstr "Editor"
+
+msgid "label.console.editor_tooltip"
+msgstr "Stack trace logging settings for the Editor"
+
+msgid "label.console.search_tooltip"
+msgstr "Search Console logs"
+
+msgid "label.console.search_clear_tooltip"
+msgstr "Clear search"
+
+msgid "label.console.log_filter_tooltip"
+msgstr "Toggle info logs"
+
+msgid "label.console.warning_filter_tooltip"
+msgstr "Toggle warning logs"
+
+msgid "label.console.error_filter_tooltip"
+msgstr "Toggle error logs"
+
+msgid "label.console.clear_on_play"
+msgstr "Clear on Play"
+
+msgid "label.console.clear_on_build"
+msgstr "Clear on Build"
+
+msgid "label.console.clear_on_recompile"
+msgstr "Clear on Recompile"
+
+msgid "label.console.empty"
+msgstr "Console is empty."
+
+msgid "label.console.no_results"
+msgstr "No logs match the search."
+
+msgid "label.console.select_object_tooltip"
+msgstr "Select and ping this object"

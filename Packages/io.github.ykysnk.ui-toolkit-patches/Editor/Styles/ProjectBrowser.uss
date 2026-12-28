@@ -19,9 +19,11 @@
 .utkp-pb-favorite-button, .utkp-pb-tag-button, .utkp-pb-unitypackage-button { width: 24px; }
 .utkp-pb-favorite-button--active, .utkp-pb-favorite-button--active:hover { background-color: rgb(70, 110, 145); }
 .utkp-pb-unitypackage-slot { flex-direction: row; flex-shrink: 0; }
-.utkp-pb-unitypackage-button .utkp-pb-button-icon { left: 4px; top: 2px; width: 16px; height: 16px; }
+.utkp-pb-favorite-button .utkp-pb-button-icon,
+.utkp-pb-tag-button .utkp-pb-button-icon,
+.utkp-pb-unitypackage-button .utkp-pb-button-icon { left: 3px; top: 2px; width: 16px; height: 16px; }
 .utkp-pb-marker-button--active, .utkp-pb-marker-button--active:hover { background-color: rgb(70, 110, 145); }
-.utkp-pb-marker-icon { position: absolute; left: 4px; top: 2px; width: 16px; height: 16px; }
+.utkp-pb-marker-icon { position: absolute; left: 3px; top: 2px; width: 16px; height: 16px; }
 .utkp-pb-marker-dot { position: absolute; width: 7px; height: 7px; border-width: 1px; border-color: rgba(20, 20, 20, 0.8); border-radius: 4px; }
 .utkp-pb-marker-dot--a { left: 1px; top: 1px; background-color: rgb(224, 108, 117); }
 .utkp-pb-marker-dot--b { right: 1px; top: 2px; background-color: rgb(229, 192, 123); }
@@ -45,8 +47,9 @@
 .utkp-pb-treeview .unity-collection-view__item--selected { background-color: rgb(44, 93, 135); }
 .utkp-pb-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.utkp-pb-splitter { width: 1px; flex-shrink: 0; background-color: rgb(34, 34, 34); }
-.utkp-pb-splitter:hover { background-color: rgb(70, 110, 145); }
+.utkp-pb-splitter { width: 5px; flex-shrink: 0; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0); }
+.utkp-pb-splitter-line { width: 1px; flex-grow: 1; background-color: rgb(34, 34, 34); }
+.utkp-pb-splitter:hover .utkp-pb-splitter-line { background-color: rgb(70, 110, 145); }
 .utkp-pb-assets { flex-grow: 1; flex-shrink: 1; flex-direction: column; }
 .utkp-pb-breadcrumb { height: 22px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 6px; background-color: rgb(50, 50, 50); border-bottom-width: 1px; border-bottom-color: rgb(34, 34, 34); }
 .utkp-pb-breadcrumb-label { color: rgb(210, 210, 210); font-size: 12px; margin-right: 6px; }

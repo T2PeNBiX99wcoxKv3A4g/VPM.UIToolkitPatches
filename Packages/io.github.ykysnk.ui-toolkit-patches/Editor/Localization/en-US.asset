@@ -492,5 +492,120 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.section.console
+    translate: "Console"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.rewrite_console
+    translate: "Rewrite Console Window"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.rewrite_console:tooltip
+    translate: "Replace Unity's native Console window with a UI Toolkit view that merges duplicate logs, makes file paths clickable, and lets object-context logs jump to their object."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear
+    translate: "Clear"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_tooltip
+    translate: "Clear all Console logs"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_menu_tooltip
+    translate: "Clear options"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.collapse
+    translate: "Collapse"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.collapse_tooltip
+    translate: "Merge duplicate logs"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_pause
+    translate: "Error Pause"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_pause_tooltip
+    translate: "Pause play mode on error"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.editor
+    translate: "Editor"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.editor_tooltip
+    translate: "Stack trace logging settings for the Editor"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.search_tooltip
+    translate: "Search Console logs"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.search_clear_tooltip
+    translate: "Clear search"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.log_filter_tooltip
+    translate: "Toggle info logs"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.warning_filter_tooltip
+    translate: "Toggle warning logs"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_filter_tooltip
+    translate: "Toggle error logs"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_play
+    translate: "Clear on Play"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_build
+    translate: "Clear on Build"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_recompile
+    translate: "Clear on Recompile"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.empty
+    translate: "Console is empty."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.no_results
+    translate: "No logs match the search."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.select_object_tooltip
+    translate: "Select and ping this object"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: fd51324995198ec46b11661c162264bf, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 790682e78ecb72e46b6e93244e8238e4, type: 3}

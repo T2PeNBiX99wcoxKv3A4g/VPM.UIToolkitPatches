@@ -167,6 +167,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _refreshQueued;
         private bool _disposed;
         private bool _resizingTree;
+        private bool _splitterHovered;
+        private float _splitterDragOffset;
+        private VisualElement? _splitter;
+        private IMGUIContainer? _splitterCursorOverlay;
         private bool _syncingTreeSelection;
         private bool _hasStoredTreeExpansion;
         private bool _restoringTreeExpansion;
@@ -540,29 +544,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _treeCallbackOverlay.AddToClassList("utkp-pb-fill");
             root.Q<VisualElement>("treeCallbacks")!.Add(_treeCallbackOverlay);
 
-            var splitter = root.Q<VisualElement>("splitter")!;
-            splitter.RegisterCallback<PointerDownEvent>(evt =>
+            _splitter = root.Q<VisualElement>("splitter")!;
+            _splitterCursorOverlay = new IMGUIContainer(DrawSplitterCursor)
             {
-                if (evt.button != 0) return;
-                _resizingTree = true;
-                evt.StopPropagation();
-            });
-            _overlay.RegisterCallback<PointerDownEvent>(evt =>
-            {
-                if (evt.button != 0 || _resizingTree) return;
-                var boundary = _treePane.worldBound.xMax;
-                if (Mathf.Abs(evt.position.x - boundary) > 4f) return;
-                _resizingTree = true;
-                evt.StopPropagation();
-            }, TrickleDown.TrickleDown);
-            _overlay.RegisterCallback<PointerMoveEvent>(evt =>
-            {
-                if (!_resizingTree) return;
-                var localX = evt.position.x - _overlay.worldBound.x;
-                _treeWidth = Mathf.Clamp(localX, 140f, 600f);
-                _treePane.style.width = _treeWidth;
-            });
-            _overlay.RegisterCallback<PointerUpEvent>(_ => { _resizingTree = false; });
+                name = "utkp-project-browser-splitter-cursor", pickingMode = PickingMode.Ignore
+            };
+            _splitterCursorOverlay.AddToClassList("utkp-pb-fill");
+            _overlay.Add(_splitterCursorOverlay);
+            _overlay.RegisterCallback<PointerDownEvent>(OnOverlayPointerDownForSplitter, TrickleDown.TrickleDown);
+            _overlay.RegisterCallback<PointerMoveEvent>(OnSplitterPointerMove, TrickleDown.TrickleDown);
+            _overlay.RegisterCallback<PointerLeaveEvent>(OnSplitterPointerLeave);
 
             _rightPane = root.Q<VisualElement>("assets")!;
             _breadcrumbBar = root.Q<VisualElement>("breadcrumb")!;
@@ -2816,6 +2807,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var target = entry.IsSubAsset ? entry.SubAsset : entry.AssetObject;
             if (target != null) Selection.activeObject = target;
             UpdateBottomBar();
+            UpdateAssetMarkerButtonState();
+            UpdateFavoriteButtonState();
         }
 
         private void SyncAssetTreeSelection()
@@ -2881,6 +2874,90 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                                (_selectedInstanceId == 0 || entry.InstanceId == _selectedInstanceId);
                 entry.Row.EnableInClassList("utkp-pb-row--selected", selected);
             }
+
+            UpdateFavoriteButtonState();
+        }
+
+        private bool IsOverSplitter(Vector2 panelPosition)
+        {
+            if (_splitter == null) return false;
+            var bounds = _splitter.worldBound;
+            return panelPosition.x >= bounds.xMin - 2f && panelPosition.x <= bounds.xMax + 2f &&
+                   panelPosition.y >= bounds.yMin && panelPosition.y <= bounds.yMax;
+        }
+
+        private void OnOverlayPointerDownForSplitter(PointerDownEvent evt)
+        {
+            if (evt.button != 0 || _resizingTree) return;
+            if (!IsOverSplitter(evt.position)) return;
+            _resizingTree = true;
+            var bounds = _splitter!.worldBound;
+            _splitterDragOffset = Mathf.Clamp(evt.position.x - bounds.xMin, 0f, Mathf.Max(1f, bounds.width));
+            _splitterHovered = true;
+            try
+            {
+                _overlay.CapturePointer(evt.pointerId);
+            }
+            catch (Exception)
+            {
+                // Pointer capture is best-effort; trickle callbacks still track the drag inside the window.
+            }
+
+            evt.StopPropagation();
+            _window.Repaint();
+        }
+
+        private void OnSplitterPointerMove(PointerMoveEvent evt)
+        {
+            if (_disposed) return;
+            if (_resizingTree)
+            {
+                var localX = evt.position.x - _overlay.worldBound.x;
+                _treeWidth = Mathf.Clamp(localX - _splitterDragOffset, 140f, 600f);
+                _treePane.style.width = _treeWidth;
+                _splitterHovered = true;
+                _window.Repaint();
+                return;
+            }
+
+            var hovered = IsOverSplitter(evt.position);
+            if (hovered == _splitterHovered) return;
+            _splitterHovered = hovered;
+            _window.Repaint();
+        }
+
+        private void OnSplitterPointerLeave(PointerLeaveEvent evt)
+        {
+            if (_resizingTree || !_splitterHovered) return;
+            _splitterHovered = false;
+            _window.Repaint();
+        }
+
+        private void EndSplitterResize(int pointerId)
+        {
+            if (!_resizingTree) return;
+            _resizingTree = false;
+            try
+            {
+                if (_overlay.HasPointerCapture(pointerId)) _overlay.ReleasePointer(pointerId);
+            }
+            catch (Exception)
+            {
+                // Pointer capture may already be released.
+            }
+
+            _window.Repaint();
+        }
+
+        private void DrawSplitterCursor()
+        {
+            if (_disposed || _splitter == null || _overlay == null) return;
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            var splitterBounds = _splitter.worldBound;
+            var overlayBounds = _overlay.worldBound;
+            var rect = new Rect(splitterBounds.xMin - overlayBounds.xMin - 2f, 0f,
+                splitterBounds.width + 4f, Mathf.Max(1f, overlayBounds.height));
+            EditorGUIUtility.AddCursorRect(rect, MouseCursor.ResizeHorizontal);
         }
 
         private void ShowAssetsMenu(Vector2 position)
@@ -3240,10 +3317,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             var active = Selection.activeObject;
             var path = active != null ? AssetDatabase.GetAssetPath(active) : string.Empty;
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+            {
+                UpdateAssetMarkerButtonState();
+                UpdateFavoriteButtonState();
+                return;
+            }
+
             var instanceId = active != null ? active.GetInstanceID() : 0;
             if (string.Equals(_selectedPath, path, StringComparison.Ordinal) &&
-                _selectedInstanceId == instanceId) return;
+                _selectedInstanceId == instanceId)
+            {
+                UpdateAssetMarkerButtonState();
+                UpdateFavoriteButtonState();
+                return;
+            }
+
             _selectedPath = path;
             _selectedInstanceId = instanceId;
             UpdateRowSelection();
@@ -3941,6 +4030,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void OnOverlayPointerUp(PointerUpEvent evt)
         {
+            if (_resizingTree)
+            {
+                EndSplitterResize(evt.pointerId);
+                return;
+            }
+
             if (!_dragPointerDown && !_dragging) return;
             if (_dragging)
             {
@@ -3954,6 +4049,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void OnOverlayPointerCancel(PointerCancelEvent evt)
         {
+            EndSplitterResize(evt.pointerId);
             ClearDragState();
         }
 

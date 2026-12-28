@@ -25,6 +25,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             Run(AssetPreviewerRepaintPatches.Instance);
             Run(UnitySearchPatches.Instance);
             Run(ProjectBrowserRewritePatches.Instance);
+            Run(ConsoleRewritePatches.Instance);
             Run(LilEditorToolboxHierarchyPatches.Instance);
             Run(LilEditorToolboxProjectPatches.Instance);
         }

@@ -54,7 +54,8 @@ disabling one returns Unity's native IMGUI view. A dedicated Project Browser sec
 Show File Suffix (on by default) and the project row appearance options (all on by default): Alternating Row
 Backgrounds, Folder & Subasset Hierarchy Lines, Folder Content Overlay, Custom Icon Overlays, Asset Marker Colors,
 Unitypackage Import Highlight, Prefab Info Badges, Material Variant Badge, Material Render Queue Badge and Material
-Shader Badge. A separate Project & Search Tools section groups the picker, previewer and Unity Search options. Sliders
+Shader Badge. A separate Console section contains the Rewrite Console Window toggle. A Project & Search Tools section
+groups the picker, previewer and Unity Search options. Sliders
 for cleanup and update-rate settings disable themselves while their toggle is off.
 
 Performance and memory options (all disabled by default):
@@ -145,6 +146,15 @@ Performance and memory options (all disabled by default):
   window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
   `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions.
+- **Rewrite Console Window (Trial)** (default off): replaces Unity's native Console window content with a UI Toolkit
+  view while keeping the native Console window, tab and log store. It uses Unity's own `LogEntries` data so existing
+  log history, type filters, duplicate merging (Collapse) and the Clear on Play/Build/Recompile flags keep working.
+  The toolbar carries Clear with a dropdown (Clear on Play, Clear on Build, Clear on Recompile), Collapse, Error Pause,
+  an Editor stack-trace logging menu, a search field and clickable info/warning/error counters. Log rows show the
+  native icon, timestamp (when enabled), rich-text message and stack trace, a duplicate count bubble when Collapse is
+  active, clickable file paths in compiler messages and stack frames (opening the file at the recorded line), and a
+  clickable object chip for `Debug.Log` calls with an object context that selects and pings the object. Double-clicking
+  a row opens its context asset or source file. Turn off to restore the native Console window.
 - **Project Browser appearance options** (all on by default): **Alternating Row Backgrounds** shades alternate rows
   in the folder tree and asset list/grid; **Folder & Subasset Hierarchy Lines** draws UI Toolkit guide lines between
   folders and subassets; **Folder Content Overlay** overlays a small icon of the dominant file type on folder icons;

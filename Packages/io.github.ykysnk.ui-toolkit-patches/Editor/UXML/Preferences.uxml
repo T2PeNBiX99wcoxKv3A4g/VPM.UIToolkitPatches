@@ -83,6 +83,16 @@
             </ui:VisualElement>
 
             <ui:VisualElement class="utkp-prefs__section">
+                <ui:Label text="label.preferences.section.console" class="utkp-prefs__section-title"/>
+                <ui:VisualElement class="utkp-card">
+                    <ui:VisualElement class="utkp-row">
+                        <ui:Toggle name="rewriteConsole" text="label.preferences.rewrite_console" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.rewrite_console:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="utkp-prefs__section">
                 <ui:Label text="label.preferences.section.project" class="utkp-prefs__section-title"/>
                 <ui:VisualElement class="utkp-card">
                     <ui:VisualElement class="utkp-row">

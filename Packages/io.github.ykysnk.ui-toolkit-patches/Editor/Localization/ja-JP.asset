@@ -492,5 +492,120 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.section.console
+    translate: "コンソール"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.rewrite_console
+    translate: "Console ウィンドウを書き換え"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.rewrite_console:tooltip
+    translate: "Unity 標準の Console ウィンドウを UI Toolkit ビューに置き換え、重複ログの結合、ファイルパスのクリック、オブジェクトコンテキスト付きログからのオブジェクトへのジャンプに対応します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear
+    translate: "クリア"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_tooltip
+    translate: "Console のログをすべてクリア"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_menu_tooltip
+    translate: "クリアオプション"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.collapse
+    translate: "折りたたむ"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.collapse_tooltip
+    translate: "重複したログをまとめる"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_pause
+    translate: "エラーで一時停止"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_pause_tooltip
+    translate: "エラー時に再生モードを一時停止"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.editor
+    translate: "エディター"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.editor_tooltip
+    translate: "エディターのスタックトレースログ設定"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.search_tooltip
+    translate: "Console ログを検索"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.search_clear_tooltip
+    translate: "検索をクリア"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.log_filter_tooltip
+    translate: "ログの表示を切り替え"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.warning_filter_tooltip
+    translate: "警告の表示を切り替え"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.error_filter_tooltip
+    translate: "エラーの表示を切り替え"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_play
+    translate: "再生時にクリア"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_build
+    translate: "ビルド時にクリア"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.clear_on_recompile
+    translate: "再コンパイル時にクリア"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.empty
+    translate: "Console は空です。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.no_results
+    translate: "検索に一致するログはありません。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.select_object_tooltip
+    translate: "このオブジェクトを選択してパルス表示"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 15ef9cab57fc1734b8da7073c4d74c00, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 040f23fe5fe70c347bb1a6947f2cce66, type: 3}
