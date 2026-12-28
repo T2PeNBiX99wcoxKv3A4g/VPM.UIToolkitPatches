@@ -1550,14 +1550,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     segmentButton.AddToClassList("utkp-pb-breadcrumb-segment--current");
                 _breadcrumbBar.Add(segmentButton);
 
-                var nextPath = index + 1 < segments.Count ? segments[index + 1].Path : string.Empty;
-                var arrow = new Button { text = ">" };
-                arrow.AddToClassList("utkp-pb-breadcrumb-arrow");
-                arrow.tooltip = "Show sub folders";
-                var capturedParent = capturedPath;
-                var capturedChild = nextPath;
-                arrow.clicked += () => ShowBreadcrumbMenu(capturedParent, capturedChild, arrow.worldBound);
-                _breadcrumbBar.Add(arrow);
+                if (index + 1 < segments.Count)
+                {
+                    var nextPath = segments[index + 1].Path;
+                    var arrow = new Button { text = ">" };
+                    arrow.AddToClassList("utkp-pb-breadcrumb-arrow");
+                    arrow.tooltip = "Show sub folders";
+                    var capturedParent = capturedPath;
+                    var capturedChild = nextPath;
+                    arrow.clicked += () => ShowBreadcrumbMenu(capturedParent, capturedChild, arrow.worldBound);
+                    _breadcrumbBar.Add(arrow);
+                }
             }
         }
 

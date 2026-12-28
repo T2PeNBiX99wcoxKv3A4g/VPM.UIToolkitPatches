@@ -31,6 +31,7 @@
 .utkp-pb-tree-host { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
 .utkp-pb-treeview { flex-grow: 1; flex-shrink: 1; overflow: hidden; background-color: rgb(51, 51, 51); }
 .utkp-pb-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
+.utkp-pb-treeview .unity-collection-view__item--selected { background-color: rgb(44, 93, 135); }
 .utkp-pb-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-splitter { width: 1px; flex-shrink: 0; background-color: rgb(34, 34, 34); }
