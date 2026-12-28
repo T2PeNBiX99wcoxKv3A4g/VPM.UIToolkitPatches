@@ -132,8 +132,10 @@ Performance and memory options (all disabled by default):
   over the UI Toolkit decorations, while the callback events themselves remain connected. Right-click context menus
   are queued until after a repaint so the clicked row is visibly highlighted before the native menu opens. Assets and
   folders can be renamed inline with F2 or the native `Assets/Rename` context-menu command; Enter opens the selected
-  asset, and Delete / Ctrl+D / Ctrl+C / Ctrl+X / Ctrl+V use Unity's native asset commands. Turn off to restore the
-  native Project window.
+  asset, and Delete / Ctrl+D / Ctrl+C / Ctrl+X / Ctrl+V use Unity's native asset commands. When YKYToolkit is installed,
+  Delete is routed to its Delete Selected command first so its custom delete dialog and protections apply. Selected
+  rows keep a neutral inactive highlight when the Project window is not focused. Turn off to restore the native Project
+  window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
   `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions.
 - **Project Browser appearance options** (all on by default): **Alternating Row Backgrounds** shades alternate rows

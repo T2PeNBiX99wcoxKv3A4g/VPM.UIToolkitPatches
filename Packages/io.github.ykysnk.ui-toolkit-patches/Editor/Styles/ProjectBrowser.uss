@@ -97,6 +97,10 @@
 .utkp-pb-asset-treeview { flex-grow: 1; flex-shrink: 1; background-color: rgb(51, 51, 51); }
 .utkp-pb-asset-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-asset-treeview .unity-collection-view__item--selected { background-color: rgb(44, 93, 135); }
+.utkp-pb--unfocused .utkp-pb-treeview .unity-collection-view__item--selected,
+.utkp-pb--unfocused .utkp-pb-asset-treeview .unity-collection-view__item--selected,
+.utkp-pb--unfocused .utkp-pb-row--selected,
+.utkp-pb--unfocused .utkp-pb-row--selected:hover { background-color: rgb(77, 77, 77); }
 .utkp-pb-asset-treeview .unity-tree-view__item-content { margin-left: -2px; }
 .utkp-pb-asset-tree-row { position: relative; flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
 .utkp-pb-asset-tree-row .utkp-pb-row-icon { margin-right: 1px; }

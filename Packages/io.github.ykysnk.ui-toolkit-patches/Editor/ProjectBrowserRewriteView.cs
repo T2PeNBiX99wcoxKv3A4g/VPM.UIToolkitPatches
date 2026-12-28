@@ -138,6 +138,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private string _unitypackageTarget = string.Empty;
         private string _polledUnitypackageTarget = string.Empty;
         private bool _treeLineRefreshQueued;
+        private bool _lastWindowFocused = true;
 
         private string _currentFolder;
         private string _selectedPath = string.Empty;
@@ -258,8 +259,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             private readonly VisualElement _item;
             public VisualElement? Row;
             private int _depth = -1;
-            private bool _hasNextSibling;
-            private readonly List<int> _ancestorLevels = new();
+            private int _fullUpToLevel = -1;
 
             public TreeRowLineState(VisualElement item, VisualElement row)
             {
@@ -267,24 +267,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Row = row;
             }
 
-            public void Configure(int depth, bool hasNextSibling, List<int>? ancestorLevels)
+            public void Configure(int depth, int fullUpToLevel)
             {
                 _depth = depth;
-                _hasNextSibling = hasNextSibling;
-                _ancestorLevels.Clear();
-                if (ancestorLevels != null)
-                {
-                    foreach (var level in ancestorLevels) _ancestorLevels.Add(level);
-                }
-
+                _fullUpToLevel = fullUpToLevel;
                 _item.MarkDirtyRepaint();
             }
 
             public void Clear()
             {
                 _depth = -1;
-                _hasNextSibling = false;
-                _ancestorLevels.Clear();
+                _fullUpToLevel = -1;
                 _item.MarkDirtyRepaint();
             }
 
@@ -296,10 +289,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (float.IsNaN(height) || height <= 0f) height = 16f;
                 var mid = Mathf.Floor(height * 0.5f);
                 var rects = new List<Rect>(8);
-                foreach (var level in _ancestorLevels)
-                    AddRect(rects, 8f + 15f * level, 0f, 1f, height);
+                for (var level = 0; level < _depth; level++)
+                {
+                    AddRect(rects, 8f + 15f * level, 0f, 1f, level <= _fullUpToLevel ? height : mid);
+                }
+
                 var parentColumn = 8f + 15f * (_depth - 1);
-                AddRect(rects, parentColumn, 0f, 1f, _hasNextSibling ? height : mid);
                 var branchEnd = 15f * _depth - 2f;
                 AddRect(rects, parentColumn, mid, Mathf.Max(1f, branchEnd - parentColumn), 1f);
                 if (rects.Count == 0) return;
@@ -589,12 +584,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.schedule.Execute(CaptureTreeExpansion).Every(250);
             _overlay.schedule.Execute(CaptureAssetTreeExpansion).Every(250);
             _overlay.schedule.Execute(SyncNativeDragState).Every(100);
+            _overlay.schedule.Execute(UpdateWindowFocusVisual).Every(100);
             _overlay.schedule.Execute(PollDecorationData).Every(750);
             EditorApplication.projectChanged += OnProjectChanged;
             Selection.selectionChanged += OnSelectionChanged;
             Events.registeredPackages += OnRegisteredPackages;
 
             LilEditorToolboxProjectData.SyncAssetMarkerToolbar(true);
+            UpdateWindowFocusVisual();
             UpdateToolbarStates();
             RefreshTree();
             RefreshAssets();
@@ -2710,7 +2707,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (evt.keyCode == KeyCode.Delete)
             {
-                if (HasProjectSelection() && ExecuteNativeDelete()) evt.StopPropagation();
+                if (HasProjectSelection() && ExecuteDeleteCommand()) evt.StopPropagation();
                 return;
             }
 
@@ -2787,6 +2784,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (main == null) return false;
             AssetDatabase.OpenAsset(main);
             return true;
+        }
+
+        private static bool ExecuteDeleteCommand()
+        {
+            if (EditorApplication.ExecuteMenuItem("Assets/YKYToolkit/Delete Selected")) return true;
+            return ExecuteNativeDelete();
         }
 
         private static bool ExecuteNativeDelete()
@@ -3041,6 +3044,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _subAssetCache.Clear();
             RefreshTree();
             RefreshAssets();
+        }
+
+        private void UpdateWindowFocusVisual()
+        {
+            if (_disposed) return;
+            var focused = EditorApplication.isFocused && ReferenceEquals(EditorWindow.focusedWindow, _window);
+            if (focused == _lastWindowFocused) return;
+            _lastWindowFocused = focused;
+            _overlay.EnableInClassList("utkp-pb--unfocused", !focused);
         }
 
         private void BeginDragCandidate(string path, bool isFolder, Vector3 position)
@@ -4168,21 +4180,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var state = GetTreeLineState(row);
             if (state == null) return;
-            var hasNextSibling = FolderHasNextSibling(path);
-            List<int>? ancestors = null;
-            if (depth >= 2)
+            var currentExpanded = node.TreeId > 0 && _folderTree.IsExpanded(node.TreeId) &&
+                                  GetSubFolders(path).Count > 0;
+            var deepestSiblingDepth = -1;
+            if (!currentExpanded)
             {
-                ancestors = new List<int>();
                 var parts = path.Split('/');
                 var prefix = parts[0];
-                for (var index = 1; index < parts.Length - 1; index++)
+                for (var index = 1; index < parts.Length; index++)
                 {
                     prefix += "/" + parts[index];
-                    if (FolderHasNextSibling(prefix)) ancestors.Add(index - 1);
+                    if (FolderHasNextSibling(prefix)) deepestSiblingDepth = index;
                 }
             }
 
-            state.Configure(depth, hasNextSibling, ancestors);
+            var fullUpToLevel = currentExpanded ? depth - 1 : deepestSiblingDepth - 1;
+            state.Configure(depth, fullUpToLevel);
         }
 
         private void ConfigureAssetTreeLine(VisualElement row, AssetTreeEntry entry)
@@ -4201,7 +4214,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var state = GetTreeLineState(row);
             if (state == null) return;
-            state.Configure(1, !entry.IsLastSubAsset, null);
+            state.Configure(1, entry.IsLastSubAsset ? -1 : 0);
         }
 
         private void ScheduleTreeLineRefresh()
