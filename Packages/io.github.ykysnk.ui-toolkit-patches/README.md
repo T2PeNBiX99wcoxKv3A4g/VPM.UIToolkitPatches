@@ -147,14 +147,18 @@ Performance and memory options (all disabled by default):
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
   `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions.
 - **Rewrite Console Window (Trial)** (default off): replaces Unity's native Console window content with a UI Toolkit
-  view while keeping the native Console window, tab and log store. It uses Unity's own `LogEntries` data so existing
-  log history, type filters, duplicate merging (Collapse) and the Clear on Play/Build/Recompile flags keep working.
-  The toolbar carries Clear with a dropdown (Clear on Play, Clear on Build, Clear on Recompile), Collapse, Error Pause,
-  an Editor stack-trace logging menu, a search field and clickable info/warning/error counters. Log rows show the
-  native icon, timestamp (when enabled), rich-text message and stack trace, a duplicate count bubble when Collapse is
-  active, clickable file paths in compiler messages and stack frames (opening the file at the recorded line), and a
-  clickable object chip for `Debug.Log` calls with an object context that selects and pings the object. Double-clicking
-  a row opens its context asset or source file. Turn off to restore the native Console window.
+  view while keeping the native Console window, tab and log store. It uses Unity's own `LogEntries` data while storing
+  its own Console options in EditorPrefs independently from Unity's native Console flags (native flags are restored
+  when the view closes). The toolbar carries Clear with a dropdown (Clear on Play, Clear on Build, Clear on Recompile),
+  Collapse, Error Pause, the native Editor / player connection dropdown, a Settings menu, a search field and clickable
+  info/warning/error counters. The Settings menu contains Collapse, Show Timestamp, Strip logging callstack, Use
+  Monospace font, Log Entry/1-10 Lines (the per-block line limit, default 4 lines) and the native Stack Trace Logging
+  submenu. Log blocks in the scrolling list show the native icon, a duplicate count bubble when Collapse is active and
+  up to the configured number of single-line clipped message/stack lines. The resizable bottom detail panel shows the
+  full selected log with wrap and clickable file-path hyperlinks (compiler messages and stack frames open at the
+  recorded line); hyperlinks are only present in the detail panel. Single-clicking a log block selects it and, when the
+  log was created with an object context, selects and pings that object; if there is no context it only selects the
+  block. Double-clicking a log block opens its source file. Turn off to restore the native Console window.
 - **Project Browser appearance options** (all on by default): **Alternating Row Backgrounds** shades alternate rows
   in the folder tree and asset list/grid; **Folder & Subasset Hierarchy Lines** draws UI Toolkit guide lines between
   folders and subassets; **Folder Content Overlay** overlays a small icon of the dominant file type on folder icons;

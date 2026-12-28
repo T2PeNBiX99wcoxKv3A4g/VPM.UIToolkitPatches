@@ -117,5 +117,7 @@
   "unity:console.collapse": "Collapse",
   "unity:console.error_pause": "Error Pause",
   "unity:console.editor": "Editor",
-  "unity:preferences.console": "Console"
+  "unity:preferences.console": "Console",
+  "label.console.settings_tooltip": "Console 設定",
+  "unity:console.settings": "Settings"
 }

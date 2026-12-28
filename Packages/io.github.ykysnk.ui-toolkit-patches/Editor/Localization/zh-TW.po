@@ -362,3 +362,9 @@ msgstr "Editor"
 
 msgid "unity:preferences.console"
 msgstr "Console"
+
+msgid "label.console.settings_tooltip"
+msgstr "Console 設定"
+
+msgid "unity:console.settings"
+msgstr "Settings"

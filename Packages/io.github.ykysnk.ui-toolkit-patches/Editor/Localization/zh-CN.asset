@@ -592,5 +592,15 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.console.settings_tooltip
+    translate: "Console 设置"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.settings
+    translate: "Settings"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 8853028e56d1c5847bd3abd0ce788e1f, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 6b1a6d83871ac4049996ae9372a9c2f8, type: 3}

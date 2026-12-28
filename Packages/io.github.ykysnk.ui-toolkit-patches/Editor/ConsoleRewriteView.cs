@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
@@ -11,13 +12,16 @@ using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.UIElements.Experimental;
 using Object = UnityEngine.Object;
 
 namespace io.github.ykysnk.UIToolkitPatches.Editor
 {
     /// <summary>
-    ///     UI Toolkit replacement for Unity's native Console window. Reads Unity's own log entries through the
-    ///     internal <c>LogEntries</c> API so collapse merging, type filters and the existing log history keep working.
+    ///     UI Toolkit replacement for Unity's native Console window. Log blocks in the upper list are limited to a
+    ///     configurable number of lines; clicking a block selects it (and pings its context object when one exists),
+    ///     double-clicking opens its source file, and the lower detail panel shows the full log with clickable file
+    ///     hyperlinks. Console options are stored independently from Unity's native Console flags.
     /// </summary>
     internal sealed class ConsoleRewriteView
     {
@@ -26,14 +30,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const int CollapseFlag = 1;
         private const int ClearOnPlayFlag = 2;
         private const int ErrorPauseFlag = 4;
+        private const int AutoscrollFlag = 64;
         private const int LogLevelLogFlag = 128;
         private const int LogLevelWarningFlag = 256;
         private const int LogLevelErrorFlag = 512;
+        private const int ShowTimestampFlag = 1024;
         private const int ClearOnBuildFlag = 2048;
         private const int ClearOnRecompileFlag = 4096;
+        private const int UseMonospaceFontFlag = 8192;
+        private const int StripLoggingCallstackFlag = 16384;
 
-        private const int MaxFormattedLines = 200;
-        private const int MaxDisplayedLines = 120;
+        private const int MaxFormattedLines = 10000;
 
         private static readonly string ProjectRoot =
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
@@ -44,6 +51,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             ReflectionUtils.FindType("UnityEditor.LogEntries");
         private static readonly Type? LogEntryType =
             ReflectionUtils.FindType("UnityEditor.LogEntry");
+        private static readonly Type? PlayerConnectionGuiType =
+            ReflectionUtils.FindType("UnityEditor.Networking.PlayerConnection.PlayerConnectionGUI");
 
         private static readonly Dictionary<EditorWindow, ConsoleRewriteView> Views = new();
 
@@ -55,6 +64,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private delegate void GetCountsByTypeDelegate(out int errorCount, out int warningCount, out int logCount);
         private delegate void SetConsoleFlagDelegate(int flag, bool value);
         private delegate int GetConsoleFlagsDelegate();
+        private delegate void SetConsoleFlagsDelegate(int flags);
         private delegate void ClearDelegate();
         private delegate void OpenFileDelegate(string filePath, int line, int column);
         private delegate Texture2D? GetIconForErrorModeDelegate(int mode, bool large);
@@ -79,6 +89,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CreateDelegate<SetConsoleFlagDelegate>(LogEntriesType, "SetConsoleFlag", typeof(int), typeof(bool));
         private static readonly GetConsoleFlagsDelegate? GetConsoleFlags =
             CreateDelegate<GetConsoleFlagsDelegate>(LogEntriesType, "get_consoleFlags");
+        private static readonly SetConsoleFlagsDelegate? SetConsoleFlags =
+            CreateDelegate<SetConsoleFlagsDelegate>(LogEntriesType, "set_consoleFlags", typeof(int));
         private static readonly ClearDelegate? ClearLogEntries =
             CreateDelegate<ClearDelegate>(LogEntriesType, "Clear");
         private static readonly OpenFileDelegate? OpenLogFile =
@@ -105,41 +117,89 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             @"(?<path>(?:Assets|Packages|Library|\.{0,2}[\\/])[^\s:()]+?\.(?:cs|js|boo|uxml|uss|shader|hlsl|cginc|compute)):(?<line>\d+)",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-        private readonly EditorWindow _window;
-        private readonly VisualElement _overlay;
-        private readonly Button _clearButton;
-        private readonly Button _clearMenuButton;
-        private readonly Button _collapseButton;
-        private readonly Button _errorPauseButton;
-        private readonly Button _editorButton;
-        private readonly TextField _searchField;
-        private readonly Button _searchClearButton;
-        private readonly Button _logCountButton;
-        private readonly Button _warningCountButton;
-        private readonly Button _errorCountButton;
-        private readonly Image _logCountIcon;
-        private readonly Image _warningCountIcon;
-        private readonly Image _errorCountIcon;
-        private readonly Label _logCountLabel;
-        private readonly Label _warningCountLabel;
-        private readonly Label _errorCountLabel;
-        private readonly ScrollView _logScroll;
-        private readonly VisualElement _logRows;
-        private readonly Label _emptyLabel;
-        private readonly Dictionary<int, (Texture2D? Icon, ConsoleSeverity Severity)> _iconCache = new();
-        private readonly List<ConsoleLogItem> _items = new();
-        private List<ConsoleLogItem> _filteredItems = new();
-        private Texture2D? _infoIcon;
-        private Texture2D? _warnIcon;
-        private Texture2D? _errorIcon;
-        private string _searchText = string.Empty;
-        private int _errorCount;
-        private int _warningCount;
-        private int _logCount;
-        private int _lastLogCount = -1;
-        private volatile bool _logsDirty = true;
-        private bool _disposed;
-        private VisualElement? _selectedRow;
+        /// <summary>Independent Console options stored per user in EditorPrefs.</summary>
+        private static class ConsoleOptions
+        {
+            private const string Prefix = "io.github.ykysnk.ui-toolkit-patches.console.";
+
+            internal static bool Collapse
+            {
+                get => EditorPrefs.GetBool(Prefix + "collapse", true);
+                set => EditorPrefs.SetBool(Prefix + "collapse", value);
+            }
+
+            internal static int MaxLines
+            {
+                get => Mathf.Clamp(EditorPrefs.GetInt(Prefix + "max-lines", 4), 1, 10);
+                set => EditorPrefs.SetInt(Prefix + "max-lines", Mathf.Clamp(value, 1, 10));
+            }
+
+            internal static bool ShowTimestamp
+            {
+                get => EditorPrefs.GetBool(Prefix + "show-timestamp", true);
+                set => EditorPrefs.SetBool(Prefix + "show-timestamp", value);
+            }
+
+            internal static bool StripCallstack
+            {
+                get => EditorPrefs.GetBool(Prefix + "strip-callstack", false);
+                set => EditorPrefs.SetBool(Prefix + "strip-callstack", value);
+            }
+
+            internal static bool Monospace
+            {
+                get => EditorPrefs.GetBool(Prefix + "monospace", false);
+                set => EditorPrefs.SetBool(Prefix + "monospace", value);
+            }
+
+            internal static bool ClearOnPlay
+            {
+                get => EditorPrefs.GetBool(Prefix + "clear-on-play", true);
+                set => EditorPrefs.SetBool(Prefix + "clear-on-play", value);
+            }
+
+            internal static bool ClearOnBuild
+            {
+                get => EditorPrefs.GetBool(Prefix + "clear-on-build", true);
+                set => EditorPrefs.SetBool(Prefix + "clear-on-build", value);
+            }
+
+            internal static bool ClearOnRecompile
+            {
+                get => EditorPrefs.GetBool(Prefix + "clear-on-recompile", true);
+                set => EditorPrefs.SetBool(Prefix + "clear-on-recompile", value);
+            }
+
+            internal static bool ErrorPause
+            {
+                get => EditorPrefs.GetBool(Prefix + "error-pause", false);
+                set => EditorPrefs.SetBool(Prefix + "error-pause", value);
+            }
+
+            internal static bool LogLevelLog
+            {
+                get => EditorPrefs.GetBool(Prefix + "log-level-log", true);
+                set => EditorPrefs.SetBool(Prefix + "log-level-log", value);
+            }
+
+            internal static bool LogLevelWarning
+            {
+                get => EditorPrefs.GetBool(Prefix + "log-level-warning", true);
+                set => EditorPrefs.SetBool(Prefix + "log-level-warning", value);
+            }
+
+            internal static bool LogLevelError
+            {
+                get => EditorPrefs.GetBool(Prefix + "log-level-error", true);
+                set => EditorPrefs.SetBool(Prefix + "log-level-error", value);
+            }
+
+            internal static float DetailHeight
+            {
+                get => Mathf.Clamp(EditorPrefs.GetFloat(Prefix + "detail-height", 96f), 48f, 360f);
+                set => EditorPrefs.SetFloat(Prefix + "detail-height", Mathf.Clamp(value, 48f, 360f));
+            }
+        }
 
         private enum ConsoleSeverity
         {
@@ -154,27 +214,91 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public int Count = 1;
             public int Mode;
             public int RawMode;
+            public int GlobalLineIndex;
             public int InstanceId;
             public Object? Context;
             public string Formatted = string.Empty;
+            public List<string> Lines = new();
             public string SearchText = string.Empty;
             public string File = string.Empty;
             public int Line;
             public int Column;
             public Texture2D? Icon;
             public ConsoleSeverity Severity;
-            public bool IsCompilerOrImport;
-            public List<ConsoleLogLine>? ParsedLines;
         }
 
-        private sealed class ConsoleLogLine
+        private readonly struct DetailLink
         {
-            public string Text = string.Empty;
-            public string RichText = string.Empty;
-            public string? OpenPath;
-            public int Line;
-            public int Column;
+            internal readonly string Path;
+            internal readonly int Line;
+            internal readonly int Column;
+
+            internal DetailLink(string path, int line, int column)
+            {
+                Path = path;
+                Line = line;
+                Column = column;
+            }
         }
+
+        private readonly EditorWindow _window;
+        private readonly VisualElement _overlay;
+        private readonly VisualElement _body;
+        private readonly Button _clearButton;
+        private readonly Button _clearMenuButton;
+        private readonly Button _collapseButton;
+        private readonly Button _errorPauseButton;
+        private readonly Button _settingsButton;
+        private readonly VisualElement _editorDropdownHost;
+        private readonly Label _editorLabel;
+        private readonly TextField _searchField;
+        private readonly Button _searchClearButton;
+        private readonly Button _logCountButton;
+        private readonly Button _warningCountButton;
+        private readonly Button _errorCountButton;
+        private readonly Image _logCountIcon;
+        private readonly Image _warningCountIcon;
+        private readonly Image _errorCountIcon;
+        private readonly Label _logCountLabel;
+        private readonly Label _warningCountLabel;
+        private readonly Label _errorCountLabel;
+        private readonly ScrollView _logScroll;
+        private readonly VisualElement _logRows;
+        private readonly Label _emptyLabel;
+        private readonly VisualElement _detailSplitter;
+        private readonly ScrollView _detailScroll;
+        private readonly VisualElement _detailContent;
+        private readonly IMGUIContainer _cursorOverlay;
+        private readonly Dictionary<int, (Texture2D? Icon, ConsoleSeverity Severity)> _iconCache = new();
+        private readonly List<ConsoleLogItem> _items = new();
+        private readonly List<DetailLink> _detailLinks = new();
+        private List<ConsoleLogItem> _filteredItems = new();
+        private Texture2D? _infoIcon;
+        private Texture2D? _warnIcon;
+        private Texture2D? _errorIcon;
+        private string _searchText = string.Empty;
+        private int _errorCount;
+        private int _warningCount;
+        private int _logCount;
+        private int _lastLogCount = -1;
+        private volatile bool _logsDirty = true;
+        private bool _disposed;
+        private ConsoleLogItem? _selectedItem;
+        private VisualElement? _selectedRow;
+        private int _selectedGlobalLineIndex = -1;
+        private object? _consoleAttachState;
+        private bool _attachStateResolved;
+        private float _detailHeight;
+        private bool _resizingDetail;
+        private bool _detailHovered;
+        private float _detailDragStartY;
+        private float _detailDragStartHeight;
+        private int _originalConsoleFlags = -1;
+        private bool? _originalErrorPause;
+        private GenericMenu? _pendingMenu;
+        private int _pendingMenuRepaints;
+        private Font? _monospaceFont;
+        private bool _monospaceFontResolved;
 
         private ConsoleRewriteView(EditorWindow window)
         {
@@ -189,6 +313,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var root = _overlay;
             root.UILocalize(false);
 
+            try
+            {
+                if (GetConsoleFlags != null) _originalConsoleFlags = GetConsoleFlags();
+            }
+            catch (Exception)
+            {
+                _originalConsoleFlags = -1;
+            }
+
+            try
+            {
+                if (GetConsoleErrorPause != null) _originalErrorPause = GetConsoleErrorPause();
+            }
+            catch (Exception)
+            {
+                _originalErrorPause = null;
+            }
+
             _clearButton = root.Q<Button>("clearButton")!;
             _clearButton.tooltip = "label.console.clear_tooltip".S();
             _clearButton.clicked += ClearLogs;
@@ -202,10 +344,26 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _errorPauseButton = root.Q<Button>("errorPauseButton")!;
             _errorPauseButton.tooltip = "label.console.error_pause_tooltip".S();
             _errorPauseButton.clicked += ToggleErrorPause;
-            _editorButton = root.Q<Button>("editorButton")!;
-            _editorButton.text = L10n.Tr("Editor") + " \u25BE";
-            _editorButton.tooltip = "label.console.editor_tooltip".S();
-            _editorButton.clicked += ShowEditorMenu;
+
+            _editorDropdownHost = root.Q<VisualElement>("editorDropdown")!;
+            var editorDropdownContainer = new IMGUIContainer(DrawEditorDropdown)
+            {
+                name = "utkp-console-editor-dropdown",
+                pickingMode = PickingMode.Position
+            };
+            editorDropdownContainer.AddToClassList("utkp-console-editor-container");
+            _editorDropdownHost.Add(editorDropdownContainer);
+            _editorLabel = new Label(L10n.Tr("Editor"))
+            {
+                pickingMode = PickingMode.Ignore
+            };
+            _editorLabel.AddToClassList("utkp-console-editor-label");
+            _editorDropdownHost.Add(_editorLabel);
+
+            _settingsButton = root.Q<Button>("settingsButton")!;
+            _settingsButton.text = L10n.Tr("Settings") + " \u25BE";
+            _settingsButton.tooltip = "label.console.settings_tooltip".S();
+            _settingsButton.clicked += ShowSettingsMenu;
 
             var searchIcon = root.Q<Image>("searchIcon")!;
             searchIcon.image = EditorGUIUtility.IconContent("Search Icon").image;
@@ -255,9 +413,35 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _warningCountButton.clicked += () => ToggleLogLevel(LogLevelWarningFlag);
             _errorCountButton.clicked += () => ToggleLogLevel(LogLevelErrorFlag);
 
+            _body = root.Q<VisualElement>("body")!;
             _emptyLabel = root.Q<Label>("emptyLabel")!;
             _logScroll = root.Q<ScrollView>("logScroll")!;
             _logRows = root.Q<VisualElement>("logRows")!;
+            _logScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            _logScroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
+            _logScroll.contentContainer.style.width = Length.Percent(100);
+            _logRows.style.width = Length.Percent(100);
+            _detailSplitter = root.Q<VisualElement>("detailSplitter")!;
+            _detailScroll = root.Q<ScrollView>("detailScroll")!;
+            _detailContent = root.Q<VisualElement>("detailContent")!;
+            _detailScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            _detailScroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
+            _detailScroll.contentContainer.style.width = Length.Percent(100);
+            _detailContent.style.width = Length.Percent(100);
+            _detailHeight = ConsoleOptions.DetailHeight;
+            _detailScroll.style.height = _detailHeight;
+
+            _cursorOverlay = new IMGUIContainer(DrawDetailSplitterCursor)
+            {
+                name = "utkp-console-detail-cursor", pickingMode = PickingMode.Ignore
+            };
+            _cursorOverlay.AddToClassList("utkp-console-cursor-overlay");
+            _overlay.Add(_cursorOverlay);
+            _overlay.RegisterCallback<PointerDownEvent>(OnOverlayPointerDownForDetail, TrickleDown.TrickleDown);
+            _overlay.RegisterCallback<PointerMoveEvent>(OnOverlayPointerMoveForDetail, TrickleDown.TrickleDown);
+            _overlay.RegisterCallback<PointerLeaveEvent>(OnOverlayPointerLeaveForDetail);
+            _overlay.RegisterCallback<PointerUpEvent>(OnOverlayPointerUpForDetail);
+            _overlay.RegisterCallback<PointerCancelEvent>(OnOverlayPointerCancelForDetail);
 
             var windowRoot = _window.rootVisualElement;
             for (var i = windowRoot.childCount - 1; i >= 0; i--)
@@ -271,6 +455,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.schedule.Execute(PollLogs).Every(150);
             Application.logMessageReceived += OnLogMessageReceived;
             Application.logMessageReceivedThreaded += OnLogMessageReceivedThreaded;
+            ApplyAllOptionsToNativeFlags();
             ReloadLogs();
         }
 
@@ -345,6 +530,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return (rawMode & (64 | 2048 | 4096)) != 0;
         }
 
+        private static List<string> SplitLines(string text)
+        {
+            var result = new List<string>();
+            if (string.IsNullOrEmpty(text)) return result;
+            var raw = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            var end = raw.Length;
+            while (end > 0 && raw[end - 1].Length == 0) end--;
+            for (var i = 0; i < end; i++) result.Add(raw[i]);
+            if (result.Count == 0) result.Add(string.Empty);
+            return result;
+        }
+
         private static string BuildSearchText(string formatted, string file)
         {
             return (formatted + "\n" + file).ToLowerInvariant();
@@ -368,6 +565,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _disposed = true;
             Application.logMessageReceived -= OnLogMessageReceived;
             Application.logMessageReceivedThreaded -= OnLogMessageReceivedThreaded;
+            try
+            {
+                if (_originalErrorPause.HasValue && SetConsoleErrorPause != null)
+                    SetConsoleErrorPause(_originalErrorPause.Value);
+                if (_originalConsoleFlags >= 0 && SetConsoleFlags != null)
+                    SetConsoleFlags(_originalConsoleFlags);
+            }
+            catch (Exception)
+            {
+                // Restoring native Console flags is best-effort.
+            }
+
             if (Views.TryGetValue(_window, out var view) && ReferenceEquals(view, this)) Views.Remove(_window);
             if (removeOverlay)
             {
@@ -392,6 +601,51 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _logsDirty = true;
         }
 
+        private void SetNativeFlag(int flag, bool value)
+        {
+            try
+            {
+                SetConsoleFlag?.Invoke(flag, value);
+            }
+            catch (Exception)
+            {
+                // Ignore native flag failures.
+            }
+        }
+
+        private void ApplyAllOptionsToNativeFlags()
+        {
+            SetNativeFlag(CollapseFlag, ConsoleOptions.Collapse);
+            SetNativeFlag(ClearOnPlayFlag, ConsoleOptions.ClearOnPlay);
+            SetNativeFlag(ClearOnBuildFlag, ConsoleOptions.ClearOnBuild);
+            SetNativeFlag(ClearOnRecompileFlag, ConsoleOptions.ClearOnRecompile);
+            SetNativeFlag(LogLevelLogFlag, ConsoleOptions.LogLevelLog);
+            SetNativeFlag(LogLevelWarningFlag, ConsoleOptions.LogLevelWarning);
+            SetNativeFlag(LogLevelErrorFlag, ConsoleOptions.LogLevelError);
+            SetNativeFlag(ShowTimestampFlag, ConsoleOptions.ShowTimestamp);
+            SetNativeFlag(StripLoggingCallstackFlag, ConsoleOptions.StripCallstack);
+            SetNativeFlag(UseMonospaceFontFlag, ConsoleOptions.Monospace);
+            try
+            {
+                SetConsoleErrorPause?.Invoke(ConsoleOptions.ErrorPause);
+            }
+            catch (Exception)
+            {
+                // Ignore unavailable error pause state.
+            }
+        }
+
+        private void ApplyDataOptionsToNativeFlags()
+        {
+            SetNativeFlag(CollapseFlag, ConsoleOptions.Collapse);
+            SetNativeFlag(LogLevelLogFlag, ConsoleOptions.LogLevelLog);
+            SetNativeFlag(LogLevelWarningFlag, ConsoleOptions.LogLevelWarning);
+            SetNativeFlag(LogLevelErrorFlag, ConsoleOptions.LogLevelError);
+            SetNativeFlag(ShowTimestampFlag, ConsoleOptions.ShowTimestamp);
+            SetNativeFlag(StripLoggingCallstackFlag, ConsoleOptions.StripCallstack);
+            SetNativeFlag(UseMonospaceFontFlag, ConsoleOptions.Monospace);
+        }
+
         private void PollLogs()
         {
             if (_disposed || LogEntriesType == null) return;
@@ -413,6 +667,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed || LogEntriesType == null || LogEntryType == null) return;
             _logsDirty = false;
+            ApplyDataOptionsToNativeFlags();
             var items = new List<ConsoleLogItem>();
             var errorCount = 0;
             var warningCount = 0;
@@ -444,6 +699,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         entryAccess.Field("column").TryGet<int>(out var column);
                         entryAccess.Field("mode").TryGet<int>(out var rawMode);
                         entryAccess.Field("instanceID").TryGet<int>(out var instanceId);
+                        entryAccess.Field("globalLineIndex").TryGet<int>(out var globalLineIndex);
                         message ??= string.Empty;
                         file ??= string.Empty;
 
@@ -498,16 +754,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                             Count = entryCount,
                             Mode = mode,
                             RawMode = rawMode,
+                            GlobalLineIndex = globalLineIndex,
                             InstanceId = instanceId,
                             Context = context,
                             Formatted = formatted,
+                            Lines = SplitLines(formatted),
                             SearchText = BuildSearchText(formatted, file),
                             File = file,
                             Line = line,
                             Column = column,
                             Icon = resolved.Icon,
-                            Severity = resolved.Severity,
-                            IsCompilerOrImport = compilerOrImport
+                            Severity = resolved.Severity
                         });
                     }
                 }
@@ -561,6 +818,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _errorCount = errorCount;
             _warningCount = warningCount;
             _logCount = logCount;
+            if (_selectedGlobalLineIndex >= 0)
+            {
+                _selectedItem = null;
+                _selectedRow = null;
+                foreach (var item in _items)
+                {
+                    if (item.GlobalLineIndex != _selectedGlobalLineIndex) continue;
+                    _selectedItem = item;
+                    break;
+                }
+
+                if (_selectedItem == null) _selectedGlobalLineIndex = -1;
+            }
+            else
+            {
+                _selectedItem = null;
+                _selectedRow = null;
+            }
+
             UpdateToolbarStates();
             ApplyFilter();
         }
@@ -638,37 +914,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             button.Add(icon);
         }
 
-        private int CurrentFlags()
-        {
-            try
-            {
-                if (GetConsoleFlags != null) return GetConsoleFlags();
-            }
-            catch (Exception)
-            {
-                // Use conservative defaults below.
-            }
-
-            return CollapseFlag | LogLevelLogFlag | LogLevelWarningFlag | LogLevelErrorFlag;
-        }
-
-        private void SetFlag(int flag, bool value)
-        {
-            try
-            {
-                SetConsoleFlag?.Invoke(flag, value);
-            }
-            catch (Exception exception)
-            {
-                Utils.LogWarning(nameof(ConsoleRewriteView), "Failed to update Console flag: " + exception.Message);
-            }
-
-            _logsDirty = true;
-            ReloadLogs();
-            UpdateToolbarStates();
-            _window.Repaint();
-        }
-
         private void ClearLogs()
         {
             try
@@ -680,6 +925,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Utils.LogWarning(nameof(ConsoleRewriteView), "Failed to clear Console logs: " + exception.Message);
             }
 
+            _selectedItem = null;
+            _selectedRow = null;
+            _selectedGlobalLineIndex = -1;
             _logsDirty = true;
             ReloadLogs();
             _window.Repaint();
@@ -687,21 +935,23 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ToggleCollapse()
         {
-            SetFlag(CollapseFlag, (CurrentFlags() & CollapseFlag) == 0);
+            ConsoleOptions.Collapse = !ConsoleOptions.Collapse;
+            SetNativeFlag(CollapseFlag, ConsoleOptions.Collapse);
+            ReloadLogs();
+            UpdateToolbarStates();
+            _window.Repaint();
         }
 
         private void ToggleErrorPause()
         {
-            var enabled = false;
+            ConsoleOptions.ErrorPause = !ConsoleOptions.ErrorPause;
             try
             {
-                if (GetConsoleErrorPause != null) enabled = GetConsoleErrorPause();
-                else enabled = (CurrentFlags() & ErrorPauseFlag) != 0;
-                SetConsoleErrorPause?.Invoke(!enabled);
+                SetConsoleErrorPause?.Invoke(ConsoleOptions.ErrorPause);
             }
             catch (Exception)
             {
-                // Error pause can be unavailable outside play mode; keep the click harmless.
+                // Error pause can be unavailable outside play mode.
             }
 
             UpdateToolbarStates();
@@ -710,68 +960,174 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ToggleLogLevel(int flag)
         {
-            SetFlag(flag, (CurrentFlags() & flag) == 0);
+            switch (flag)
+            {
+                case LogLevelLogFlag:
+                    ConsoleOptions.LogLevelLog = !ConsoleOptions.LogLevelLog;
+                    SetNativeFlag(LogLevelLogFlag, ConsoleOptions.LogLevelLog);
+                    break;
+                case LogLevelWarningFlag:
+                    ConsoleOptions.LogLevelWarning = !ConsoleOptions.LogLevelWarning;
+                    SetNativeFlag(LogLevelWarningFlag, ConsoleOptions.LogLevelWarning);
+                    break;
+                case LogLevelErrorFlag:
+                    ConsoleOptions.LogLevelError = !ConsoleOptions.LogLevelError;
+                    SetNativeFlag(LogLevelErrorFlag, ConsoleOptions.LogLevelError);
+                    break;
+                default:
+                    return;
+            }
+
+            ReloadLogs();
+            UpdateToolbarStates();
+            _window.Repaint();
         }
 
         private void ShowClearMenu()
         {
-            var flags = CurrentFlags();
-            var menu = new GenericDropdownMenu();
-            menu.AddItem(L10n.Tr("Clear"), false, ClearLogs);
-            menu.AddItem(L10n.Tr("Clear on Play"), (flags & ClearOnPlayFlag) != 0,
-                () => SetFlag(ClearOnPlayFlag, (CurrentFlags() & ClearOnPlayFlag) == 0));
-            menu.AddItem(L10n.Tr("Clear on Build"), (flags & ClearOnBuildFlag) != 0,
-                () => SetFlag(ClearOnBuildFlag, (CurrentFlags() & ClearOnBuildFlag) == 0));
-            menu.AddItem(L10n.Tr("Clear on Recompile"), (flags & ClearOnRecompileFlag) != 0,
-                () => SetFlag(ClearOnRecompileFlag, (CurrentFlags() & ClearOnRecompileFlag) == 0));
-            var bounds = _clearMenuButton.worldBound;
-            menu.DropDown(bounds, _clearMenuButton, anchored: true);
+            var menu = new GenericMenu();
+            menu.AddItem(new GUIContent(L10n.Tr("Clear")), false, ClearLogs);
+            menu.AddItem(new GUIContent(L10n.Tr("Clear on Play")), ConsoleOptions.ClearOnPlay, () =>
+            {
+                ConsoleOptions.ClearOnPlay = !ConsoleOptions.ClearOnPlay;
+                SetNativeFlag(ClearOnPlayFlag, ConsoleOptions.ClearOnPlay);
+            });
+            menu.AddItem(new GUIContent(L10n.Tr("Clear on Build")), ConsoleOptions.ClearOnBuild, () =>
+            {
+                ConsoleOptions.ClearOnBuild = !ConsoleOptions.ClearOnBuild;
+                SetNativeFlag(ClearOnBuildFlag, ConsoleOptions.ClearOnBuild);
+            });
+            menu.AddItem(new GUIContent(L10n.Tr("Clear on Recompile")), ConsoleOptions.ClearOnRecompile, () =>
+            {
+                ConsoleOptions.ClearOnRecompile = !ConsoleOptions.ClearOnRecompile;
+                SetNativeFlag(ClearOnRecompileFlag, ConsoleOptions.ClearOnRecompile);
+            });
+            ShowNativeMenu(menu);
         }
 
-        private void ShowEditorMenu()
+        private void ShowSettingsMenu()
         {
-            if (ConsoleWindowType == null) return;
             var menu = new GenericMenu();
+            menu.AddItem(new GUIContent(L10n.Tr("Collapse")), ConsoleOptions.Collapse, () =>
+            {
+                ConsoleOptions.Collapse = !ConsoleOptions.Collapse;
+                SetNativeFlag(CollapseFlag, ConsoleOptions.Collapse);
+                ReloadLogs();
+                UpdateToolbarStates();
+                _window.Repaint();
+            });
+            menu.AddItem(new GUIContent(L10n.Tr("Show Timestamp")), ConsoleOptions.ShowTimestamp, () =>
+            {
+                ConsoleOptions.ShowTimestamp = !ConsoleOptions.ShowTimestamp;
+                SetNativeFlag(ShowTimestampFlag, ConsoleOptions.ShowTimestamp);
+                ReloadLogs();
+                UpdateToolbarStates();
+                _window.Repaint();
+            });
+            menu.AddItem(new GUIContent(L10n.Tr("Strip logging callstack")), ConsoleOptions.StripCallstack, () =>
+            {
+                ConsoleOptions.StripCallstack = !ConsoleOptions.StripCallstack;
+                SetNativeFlag(StripLoggingCallstackFlag, ConsoleOptions.StripCallstack);
+                ReloadLogs();
+                UpdateToolbarStates();
+                _window.Repaint();
+            });
+            menu.AddItem(new GUIContent(L10n.Tr("Use Monospace font")), ConsoleOptions.Monospace, () =>
+            {
+                ConsoleOptions.Monospace = !ConsoleOptions.Monospace;
+                SetNativeFlag(UseMonospaceFontFlag, ConsoleOptions.Monospace);
+                ApplyFilter();
+                _window.Repaint();
+            });
+            menu.AddSeparator(string.Empty);
+            for (var lineCount = 1; lineCount <= 10; lineCount++)
+            {
+                var captured = lineCount;
+                var label = L10n.Tr(captured == 1 ? "Log Entry/1 Line" : $"Log Entry/{captured} Lines");
+                menu.AddItem(new GUIContent(label), ConsoleOptions.MaxLines == captured, () =>
+                {
+                    ConsoleOptions.MaxLines = captured;
+                    ApplyFilter();
+                    _window.Repaint();
+                });
+            }
+
+            menu.AddSeparator(string.Empty);
             try
             {
                 Reflect.For(_window).Method("AddStackTraceLoggingMenu", menu).TryInvoke(out _);
             }
             catch (Exception)
             {
-                // The native menu is optional.
+                // Stack trace logging menu is optional.
             }
 
+            ShowNativeMenu(menu);
+        }
+
+        private void ShowNativeMenu(GenericMenu menu)
+        {
             if (menu.GetItemCount() == 0) return;
-            _overlay.schedule.Execute(() =>
+            _pendingMenu = menu;
+            _pendingMenuRepaints = 1;
+            _window.Repaint();
+        }
+
+        private void DrawEditorDropdown()
+        {
+            if (_disposed || PlayerConnectionGuiType == null || _window == null) return;
+            if (!_attachStateResolved)
             {
-                if (!_disposed) menu.ShowAsContext();
-            });
+                _attachStateResolved = true;
+                try
+                {
+                    if (Reflect.For(_window).Field("m_ConsoleAttachToPlayerState").TryGet<object>(out var state))
+                        _consoleAttachState = state;
+                }
+                catch (Exception)
+                {
+                    _consoleAttachState = null;
+                }
+            }
+
+            if (_consoleAttachState == null || _editorDropdownHost == null) return;
+            try
+            {
+                var stateAccess = Reflect.For(_consoleAttachState);
+                var display = stateAccess.Property("connectionDisplayName").TryGet<string>(out var name) && !string.IsNullOrEmpty(name)
+                    ? name
+                    : stateAccess.Property("connectionName").TryGet<string>(out var connectionName) && !string.IsNullOrEmpty(connectionName)
+                        ? connectionName
+                        : L10n.Tr("Editor");
+                if (_editorLabel != null && _editorLabel.text != display) _editorLabel.text = display;
+            }
+            catch (Exception)
+            {
+                // Keep the fallback Editor label.
+            }
+
+            var rect = new Rect(0f, 0f, _editorDropdownHost.contentRect.width, _editorDropdownHost.contentRect.height);
+            if (rect.width <= 0f || rect.height <= 0f) return;
+            try
+            {
+                Reflect.For(PlayerConnectionGuiType)
+                    .Method("ConnectionTargetSelectionDropdown", rect, _consoleAttachState, EditorStyles.toolbarDropDown)
+                    .TryInvoke(out _);
+            }
+            catch (Exception)
+            {
+                // Keep the toolbar usable without the native connection dropdown.
+            }
         }
 
         private void UpdateToolbarStates()
         {
             if (_disposed) return;
-            var flags = CurrentFlags();
-            var collapse = (flags & CollapseFlag) != 0;
-            _collapseButton.EnableInClassList("utkp-console-toggle--active", collapse);
-            var errorPause = false;
-            try
-            {
-                errorPause = GetConsoleErrorPause != null
-                    ? GetConsoleErrorPause()
-                    : (flags & ErrorPauseFlag) != 0;
-            }
-            catch (Exception)
-            {
-                errorPause = false;
-            }
-
-            _errorPauseButton.EnableInClassList("utkp-console-toggle--active", errorPause);
-            _logCountButton.EnableInClassList("utkp-console-count-button--off", (flags & LogLevelLogFlag) == 0);
-            _warningCountButton.EnableInClassList("utkp-console-count-button--off",
-                (flags & LogLevelWarningFlag) == 0);
-            _errorCountButton.EnableInClassList("utkp-console-count-button--off",
-                (flags & LogLevelErrorFlag) == 0);
+            _collapseButton.EnableInClassList("utkp-console-toggle--active", ConsoleOptions.Collapse);
+            _errorPauseButton.EnableInClassList("utkp-console-toggle--active", ConsoleOptions.ErrorPause);
+            _logCountButton.EnableInClassList("utkp-console-count-button--off", !ConsoleOptions.LogLevelLog);
+            _warningCountButton.EnableInClassList("utkp-console-count-button--off", !ConsoleOptions.LogLevelWarning);
+            _errorCountButton.EnableInClassList("utkp-console-count-button--off", !ConsoleOptions.LogLevelError);
             _logCountLabel.text = _logCount.ToString();
             _warningCountLabel.text = _warningCount.ToString();
             _errorCountLabel.text = _errorCount.ToString();
@@ -800,12 +1156,29 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             _filteredItems = filtered;
+            if (_selectedItem != null && !_filteredItems.Contains(_selectedItem))
+            {
+                _selectedItem = null;
+                _selectedRow = null;
+                _selectedGlobalLineIndex = -1;
+            }
+            else if (_selectedItem != null)
+            {
+                _selectedGlobalLineIndex = _selectedItem.GlobalLineIndex;
+            }
+
             _selectedRow = null;
             _logRows.Clear();
             foreach (var item in _filteredItems)
             {
                 var row = MakeLogRow();
                 BindLogRow(row, item);
+                if (_selectedItem != null && ReferenceEquals(item, _selectedItem))
+                {
+                    _selectedRow = row;
+                    row.AddToClassList("utkp-console-row--selected");
+                }
+
                 _logRows.Add(row);
             }
 
@@ -813,6 +1186,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _emptyLabel.text = string.IsNullOrWhiteSpace(_searchText)
                 ? "label.console.empty".S()
                 : "label.console.no_results".S();
+            RenderDetail(_selectedItem);
         }
 
         private VisualElement MakeLogRow()
@@ -821,16 +1195,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             row.AddToClassList("utkp-console-row");
             row.RegisterCallback<ClickEvent>(evt =>
             {
-                if (evt.button != 0) return;
-                if (evt.clickCount >= 2 && row.userData is ConsoleLogItem item)
+                if (evt.button != 0 || row.userData is not ConsoleLogItem item) return;
+                if (evt.clickCount >= 2)
                 {
-                    OpenPrimary(item);
+                    OpenEntryFile(item);
+                    evt.StopPropagation();
                     return;
                 }
 
-                if (_selectedRow != null) _selectedRow.RemoveFromClassList("utkp-console-row--selected");
-                _selectedRow = row;
-                _selectedRow.AddToClassList("utkp-console-row--selected");
+                SelectItem(item, row);
             });
             return row;
         }
@@ -852,38 +1225,102 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             content.AddToClassList("utkp-console-row-content");
             element.Add(content);
 
-            var lines = item.ParsedLines ??= ParseLines(item);
-            foreach (var line in lines)
+            var maxLines = ConsoleOptions.MaxLines;
+            var lineCount = Math.Min(maxLines, item.Lines.Count);
+            for (var i = 0; i < lineCount; i++)
             {
-                var label = new Label(line.RichText)
+                var text = item.Lines[i];
+                if (i == lineCount - 1 && item.Lines.Count > maxLines) text += " \u2026";
+                var label = new Label(text)
                 {
-                    pickingMode = line.OpenPath != null ? PickingMode.Position : PickingMode.Ignore,
+                    pickingMode = PickingMode.Ignore,
                     enableRichText = true
                 };
                 label.AddToClassList("utkp-console-line");
-                if (line.OpenPath != null)
+                ApplyMonospace(label);
+                content.Add(label);
+            }
+
+            if (ConsoleOptions.Collapse && item.Count > 0)
+            {
+                var countLabel = new Label(item.Count.ToString()) { pickingMode = PickingMode.Ignore };
+                countLabel.AddToClassList("utkp-console-count-badge");
+                element.Add(countLabel);
+            }
+        }
+
+        private void SelectItem(ConsoleLogItem item, VisualElement row)
+        {
+            if (_selectedRow != null) _selectedRow.RemoveFromClassList("utkp-console-row--selected");
+            _selectedItem = item;
+            _selectedRow = row;
+            _selectedGlobalLineIndex = item.GlobalLineIndex;
+            row.AddToClassList("utkp-console-row--selected");
+            RenderDetail(item);
+            if (item.Context != null) SelectAndPing(item.Context);
+        }
+
+        private void OpenEntryFile(ConsoleLogItem item)
+        {
+            if (!string.IsNullOrEmpty(item.File))
+            {
+                OpenFileAtLine(NormalizeOpenPath(item.File), item.Line, item.Column);
+                return;
+            }
+
+            foreach (var rawLine in item.Lines)
+            {
+                if (!TryFindFileReference(rawLine, out var path, out var lineNumber, out var column, out _, out _))
+                    continue;
+                OpenFileAtLine(NormalizeOpenPath(path), lineNumber, column);
+                return;
+            }
+        }
+
+        private void RenderDetail(ConsoleLogItem? item)
+        {
+            if (_detailContent == null) return;
+            _detailContent.Clear();
+            _detailLinks.Clear();
+            if (item == null) return;
+
+            foreach (var rawLine in item.Lines)
+            {
+                var lineText = rawLine;
+                var hasLink = false;
+                if (TryFindFileReference(rawLine, out var path, out var lineNumber, out var column, out var start,
+                        out var length))
                 {
-                    var openPath = line.OpenPath;
-                    var lineNumber = line.Line;
-                    var column = line.Column;
-                    label.AddToClassList("utkp-console-line--link");
-                    label.tooltip = openPath + ":" + lineNumber;
-                    label.RegisterCallback<ClickEvent>(evt =>
-                    {
-                        if (evt.button != 0) return;
-                        OpenFileAtLine(openPath, lineNumber, column);
-                        evt.StopPropagation();
-                    });
+                    var openPath = NormalizeOpenPath(path);
+                    var index = _detailLinks.Count;
+                    _detailLinks.Add(new DetailLink(openPath, lineNumber, column));
+                    var matched = rawLine.Substring(start, length);
+                    lineText = rawLine.Substring(0, start) + "<a href=\"" + index + "\"><color=#6CB6FF>" + matched +
+                               "</color></a>" + rawLine.Substring(start + length);
+                    hasLink = true;
                 }
 
-                content.Add(label);
+                lineText = InsertWrapOpportunities(lineText);
+                var label = new Label(lineText)
+                {
+                    pickingMode = hasLink ? PickingMode.Position : PickingMode.Ignore,
+                    enableRichText = true
+                };
+                label.AddToClassList("utkp-console-detail-line");
+                ApplyMonospace(label);
+                if (hasLink)
+                {
+                    label.RegisterCallback<PointerUpLinkTagEvent>(OnDetailLinkUp);
+                }
+
+                _detailContent.Add(label);
             }
 
             if (item.Context != null)
             {
                 var context = item.Context;
                 var contextButton = new Button();
-                contextButton.AddToClassList("utkp-console-context-button");
+                contextButton.AddToClassList("utkp-console-detail-context-button");
                 var contextIcon = EditorGUIUtility.ObjectContent(context, context.GetType()).image;
                 if (contextIcon != null)
                 {
@@ -905,63 +1342,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 contextButton.Add(objectLabel);
                 contextButton.tooltip = "label.console.select_object_tooltip".S();
                 contextButton.clicked += () => SelectAndPing(context);
-                content.Add(contextButton);
-            }
-
-            if ((CurrentFlags() & CollapseFlag) != 0 && item.Count > 0)
-            {
-                var countLabel = new Label(item.Count.ToString()) { pickingMode = PickingMode.Ignore };
-                countLabel.AddToClassList("utkp-console-count-badge");
-                element.Add(countLabel);
+                _detailContent.Add(contextButton);
             }
         }
 
-        private static List<ConsoleLogLine> ParseLines(ConsoleLogItem item)
+        private void OnDetailLinkUp(PointerUpLinkTagEvent evt)
         {
-            var result = new List<ConsoleLogLine>();
-            if (string.IsNullOrEmpty(item.Formatted)) return result;
-            var rawLines = item.Formatted.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
-            var start = 0;
-            var end = rawLines.Length;
-            while (start < end && string.IsNullOrWhiteSpace(rawLines[start])) start++;
-            while (end > start && string.IsNullOrWhiteSpace(rawLines[end - 1])) end--;
-            for (var i = start; i < end && result.Count < MaxDisplayedLines; i++)
-            {
-                var rawLine = rawLines[i];
-                if (string.IsNullOrEmpty(rawLine))
-                {
-                    result.Add(new ConsoleLogLine { Text = string.Empty, RichText = string.Empty });
-                    continue;
-                }
-
-                var line = new ConsoleLogLine { Text = rawLine, RichText = rawLine };
-                if (TryFindFileReference(rawLine, out var path, out var lineNumber, out var column, out var startIndex,
-                        out var length))
-                {
-                    var openPath = NormalizeOpenPath(path);
-                    line.OpenPath = openPath;
-                    line.Line = lineNumber;
-                    line.Column = column;
-                    if (startIndex >= 0 && length > 0 && startIndex + length <= rawLine.Length)
-                    {
-                        line.RichText = rawLine.Substring(0, startIndex) + "<color=#6CB6FF>" + rawLine.Substring(startIndex, length) +
-                                        "</color>" + rawLine.Substring(startIndex + length);
-                    }
-                }
-
-                result.Add(line);
-            }
-
-            if (end - start > MaxDisplayedLines)
-            {
-                result.Add(new ConsoleLogLine
-                {
-                    Text = "...",
-                    RichText = "<color=#999999>...</color>"
-                });
-            }
-
-            return result;
+            if (evt.button != 0) return;
+            if (!int.TryParse(evt.linkID, out var index) || index < 0 || index >= _detailLinks.Count) return;
+            var link = _detailLinks[index];
+            OpenFileAtLine(link.Path, link.Line, link.Column);
+            evt.StopPropagation();
         }
 
         private static bool TryFindFileReference(string line, out string path, out int lineNumber, out int column,
@@ -992,31 +1383,193 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return false;
         }
 
-        private void OpenPrimary(ConsoleLogItem item)
+        private static bool IsBreakAfter(char c)
         {
-            if (item.Context != null)
+            return c == '/' || c == '\\' || c == '.' || c == '_' || c == '(' || c == ')' || c == '[' || c == ']' ||
+                   c == ',' || c == ';' || c == ':' || c == '=' || c == '&' || c == '?';
+        }
+
+        private static string InsertWrapOpportunities(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            var builder = new StringBuilder(text.Length + 16);
+            var inTag = false;
+            for (var i = 0; i < text.Length; i++)
             {
-                var assetPath = AssetDatabase.GetAssetPath(item.Context);
-                if (!string.IsNullOrEmpty(assetPath) && !AssetDatabase.IsValidFolder(assetPath))
+                var c = text[i];
+                builder.Append(c);
+                if (inTag)
                 {
-                    AssetDatabase.OpenAsset(item.Context);
-                    return;
+                    if (c == '>') inTag = false;
+                    continue;
                 }
 
-                SelectAndPing(item.Context);
-                return;
+                if (c == '<')
+                {
+                    inTag = true;
+                    continue;
+                }
+
+                if (IsBreakAfter(c) && i + 1 < text.Length && text[i + 1] != '\u200B' && text[i + 1] != ' ')
+                    builder.Append('\u200B');
             }
 
-            var lines = item.ParsedLines ??= ParseLines(item);
-            foreach (var line in lines)
+            return builder.ToString();
+        }
+
+        private Font? GetMonospaceFont()
+        {
+            if (_monospaceFontResolved) return _monospaceFont;
+            _monospaceFontResolved = true;
+            try
             {
-                if (line.OpenPath == null) continue;
-                OpenFileAtLine(line.OpenPath, line.Line, line.Column);
+                if (ConsoleWindowType != null &&
+                    Reflect.For(ConsoleWindowType).Field("m_MonospaceFont").TryGet<Font>(out var nativeFont) &&
+                    nativeFont != null)
+                    _monospaceFont = nativeFont;
+                if (_monospaceFont == null)
+                    _monospaceFont = EditorGUIUtility.Load("Fonts/RobotoMono-Regular.ttf") as Font;
+                if (_monospaceFont == null)
+                    _monospaceFont = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Courier New" }, 11);
+            }
+            catch (Exception)
+            {
+                _monospaceFont = null;
+            }
+
+            return _monospaceFont;
+        }
+
+        private void ApplyMonospace(Label label)
+        {
+            if (!ConsoleOptions.Monospace) return;
+            var font = GetMonospaceFont();
+            if (font == null) return;
+            try
+            {
+                label.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(font));
+            }
+            catch (Exception)
+            {
+                // Ignore unsupported font definition on this editor version.
+            }
+        }
+
+        private bool IsOverDetailSplitter(Vector2 panelPosition)
+        {
+            if (_detailSplitter == null) return false;
+            var bounds = _detailSplitter.worldBound;
+            return panelPosition.x >= bounds.xMin && panelPosition.x <= bounds.xMax &&
+                   panelPosition.y >= bounds.yMin - 3f && panelPosition.y <= bounds.yMax + 3f;
+        }
+
+        private float ClampDetailHeight(float height)
+        {
+            var bodyHeight = _body != null ? _body.layout.height : 300f;
+            if (float.IsNaN(bodyHeight) || bodyHeight <= 0f) bodyHeight = 300f;
+            var max = Mathf.Max(48f, bodyHeight - 48f);
+            return Mathf.Clamp(height, 48f, max);
+        }
+
+        private void OnOverlayPointerDownForDetail(PointerDownEvent evt)
+        {
+            if (evt.button != 0 || _resizingDetail) return;
+            if (!IsOverDetailSplitter(evt.position)) return;
+            _resizingDetail = true;
+            _detailHovered = true;
+            _detailDragStartY = evt.position.y;
+            _detailDragStartHeight = _detailHeight;
+            try
+            {
+                _overlay.CapturePointer(evt.pointerId);
+            }
+            catch (Exception)
+            {
+                // Pointer capture is best-effort.
+            }
+
+            evt.StopPropagation();
+            _window.Repaint();
+        }
+
+        private void OnOverlayPointerMoveForDetail(PointerMoveEvent evt)
+        {
+            if (_disposed) return;
+            if (_resizingDetail)
+            {
+                var delta = evt.position.y - _detailDragStartY;
+                _detailHeight = ClampDetailHeight(_detailDragStartHeight - delta);
+                _detailScroll.style.height = _detailHeight;
+                _detailHovered = true;
+                _window.Repaint();
                 return;
             }
 
-            if (!string.IsNullOrEmpty(item.File))
-                OpenFileAtLine(NormalizeOpenPath(item.File), item.Line, item.Column);
+            var hovered = IsOverDetailSplitter(evt.position);
+            if (hovered == _detailHovered) return;
+            _detailHovered = hovered;
+            _window.Repaint();
+        }
+
+        private void OnOverlayPointerLeaveForDetail(PointerLeaveEvent evt)
+        {
+            if (_resizingDetail || !_detailHovered) return;
+            _detailHovered = false;
+            _window.Repaint();
+        }
+
+        private void OnOverlayPointerUpForDetail(PointerUpEvent evt)
+        {
+            EndDetailResize(evt.pointerId);
+        }
+
+        private void OnOverlayPointerCancelForDetail(PointerCancelEvent evt)
+        {
+            EndDetailResize(evt.pointerId);
+        }
+
+        private void EndDetailResize(int pointerId)
+        {
+            if (!_resizingDetail) return;
+            _resizingDetail = false;
+            try
+            {
+                if (_overlay.HasPointerCapture(pointerId)) _overlay.ReleasePointer(pointerId);
+            }
+            catch (Exception)
+            {
+                // Pointer capture may already be released.
+            }
+
+            ConsoleOptions.DetailHeight = _detailHeight;
+            _window.Repaint();
+        }
+
+        private void DrawDetailSplitterCursor()
+        {
+            if (_disposed || _detailSplitter == null || _overlay == null) return;
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            if (_pendingMenu != null)
+            {
+                if (_pendingMenuRepaints > 0)
+                {
+                    _pendingMenuRepaints--;
+                    _window.Repaint();
+                }
+                else
+                {
+                    var menu = _pendingMenu;
+                    _pendingMenu = null;
+                    menu.ShowAsContext();
+                    return;
+                }
+            }
+
+            var splitterBounds = _detailSplitter.worldBound;
+            var overlayBounds = _overlay.worldBound;
+            var rect = new Rect(splitterBounds.xMin - overlayBounds.xMin, splitterBounds.yMin - overlayBounds.yMin - 3f,
+                splitterBounds.width, splitterBounds.height + 6f);
+            EditorGUIUtility.AddCursorRect(rect, MouseCursor.ResizeVertical);
         }
 
         private static void OpenFileAtLine(string path, int line, int column)
