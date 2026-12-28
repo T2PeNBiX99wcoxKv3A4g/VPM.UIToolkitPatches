@@ -303,17 +303,11 @@ msgstr "标签：{0}"
 msgid "label.unitypackage.button_tooltip"
 msgstr "Unitypackage 高亮"
 
-msgid "label.preferences.section.console"
-msgstr "控制台"
-
 msgid "label.preferences.rewrite_console"
 msgstr "重写 Console 窗口"
 
 msgid "label.preferences.rewrite_console:tooltip"
 msgstr "使用 UI Toolkit 视图替换 Unity 原生 Console 窗口，合并重复日志、让文件路径可点击，并可从带对象上下文的日志跳转到对象。"
-
-msgid "label.console.clear"
-msgstr "清除"
 
 msgid "label.console.clear_tooltip"
 msgstr "清除所有 Console 日志"
@@ -321,20 +315,11 @@ msgstr "清除所有 Console 日志"
 msgid "label.console.clear_menu_tooltip"
 msgstr "清除选项"
 
-msgid "label.console.collapse"
-msgstr "合并"
-
 msgid "label.console.collapse_tooltip"
 msgstr "合并重复日志"
 
-msgid "label.console.error_pause"
-msgstr "错误暂停"
-
 msgid "label.console.error_pause_tooltip"
 msgstr "发生错误时暂停播放模式"
-
-msgid "label.console.editor"
-msgstr "编辑器"
 
 msgid "label.console.editor_tooltip"
 msgstr "编辑器的堆栈跟踪日志设置"
@@ -354,15 +339,6 @@ msgstr "切换警告日志"
 msgid "label.console.error_filter_tooltip"
 msgstr "切换错误日志"
 
-msgid "label.console.clear_on_play"
-msgstr "运行时清除"
-
-msgid "label.console.clear_on_build"
-msgstr "构建时清除"
-
-msgid "label.console.clear_on_recompile"
-msgstr "重新编译时清除"
-
 msgid "label.console.empty"
 msgstr "Console 为空。"
 
@@ -371,3 +347,18 @@ msgstr "没有符合搜索的日志。"
 
 msgid "label.console.select_object_tooltip"
 msgstr "选择并定位此对象"
+
+msgid "unity:console.clear"
+msgstr "Clear"
+
+msgid "unity:console.collapse"
+msgstr "Collapse"
+
+msgid "unity:console.error_pause"
+msgstr "Error Pause"
+
+msgid "unity:console.editor"
+msgstr "Editor"
+
+msgid "unity:preferences.console"
+msgstr "Console"

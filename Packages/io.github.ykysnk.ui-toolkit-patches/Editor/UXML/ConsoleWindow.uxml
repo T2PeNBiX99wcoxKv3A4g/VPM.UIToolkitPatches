@@ -3,12 +3,12 @@
     <ui:VisualElement name="utkp-console-rewrite" class="utkp-console-root">
         <ui:VisualElement name="toolbar" class="utkp-console-toolbar">
             <ui:VisualElement class="utkp-console-clear-group">
-                <ui:Button name="clearButton" text="label.console.clear" class="utkp-console-button utkp-console-clear-button"/>
+                <ui:Button name="clearButton" text="unity:console.clear" class="utkp-console-button utkp-console-clear-button"/>
                 <ui:Button name="clearMenuButton" class="utkp-console-arrow-button"/>
             </ui:VisualElement>
-            <ui:Button name="collapseButton" text="label.console.collapse" class="utkp-console-toggle"/>
-            <ui:Button name="errorPauseButton" text="label.console.error_pause" class="utkp-console-toggle"/>
-            <ui:Button name="editorButton" text="label.console.editor" class="utkp-console-button utkp-console-editor-button"/>
+            <ui:Button name="collapseButton" text="unity:console.collapse" class="utkp-console-toggle"/>
+            <ui:Button name="errorPauseButton" text="unity:console.error_pause" class="utkp-console-toggle"/>
+            <ui:Button name="editorButton" text="unity:console.editor" class="utkp-console-button utkp-console-editor-button"/>
             <ui:VisualElement class="utkp-console-toolbar-spacer"/>
             <ui:VisualElement class="utkp-console-search-box">
                 <ui:Image name="searchIcon" class="utkp-console-search-icon"/>

@@ -492,11 +492,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.preferences.section.console
-    translate: "Console"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_console
     translate: "重寫 Console 視窗"
     tooltip: 
@@ -504,11 +499,6 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_console:tooltip
     translate: "以 UI Toolkit 檢視取代 Unity 原生 Console 視窗，合併重複日誌、讓檔案路徑可點擊，並可從帶有物件內容的日誌跳轉到物件。"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.console.clear
-    translate: "清除"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -522,28 +512,13 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.console.collapse
-    translate: "合併"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.console.collapse_tooltip
     translate: "合併重複日誌"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.console.error_pause
-    translate: "錯誤暫停"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.console.error_pause_tooltip
     translate: "發生錯誤時暫停播放模式"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.console.editor
-    translate: "編輯器"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -577,21 +552,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.console.clear_on_play
-    translate: "執行時清除"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.console.clear_on_build
-    translate: "建置時清除"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.console.clear_on_recompile
-    translate: "重新編譯時清除"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.console.empty
     translate: "Console 是空的。"
     tooltip: 
@@ -604,6 +564,31 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.console.select_object_tooltip
     translate: "選取並標示此物件"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.clear
+    translate: "Clear"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.collapse
+    translate: "Collapse"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.error_pause
+    translate: "Error Pause"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.editor
+    translate: "Editor"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:preferences.console
+    translate: "Console"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

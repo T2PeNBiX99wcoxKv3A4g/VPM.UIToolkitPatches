@@ -492,11 +492,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.preferences.section.console
-    translate: "コンソール"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_console
     translate: "Console ウィンドウを書き換え"
     tooltip: 
@@ -504,11 +499,6 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_console:tooltip
     translate: "Unity 標準の Console ウィンドウを UI Toolkit ビューに置き換え、重複ログの結合、ファイルパスのクリック、オブジェクトコンテキスト付きログからのオブジェクトへのジャンプに対応します。"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.console.clear
-    translate: "クリア"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -522,28 +512,13 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.console.collapse
-    translate: "折りたたむ"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.console.collapse_tooltip
     translate: "重複したログをまとめる"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.console.error_pause
-    translate: "エラーで一時停止"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.console.error_pause_tooltip
     translate: "エラー時に再生モードを一時停止"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.console.editor
-    translate: "エディター"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -577,21 +552,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.console.clear_on_play
-    translate: "再生時にクリア"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.console.clear_on_build
-    translate: "ビルド時にクリア"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.console.clear_on_recompile
-    translate: "再コンパイル時にクリア"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.console.empty
     translate: "Console は空です。"
     tooltip: 
@@ -604,6 +564,31 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.console.select_object_tooltip
     translate: "このオブジェクトを選択してパルス表示"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.clear
+    translate: "Clear"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.collapse
+    translate: "Collapse"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.error_pause
+    translate: "Error Pause"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:console.editor
+    translate: "Editor"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: unity:preferences.console
+    translate: "Console"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

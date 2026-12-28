@@ -303,17 +303,11 @@ msgstr "タグ: {0}"
 msgid "label.unitypackage.button_tooltip"
 msgstr "Unitypackage のハイライト"
 
-msgid "label.preferences.section.console"
-msgstr "コンソール"
-
 msgid "label.preferences.rewrite_console"
 msgstr "Console ウィンドウを書き換え"
 
 msgid "label.preferences.rewrite_console:tooltip"
 msgstr "Unity 標準の Console ウィンドウを UI Toolkit ビューに置き換え、重複ログの結合、ファイルパスのクリック、オブジェクトコンテキスト付きログからのオブジェクトへのジャンプに対応します。"
-
-msgid "label.console.clear"
-msgstr "クリア"
 
 msgid "label.console.clear_tooltip"
 msgstr "Console のログをすべてクリア"
@@ -321,20 +315,11 @@ msgstr "Console のログをすべてクリア"
 msgid "label.console.clear_menu_tooltip"
 msgstr "クリアオプション"
 
-msgid "label.console.collapse"
-msgstr "折りたたむ"
-
 msgid "label.console.collapse_tooltip"
 msgstr "重複したログをまとめる"
 
-msgid "label.console.error_pause"
-msgstr "エラーで一時停止"
-
 msgid "label.console.error_pause_tooltip"
 msgstr "エラー時に再生モードを一時停止"
-
-msgid "label.console.editor"
-msgstr "エディター"
 
 msgid "label.console.editor_tooltip"
 msgstr "エディターのスタックトレースログ設定"
@@ -354,15 +339,6 @@ msgstr "警告の表示を切り替え"
 msgid "label.console.error_filter_tooltip"
 msgstr "エラーの表示を切り替え"
 
-msgid "label.console.clear_on_play"
-msgstr "再生時にクリア"
-
-msgid "label.console.clear_on_build"
-msgstr "ビルド時にクリア"
-
-msgid "label.console.clear_on_recompile"
-msgstr "再コンパイル時にクリア"
-
 msgid "label.console.empty"
 msgstr "Console は空です。"
 
@@ -371,3 +347,18 @@ msgstr "検索に一致するログはありません。"
 
 msgid "label.console.select_object_tooltip"
 msgstr "このオブジェクトを選択してパルス表示"
+
+msgid "unity:console.clear"
+msgstr "Clear"
+
+msgid "unity:console.collapse"
+msgstr "Collapse"
+
+msgid "unity:console.error_pause"
+msgstr "Error Pause"
+
+msgid "unity:console.editor"
+msgstr "Editor"
+
+msgid "unity:preferences.console"
+msgstr "Console"

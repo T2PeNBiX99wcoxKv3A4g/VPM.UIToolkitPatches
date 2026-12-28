@@ -203,7 +203,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _errorPauseButton.tooltip = "label.console.error_pause_tooltip".S();
             _errorPauseButton.clicked += ToggleErrorPause;
             _editorButton = root.Q<Button>("editorButton")!;
-            _editorButton.text = "label.console.editor".S() + " \u25BE";
+            _editorButton.text = L10n.Tr("Editor") + " \u25BE";
             _editorButton.tooltip = "label.console.editor_tooltip".S();
             _editorButton.clicked += ShowEditorMenu;
 
@@ -717,12 +717,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var flags = CurrentFlags();
             var menu = new GenericDropdownMenu();
-            menu.AddItem("label.console.clear".S(), false, ClearLogs);
-            menu.AddItem("label.console.clear_on_play".S(), (flags & ClearOnPlayFlag) != 0,
+            menu.AddItem(L10n.Tr("Clear"), false, ClearLogs);
+            menu.AddItem(L10n.Tr("Clear on Play"), (flags & ClearOnPlayFlag) != 0,
                 () => SetFlag(ClearOnPlayFlag, (CurrentFlags() & ClearOnPlayFlag) == 0));
-            menu.AddItem("label.console.clear_on_build".S(), (flags & ClearOnBuildFlag) != 0,
+            menu.AddItem(L10n.Tr("Clear on Build"), (flags & ClearOnBuildFlag) != 0,
                 () => SetFlag(ClearOnBuildFlag, (CurrentFlags() & ClearOnBuildFlag) == 0));
-            menu.AddItem("label.console.clear_on_recompile".S(), (flags & ClearOnRecompileFlag) != 0,
+            menu.AddItem(L10n.Tr("Clear on Recompile"), (flags & ClearOnRecompileFlag) != 0,
                 () => SetFlag(ClearOnRecompileFlag, (CurrentFlags() & ClearOnRecompileFlag) == 0));
             var bounds = _clearMenuButton.worldBound;
             menu.DropDown(bounds, _clearMenuButton, anchored: true);
