@@ -574,13 +574,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.RegisterCallback<PointerMoveEvent>(UpdateDrag);
             _overlay.RegisterCallback<PointerUpEvent>(OnOverlayPointerUp);
             _overlay.RegisterCallback<PointerCancelEvent>(OnOverlayPointerCancel);
-            _overlay.RegisterCallback<DragEnterEvent>(OnOverlayDragEnter);
-            _overlay.RegisterCallback<DragLeaveEvent>(OnOverlayDragLeave);
-            _overlay.RegisterCallback<DragUpdatedEvent>(OnOverlayDragUpdated);
-            _overlay.RegisterCallback<DragPerformEvent>(OnOverlayDragPerform);
-            _overlay.RegisterCallback<DragExitedEvent>(OnOverlayDragExited);
             _overlay.focusable = true;
             _window.rootVisualElement.RegisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
+            RegisterRootDragCallbacks();
             _overlay.schedule.Execute(CaptureTreeExpansion).Every(250);
             _overlay.schedule.Execute(CaptureAssetTreeExpansion).Every(250);
             _overlay.schedule.Execute(SyncNativeDragState).Every(100);
@@ -732,6 +728,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _pendingContextMenu = null;
             _disposed = true;
             _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
+            UnregisterRootDragCallbacks();
             if (_treeLineRefreshQueued)
             {
                 _treeLineRefreshQueued = false;
@@ -754,6 +751,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _disposed = true;
             CancelInlineRename();
             _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
+            UnregisterRootDragCallbacks();
             _searchSchedule?.Pause();
             _searchSchedule = null;
             _previewSchedule?.Pause();
@@ -3236,6 +3234,28 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _importDragGhostLabel = null;
         }
 
+        private void RegisterRootDragCallbacks()
+        {
+            var root = _window.rootVisualElement;
+            root.RegisterCallback<DragEnterEvent>(OnOverlayDragEnter, TrickleDown.TrickleDown);
+            root.RegisterCallback<DragLeaveEvent>(OnOverlayDragLeave, TrickleDown.TrickleDown);
+            root.RegisterCallback<DragUpdatedEvent>(OnOverlayDragUpdated, TrickleDown.TrickleDown);
+            root.RegisterCallback<DragPerformEvent>(OnOverlayDragPerform, TrickleDown.TrickleDown);
+            root.RegisterCallback<DragExitedEvent>(OnOverlayDragExited, TrickleDown.TrickleDown);
+        }
+
+        private void UnregisterRootDragCallbacks()
+        {
+            if (_window == null) return;
+            var root = _window.rootVisualElement;
+            if (root == null) return;
+            root.UnregisterCallback<DragEnterEvent>(OnOverlayDragEnter, TrickleDown.TrickleDown);
+            root.UnregisterCallback<DragLeaveEvent>(OnOverlayDragLeave, TrickleDown.TrickleDown);
+            root.UnregisterCallback<DragUpdatedEvent>(OnOverlayDragUpdated, TrickleDown.TrickleDown);
+            root.UnregisterCallback<DragPerformEvent>(OnOverlayDragPerform, TrickleDown.TrickleDown);
+            root.UnregisterCallback<DragExitedEvent>(OnOverlayDragExited, TrickleDown.TrickleDown);
+        }
+
         private void OnOverlayDragEnter(DragEnterEvent evt)
         {
             if (_disposed) return;
@@ -3248,8 +3268,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (!TryGetExternalImportPaths(out var paths)) return;
             var target = FindImportTarget(position);
-            if (IsWritableImportFolder(target)) UpdateImportDragVisual(position, paths, target);
-            else ClearImportDragVisual();
+            if (IsWritableImportFolder(target))
+            {
+                UpdateImportDragVisual(position, paths, target);
+                DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+            }
+            else
+            {
+                ClearImportDragVisual();
+                DragAndDrop.visualMode = DragAndDropVisualMode.None;
+            }
+
+            evt.StopPropagation();
         }
 
         private void OnOverlayDragLeave(DragLeaveEvent evt)
