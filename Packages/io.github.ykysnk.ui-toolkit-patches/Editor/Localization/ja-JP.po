@@ -398,3 +398,6 @@ msgstr "Clear on Build"
 
 msgid "unity:console.clear_on_recompile"
 msgstr "Clear on Recompile"
+
+msgid "label.preferences.console_callstack_mode_move_to_end"
+msgstr "非表示フレームを末尾へ移動"

@@ -202,3 +202,12 @@
 .utkp-prefs__root {
     flex-grow: 1;
 }
+
+.utkp-dropdown {
+    margin: 3px 0 5px 0;
+}
+
+.utkp-dropdown .unity-base-field__label {
+    min-width: 180px;
+    white-space: normal;
+}

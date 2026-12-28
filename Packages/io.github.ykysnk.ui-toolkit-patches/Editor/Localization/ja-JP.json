@@ -129,5 +129,6 @@
   "unity:console.monospace": "Use Monospace font",
   "unity:console.clear_on_play": "Clear on Play",
   "unity:console.clear_on_build": "Clear on Build",
-  "unity:console.clear_on_recompile": "Clear on Recompile"
+  "unity:console.clear_on_recompile": "Clear on Recompile",
+  "label.preferences.console_callstack_mode_move_to_end": "非表示フレームを末尾へ移動"
 }

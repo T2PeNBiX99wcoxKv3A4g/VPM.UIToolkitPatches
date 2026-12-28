@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
 using UnityEditor;
@@ -206,7 +207,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var syncToggle = tree.Q<Toggle>("consoleSyncWithUnity");
             var collapseToggle = tree.Q<Toggle>("consoleCollapse");
             var timestampToggle = tree.Q<Toggle>("consoleShowTimestamp");
-            var stripToggle = tree.Q<Toggle>("consoleStripCallstack");
+            var callstackModeField = tree.Q<DropdownField>("consoleCallstackMode");
             var monoToggle = tree.Q<Toggle>("consoleMonospace");
             var maxLinesSlider = tree.Q<SliderInt>("consoleMaxLines");
             var clearPlayToggle = tree.Q<Toggle>("consoleClearOnPlay");
@@ -214,12 +215,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var clearRecompileToggle = tree.Q<Toggle>("consoleClearOnRecompile");
             var errorPauseToggle = tree.Q<Toggle>("consoleErrorPause");
 
+            var callstackChoices = new List<string>
+            {
+                L10n.Tr("None"),
+                L10n.Tr("Strip logging callstack"),
+                "label.preferences.console_callstack_mode_move_to_end".S()
+            };
+            if (callstackModeField != null)
+            {
+                callstackModeField.choices = callstackChoices;
+                callstackModeField.SetValueWithoutNotify(callstackChoices[(int)ConsoleRewriteView.ConsoleOptions.CallstackMode]);
+            }
+
             void Refresh()
             {
                 syncToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.SyncWithUnity);
                 collapseToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.Collapse);
                 timestampToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ShowTimestamp);
-                stripToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.StripCallstack);
+                callstackModeField?.SetValueWithoutNotify(
+                    callstackChoices[(int)ConsoleRewriteView.ConsoleOptions.CallstackMode]);
                 monoToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.Monospace);
                 maxLinesSlider?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.MaxLines);
                 clearPlayToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ClearOnPlay);
@@ -244,9 +258,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (timestampToggle != null)
                 timestampToggle.RegisterValueChangedCallback(evt =>
                     ConsoleRewriteView.ConsoleOptions.ShowTimestamp = evt.newValue);
-            if (stripToggle != null)
-                stripToggle.RegisterValueChangedCallback(evt =>
-                    ConsoleRewriteView.ConsoleOptions.StripCallstack = evt.newValue);
+            if (callstackModeField != null)
+            {
+                callstackModeField.RegisterValueChangedCallback(evt =>
+                {
+                    var index = callstackChoices.IndexOf(evt.newValue);
+                    if (index < 0) return;
+                    ConsoleRewriteView.ConsoleOptions.CallstackMode =
+                        (ConsoleRewriteView.ConsoleCallstackMode)index;
+                });
+            }
             if (monoToggle != null)
                 monoToggle.RegisterValueChangedCallback(evt =>
                     ConsoleRewriteView.ConsoleOptions.Monospace = evt.newValue);

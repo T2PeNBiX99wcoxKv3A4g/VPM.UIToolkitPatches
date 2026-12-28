@@ -652,5 +652,10 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.console_callstack_mode_move_to_end
+    translate: "Move hidden frames to end"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: fd51324995198ec46b11661c162264bf, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 790682e78ecb72e46b6e93244e8238e4, type: 3}

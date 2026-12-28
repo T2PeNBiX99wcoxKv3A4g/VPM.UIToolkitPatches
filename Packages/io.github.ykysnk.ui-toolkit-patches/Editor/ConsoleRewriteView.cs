@@ -187,16 +187,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
             }
 
-            internal static bool StripCallstack
+            internal static ConsoleCallstackMode CallstackMode
             {
-                get => SyncWithUnity
-                    ? NativeFlag(StripLoggingCallstackFlag)
-                    : EditorPrefs.GetBool(Prefix + "strip-callstack", false);
+                get
+                {
+                    var value = EditorPrefs.GetInt(Prefix + "callstack-mode", (int)ConsoleCallstackMode.MoveToEnd);
+                    return Enum.IsDefined(typeof(ConsoleCallstackMode), value)
+                        ? (ConsoleCallstackMode)value
+                        : ConsoleCallstackMode.MoveToEnd;
+                }
                 set
                 {
-                    if (value == StripCallstack) return;
-                    if (SyncWithUnity) SetNative(StripLoggingCallstackFlag, value);
-                    else EditorPrefs.SetBool(Prefix + "strip-callstack", value);
+                    if (!Enum.IsDefined(typeof(ConsoleCallstackMode), value)) value = ConsoleCallstackMode.MoveToEnd;
+                    if (value == CallstackMode) return;
+                    EditorPrefs.SetInt(Prefix + "callstack-mode", (int)value);
                     NotifyOptionsChanged();
                 }
             }
@@ -322,6 +326,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 get => Mathf.Clamp(EditorPrefs.GetFloat(Prefix + "detail-height", 96f), 48f, 360f);
                 set => EditorPrefs.SetFloat(Prefix + "detail-height", Mathf.Clamp(value, 48f, 360f));
             }
+        }
+
+        internal enum ConsoleCallstackMode
+        {
+            None = 0,
+            Strip = 1,
+            MoveToEnd = 2
         }
 
         private enum ConsoleSeverity
@@ -812,7 +823,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 ConsoleOptions.Collapse ? "1" : "0",
                 ConsoleOptions.MaxLines.ToString(CultureInfo.InvariantCulture),
                 ConsoleOptions.ShowTimestamp ? "1" : "0",
-                ConsoleOptions.StripCallstack ? "1" : "0",
+                ((int)ConsoleOptions.CallstackMode).ToString(CultureInfo.InvariantCulture),
                 ConsoleOptions.Monospace ? "1" : "0",
                 ConsoleOptions.ClearOnPlay ? "1" : "0",
                 ConsoleOptions.ClearOnBuild ? "1" : "0",
@@ -873,7 +884,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _lastOptionsSignature = GetOptionsSignature();
             var effectiveCollapse = ConsoleOptions.Collapse;
             var effectiveShowTimestamp = ConsoleOptions.ShowTimestamp;
-            var effectiveStrip = ConsoleOptions.StripCallstack;
+            var callstackMode = ConsoleOptions.CallstackMode;
             var showLog = ConsoleOptions.LogLevelLog;
             var showWarning = ConsoleOptions.LogLevelWarning;
             var showError = ConsoleOptions.LogLevelError;
@@ -955,7 +966,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                         if (string.IsNullOrEmpty(parsedTimestamp))
                             parsedTimestamp = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-                        if (effectiveStrip) lines = ApplyImprovedCallstackStrip(lines);
+                        if (callstackMode == ConsoleCallstackMode.Strip) lines = ApplyStripCallstack(lines);
+                        else if (callstackMode == ConsoleCallstackMode.MoveToEnd) lines = ApplyMoveHiddenCallstackToEnd(lines);
 
                         var compilerOrImport = IsCompilerOrImportMode(rawMode);
                         Object? context = null;
@@ -1346,8 +1358,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 () => ConsoleOptions.Collapse = !ConsoleOptions.Collapse);
             menu.AddItem(new GUIContent(L10n.Tr("Show Timestamp")), ConsoleOptions.ShowTimestamp,
                 () => ConsoleOptions.ShowTimestamp = !ConsoleOptions.ShowTimestamp);
-            menu.AddItem(new GUIContent(L10n.Tr("Strip logging callstack")), ConsoleOptions.StripCallstack,
-                () => ConsoleOptions.StripCallstack = !ConsoleOptions.StripCallstack);
+            var stripLabel = L10n.Tr("Strip logging callstack");
+            var moveToEndLabel = "label.preferences.console_callstack_mode_move_to_end".S();
+            menu.AddItem(new GUIContent(stripLabel + "/" + L10n.Tr("None")),
+                ConsoleOptions.CallstackMode == ConsoleCallstackMode.None,
+                () => ConsoleOptions.CallstackMode = ConsoleCallstackMode.None);
+            menu.AddItem(new GUIContent(stripLabel + "/" + L10n.Tr("Strip logging callstack")),
+                ConsoleOptions.CallstackMode == ConsoleCallstackMode.Strip,
+                () => ConsoleOptions.CallstackMode = ConsoleCallstackMode.Strip);
+            menu.AddItem(new GUIContent(stripLabel + "/" + moveToEndLabel),
+                ConsoleOptions.CallstackMode == ConsoleCallstackMode.MoveToEnd,
+                () => ConsoleOptions.CallstackMode = ConsoleCallstackMode.MoveToEnd);
             menu.AddItem(new GUIContent(L10n.Tr("Use Monospace font")), ConsoleOptions.Monospace,
                 () => ConsoleOptions.Monospace = !ConsoleOptions.Monospace);
             menu.AddSeparator(string.Empty);
@@ -1827,7 +1848,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return false;
         }
 
-        private static List<string> ApplyImprovedCallstackStrip(List<string> lines)
+        private static List<string> ApplyStripCallstack(List<string> lines)
+        {
+            if (lines.Count <= 1) return lines;
+            var matchers = GetHiddenFrameMatchers();
+            if (matchers.Count == 0) return lines;
+            var visible = new List<string>(lines.Count);
+            foreach (var line in lines)
+            {
+                if (!LineMatchesHiddenFrame(line, matchers)) visible.Add(line);
+            }
+
+            return visible.Count == lines.Count ? lines : visible;
+        }
+
+        private static List<string> ApplyMoveHiddenCallstackToEnd(List<string> lines)
         {
             if (lines.Count <= 1) return lines;
             var matchers = GetHiddenFrameMatchers();

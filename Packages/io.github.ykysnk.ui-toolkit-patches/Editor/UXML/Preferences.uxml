@@ -100,9 +100,7 @@
                         <ui:VisualElement class="utkp-row">
                             <ui:Toggle name="consoleShowTimestamp" text="unity:console.show_timestamp" class="utkp-toggle"/>
                         </ui:VisualElement>
-                        <ui:VisualElement class="utkp-row">
-                            <ui:Toggle name="consoleStripCallstack" text="unity:console.strip_callstack" class="utkp-toggle"/>
-                        </ui:VisualElement>
+                        <ui:DropdownField name="consoleCallstackMode" label="unity:console.strip_callstack" class="utkp-dropdown"/>
                         <ui:VisualElement class="utkp-row">
                             <ui:Toggle name="consoleMonospace" text="unity:console.monospace" class="utkp-toggle"/>
                         </ui:VisualElement>
