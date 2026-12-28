@@ -110,13 +110,17 @@ Performance and memory options (all disabled by default):
   subassets and alternating row backgrounds, natural base-name sorting, empty-folder hint,
   bottom selected-path bar with an item icon and an icon-size slider (leftmost is list/tree mode; dragging right
   switches to icon grid; grid cells load async `AssetPreview` thumbnails for models, materials and other assets), and
-  Unity's native `Assets/` context menu for rows, the folder tree and empty areas.
-  Assets and folders can be dragged onto folder rows in the tree/list or breadcrumb segments to move them with
+  Unity's native `Assets/` context menu for rows, the folder tree and empty areas; right-clicking a file or folder
+  selects that item (including its tree row) before the context menu opens. Assets and folders can be dragged onto
+  folder rows in the tree/list or breadcrumb segments to move them with
   `AssetDatabase.MoveAsset`; drags also start a native `DragAndDrop` operation, so tools such as Editor Patcher's
   Object Shelf tray can react to and accept the dragged asset. Extension callbacks
   (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
-  IMGUIContainer overlay with matching item rects, so plugin overlays still draw. Trial limitations: OS file drag-in
-  and inline rename are not implemented yet; turn off to restore the native Project window.
+  IMGUIContainer overlay with matching native indentation rects, including subasset rows, so plugin overlays such as
+  EditorToolbox's hierarchy lines and prefab badges still draw. lilEditorToolbox's alternating project background
+  component is skipped while the rewrite is active because the TreeView and grid rows draw their own stable
+  alternating stripes. Trial limitations: OS file drag-in and inline rename are not implemented yet; turn off to
+  restore the native Project window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
   `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions. While the
   rewritten Project Browser is active, lilEditorToolbox's extension drawer is patched to skip rendering its own file

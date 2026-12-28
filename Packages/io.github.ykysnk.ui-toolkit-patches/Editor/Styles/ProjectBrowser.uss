@@ -1,13 +1,13 @@
 
 /* Project Browser trial view. */
 .utkp-pb-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(56, 56, 56); }
-.utkp-pb-toolbar { height: 20px; flex-shrink: 0; flex-direction: row; align-items: center; background-color: rgb(50, 50, 50); border-bottom-width: 1px; border-bottom-color: rgb(34, 34, 34); }
+.utkp-pb-toolbar { height: 20px; flex-shrink: 0; flex-direction: row; align-items: center; background-color: rgb(60, 60, 60); border-bottom-width: 1px; border-bottom-color: rgb(35, 35, 35); }
 .utkp-pb-toolbar-spacer { flex-grow: 1; }
-.utkp-pb-button { width: 20px; height: 20px; margin: 0; padding: 0; border-width: 1px; border-color: rgb(34, 34, 34); background-color: rgb(60, 60, 60); }
+.utkp-pb-button { width: 20px; height: 20px; margin: 0; padding: 0; border-width: 0; border-left-width: 1px; border-left-color: rgb(35, 35, 35); border-radius: 0; background-color: rgb(60, 60, 60); }
 .utkp-pb-button:hover { background-color: rgb(82, 82, 82); }
 .utkp-pb-button--active, .utkp-pb-button--active:hover { background-color: rgb(70, 110, 145); }
 .utkp-pb-button:disabled { opacity: 0.5; }
-.utkp-pb-create-button { width: 34px; }
+.utkp-pb-create-button { width: 35px; border-left-width: 0; }
 .utkp-pb-hidden-button { width: 36px; }
 .utkp-pb-button-icon { position: absolute; width: 16px; height: 16px; }
 .utkp-pb-create-plus { left: 5px; top: 2px; }
@@ -25,7 +25,8 @@
 .utkp-pb-main { flex-grow: 1; flex-shrink: 1; flex-direction: row; }
 .utkp-pb-tree { flex-shrink: 0; overflow: hidden; background-color: rgb(56, 56, 56); }
 .utkp-pb-tree-host { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
-.utkp-pb-treeview { flex-grow: 1; flex-shrink: 1; overflow: hidden; background-color: rgba(0,0,0,0); }
+.utkp-pb-treeview { flex-grow: 1; flex-shrink: 1; overflow: hidden; background-color: rgb(51, 51, 51); }
+.utkp-pb-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-splitter { width: 4px; flex-shrink: 0; background-color: rgba(0,0,0,0); border-left-width: 1px; border-left-color: rgb(34, 34, 34); }

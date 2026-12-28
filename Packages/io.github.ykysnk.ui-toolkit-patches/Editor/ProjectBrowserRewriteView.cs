@@ -1048,7 +1048,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             row.RegisterCallback<ContextClickEvent>(evt =>
             {
                 evt.StopPropagation();
-                if (row.userData is FolderNode node) ShowTreeContextMenu(row, node, evt.mousePosition);
+                if (row.userData is not FolderNode node) return;
+                SelectTreeRowForContextMenu(node);
+                ShowTreeContextMenu(row, node, evt.mousePosition);
             });
             return row;
         }
@@ -1099,6 +1101,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             else SelectFolder(node.Path, true);
         }
 
+        private void SelectTreeRowForContextMenu(FolderNode node)
+        {
+            if (node == null || node.IsSaved || node.IsPathFavorite || node.IsFavoritesRoot) return;
+            if (!_folderIds.TryGetValue(node.Path, out var id)) return;
+            _syncingTreeSelection = true;
+            try
+            {
+                _folderTree.SetSelectionByIdWithoutNotify(new[] { id });
+            }
+            finally
+            {
+                _syncingTreeSelection = false;
+            }
+        }
+
         private void ShowTreeContextMenu(VisualElement row, FolderNode node, Vector2 position)
         {
             if (node.IsFavoritesRoot) return;
@@ -1143,9 +1160,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            _selectedPath = string.Empty;
+            _selectedPath = node.Path;
+            _selectedInstanceId = 0;
             var folderObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(node.Path);
             if (folderObject != null) Selection.activeObject = folderObject;
+            UpdateRowSelection();
+            UpdateBottomBar();
             ShowAssetsMenu(position);
         }
 
@@ -1730,6 +1750,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var isFolder = item.IsFolder;
                 var asset = LoadAssetObject(path, isFolder);
                 var instanceId = asset != null ? asset.GetInstanceID() : 0;
+                var guid = AssetDatabase.AssetPathToGUID(path);
                 var subAssets = !isFolder && !IsSearching ? GetSubAssets(path) : Array.Empty<Object>();
                 var children = new List<TreeViewItemData<AssetTreeEntry>>();
                 foreach (var subAsset in subAssets)
@@ -1743,7 +1764,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         IsSubAsset = true,
                         SubAsset = subAsset,
                         InstanceId = subAsset.GetInstanceID(),
-                        Guid = string.Empty
+                        Guid = guid
                     };
                     _assetTreeEntriesById[childId] = childEntry;
                     _assetTreeIdsByKey[AssetTreeKey(path, childEntry.InstanceId)] = childId;
@@ -1756,7 +1777,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     Path = path,
                     DisplayName = GetAssetDisplayName(path, isFolder),
                     Location = IsSearching ? GetAssetLocation(path, isFolder) : string.Empty,
-                    Guid = AssetDatabase.AssetPathToGUID(path),
+                    Guid = guid,
                     IsFolder = isFolder,
                     IsSubAsset = false,
                     AssetObject = asset,
@@ -1853,6 +1874,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 _selectedInstanceId = entry.InstanceId;
                 var target = entry.IsSubAsset ? entry.SubAsset : entry.AssetObject;
                 if (target != null) Selection.activeObject = target;
+                UpdateRowSelection();
                 UpdateBottomBar();
                 ShowAssetsMenu(evt.mousePosition);
             });
@@ -1979,8 +2001,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ShowCurrentFolderContextMenu(Vector2 position)
         {
+            _selectedPath = string.Empty;
+            _selectedInstanceId = 0;
             var folderObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_currentFolder);
             if (folderObject != null) Selection.activeObject = folderObject;
+            UpdateRowSelection();
+            UpdateBottomBar();
             ShowAssetsMenu(position);
         }
 
@@ -2633,17 +2659,28 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
+            var treeEntries = new List<(string Guid, int InstanceId, bool IsSubAsset, Rect WorldRect)>();
             foreach (var pair in _assetTreeVisibleEntries)
             {
                 var row = pair.Key;
                 var entry = pair.Value;
-                if (entry == null || entry.IsSubAsset || string.IsNullOrEmpty(entry.Guid)) continue;
+                if (entry == null || string.IsNullOrEmpty(entry.Guid)) continue;
                 if (row == null || row.panel == null) continue;
                 var rowRect = row.worldBound;
                 if (rowRect.width < 1f || rowRect.height < 1f) continue;
                 if (rowRect.yMax < viewRect.yMin || rowRect.yMin > viewRect.yMax) continue;
-                var localRect = new Rect(rowRect.x - overlayRect.x, rowRect.y - overlayRect.y, rowRect.width,
-                    rowRect.height);
+                treeEntries.Add((entry.Guid, entry.InstanceId, entry.IsSubAsset, rowRect));
+            }
+
+            treeEntries.Sort((left, right) => left.WorldRect.y.CompareTo(right.WorldRect.y));
+            foreach (var entry in treeEntries)
+            {
+                var depth = entry.IsSubAsset ? 1 : 0;
+                var callbackX = 16f + depth * 14f;
+                var rightEdge = entry.WorldRect.xMax - overlayRect.x;
+                var localRect = new Rect(callbackX, entry.WorldRect.y - overlayRect.y,
+                    Mathf.Max(1f, rightEdge - callbackX), entry.WorldRect.height);
+                if (localRect.width < 1f || localRect.height < 1f) continue;
                 if (localRect.yMax < 0f || localRect.yMin > overlayRect.height) continue;
                 onItem?.Invoke(entry.Guid, localRect);
                 onInstance?.Invoke(entry.InstanceId, localRect);
