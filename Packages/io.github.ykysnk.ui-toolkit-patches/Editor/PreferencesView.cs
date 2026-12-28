@@ -114,6 +114,36 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "projectBrowserShowSuffix",
                 UiToolkitPatchesPreferences.ProjectBrowserShowSuffix,
                 value => UiToolkitPatchesPreferences.ProjectBrowserShowSuffix = value);
+            BindToggle(tree, "projectBrowserAlternatingBackground",
+                UiToolkitPatchesPreferences.ProjectBrowserAlternatingBackground,
+                value => UiToolkitPatchesPreferences.ProjectBrowserAlternatingBackground = value);
+            BindToggle(tree, "projectBrowserHierarchyLines",
+                UiToolkitPatchesPreferences.ProjectBrowserHierarchyLines,
+                value => UiToolkitPatchesPreferences.ProjectBrowserHierarchyLines = value);
+            BindToggle(tree, "projectBrowserFolderContentOverlay",
+                UiToolkitPatchesPreferences.ProjectBrowserFolderContentOverlay,
+                value => UiToolkitPatchesPreferences.ProjectBrowserFolderContentOverlay = value);
+            BindToggle(tree, "projectBrowserIconOverlay",
+                UiToolkitPatchesPreferences.ProjectBrowserIconOverlay,
+                value => UiToolkitPatchesPreferences.ProjectBrowserIconOverlay = value);
+            BindToggle(tree, "projectBrowserAssetMarker",
+                UiToolkitPatchesPreferences.ProjectBrowserAssetMarker,
+                value => UiToolkitPatchesPreferences.ProjectBrowserAssetMarker = value);
+            BindToggle(tree, "projectBrowserUnitypackageHighlight",
+                UiToolkitPatchesPreferences.ProjectBrowserUnitypackageHighlight,
+                value => UiToolkitPatchesPreferences.ProjectBrowserUnitypackageHighlight = value);
+            BindToggle(tree, "projectBrowserPrefabInfo",
+                UiToolkitPatchesPreferences.ProjectBrowserPrefabInfo,
+                value => UiToolkitPatchesPreferences.ProjectBrowserPrefabInfo = value);
+            BindToggle(tree, "projectBrowserMaterialVariant",
+                UiToolkitPatchesPreferences.ProjectBrowserMaterialVariant,
+                value => UiToolkitPatchesPreferences.ProjectBrowserMaterialVariant = value);
+            BindToggle(tree, "projectBrowserMaterialQueue",
+                UiToolkitPatchesPreferences.ProjectBrowserMaterialQueue,
+                value => UiToolkitPatchesPreferences.ProjectBrowserMaterialQueue = value);
+            BindToggle(tree, "projectBrowserMaterialShader",
+                UiToolkitPatchesPreferences.ProjectBrowserMaterialShader,
+                value => UiToolkitPatchesPreferences.ProjectBrowserMaterialShader = value);
 
             var rateLimitToggle = tree.Q<Toggle>("limitEditorUpdateRate")!;
             var rateLimitOptions = tree.Q<VisualElement>("rateLimitOptions")!;

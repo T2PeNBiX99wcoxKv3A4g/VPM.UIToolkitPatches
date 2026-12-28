@@ -3,10 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using io.github.ykysnk.utils.NonUdon.ReflectionDelegate;
-using io.github.ykysnk.UIToolkitPatches.Editor.Patches;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -127,6 +127,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly Dictionary<string, int> _assetTreeRootIdsByPath = new(StringComparer.Ordinal);
         private readonly Dictionary<string, int> _assetTreeFileIdsByPath = new(StringComparer.Ordinal);
         private readonly Dictionary<VisualElement, AssetTreeEntry> _assetTreeVisibleEntries = new();
+        private readonly Dictionary<string, Texture?> _folderOverlayIcons = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, bool> _folderPackageHighlights = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConditionalWeakTable<VisualElement, TreeRowLineState> _treeLineStates = new();
+        private Dictionary<string, Color> _assetMarkers = new(StringComparer.Ordinal);
+        private Dictionary<string, Texture> _iconOverlays = new(StringComparer.Ordinal);
+        private HashSet<string> _unitypackageGuids = new(StringComparer.Ordinal);
+        private string _unitypackageTarget = string.Empty;
+        private string _polledUnitypackageTarget = string.Empty;
+        private bool _treeLineRefreshQueued;
 
         private string _currentFolder;
         private string _selectedPath = string.Empty;
@@ -167,6 +176,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private Action? _pendingContextMenu;
         private int _pendingContextMenuRepaints;
         private int _pendingContextMenuHandledFrame = -1;
+        private static readonly Color UnitypackageHighlightColor = new(1f, 0.95f, 0.5f, 0.2f);
 
         private delegate bool ImportLogCountsDelegate(GUID guid, out int errors, out int warnings);
         private static readonly ImportLogCountsDelegate? ImportLogCounts = CreateImportLogCounts();
@@ -226,6 +236,109 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public Object? AssetObject;
             public Object? SubAsset;
             public int InstanceId;
+            public int TreeId;
+            public int SubAssetCount;
+            public bool IsLastSubAsset;
+        }
+
+        private sealed class TreeRowLineState
+        {
+            private static readonly Color32 LineTint = new(128, 128, 128, 128);
+            private readonly VisualElement _item;
+            public VisualElement? Row;
+            private int _depth = -1;
+            private bool _hasChildrenStem;
+            private bool _hasNextSibling;
+            private readonly List<int> _ancestorLevels = new();
+
+            public TreeRowLineState(VisualElement item, VisualElement row)
+            {
+                _item = item;
+                Row = row;
+            }
+
+            public void Configure(int depth, bool hasChildrenStem, bool hasNextSibling,
+                List<int>? ancestorLevels)
+            {
+                _depth = depth;
+                _hasChildrenStem = hasChildrenStem;
+                _hasNextSibling = hasNextSibling;
+                _ancestorLevels.Clear();
+                if (ancestorLevels != null)
+                {
+                    foreach (var level in ancestorLevels) _ancestorLevels.Add(level);
+                }
+
+                _item.MarkDirtyRepaint();
+            }
+
+            public void Clear()
+            {
+                _depth = -1;
+                _hasChildrenStem = false;
+                _hasNextSibling = false;
+                _ancestorLevels.Clear();
+                _item.MarkDirtyRepaint();
+            }
+
+            public void Draw(MeshGenerationContext context)
+            {
+                if (_depth < 0 || Row == null || _item.panel == null) return;
+                var height = _item.layout.height;
+                if (float.IsNaN(height) || height <= 0f) height = Row.layout.height;
+                if (float.IsNaN(height) || height <= 0f) height = 16f;
+                var mid = Mathf.Floor(height * 0.5f);
+                var rowOffsetX = Row.worldBound.x - _item.worldBound.x;
+                var rects = new List<Rect>(8);
+                foreach (var level in _ancestorLevels)
+                    AddRect(rects, 8f + 15f * level, 0f, 1f, height);
+                if (_depth >= 1)
+                {
+                    var column = 8f + 15f * (_depth - 1);
+                    AddRect(rects, column, 0f, 1f, _hasNextSibling ? height : mid);
+                    AddRect(rects, column, mid, Mathf.Max(1f, rowOffsetX - 2f - column), 1f);
+                }
+
+                if (_hasChildrenStem)
+                    AddRect(rects, 8f + 15f * _depth, mid, 1f, height - mid);
+                if (rects.Count == 0) return;
+
+                var vertices = new Vertex[rects.Count * 4];
+                var indices = new ushort[rects.Count * 6];
+                for (var index = 0; index < rects.Count; index++)
+                {
+                    var rect = rects[index];
+                    var vertex = index * 4;
+                    vertices[vertex] = MakeVertex(rect.xMin, rect.yMin);
+                    vertices[vertex + 1] = MakeVertex(rect.xMax, rect.yMin);
+                    vertices[vertex + 2] = MakeVertex(rect.xMin, rect.yMax);
+                    vertices[vertex + 3] = MakeVertex(rect.xMax, rect.yMax);
+                    var element = index * 6;
+                    var baseIndex = (ushort)vertex;
+                    indices[element] = baseIndex;
+                    indices[element + 1] = (ushort)(baseIndex + 1);
+                    indices[element + 2] = (ushort)(baseIndex + 2);
+                    indices[element + 3] = (ushort)(baseIndex + 2);
+                    indices[element + 4] = (ushort)(baseIndex + 1);
+                    indices[element + 5] = (ushort)(baseIndex + 3);
+                }
+
+                var mesh = context.Allocate(vertices.Length, indices.Length);
+                mesh.SetAllVertices(vertices);
+                mesh.SetAllIndices(indices);
+            }
+
+            private static Vertex MakeVertex(float x, float y) => new()
+            {
+                position = new Vector3(x, y, Vertex.nearZ),
+                tint = LineTint
+            };
+
+            private static void AddRect(List<Rect> rects, float x, float y, float width, float height)
+            {
+                if (width <= 0f || height <= 0f) return;
+                rects.Add(new Rect(x, y, width, height));
+            }
         }
 
         private sealed class DropTarget
@@ -286,6 +399,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _currentFolder = ResolveInitialFolder();
             LoadSavedSearches();
             LoadFavoritePaths();
+            ReloadDecorationData();
 
             var template = EditorUiAssets.InstantiateByGuid(UxmlGuid);
             if (template == null)
@@ -404,8 +518,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 if (element != null) _assetTreeVisibleEntries.Remove(element);
             };
             _assetTreeHost.Add(_assetTree);
+            ApplyTreeBackgroundPreference();
             _assetTreeHost.RegisterCallback<ContextClickEvent>(OnAssetTreeContextClick, TrickleDown.TrickleDown);
             _folderTree.RegisterCallback<ContextClickEvent>(OnFolderTreeContextClick, TrickleDown.TrickleDown);
+            _folderTree.RegisterCallback<PointerUpEvent>(_ => ScheduleTreeLineRefresh());
+            _folderTree.RegisterCallback<KeyDownEvent>(_ => ScheduleTreeLineRefresh());
+            _assetTree.RegisterCallback<PointerUpEvent>(_ => ScheduleTreeLineRefresh());
+            _assetTree.RegisterCallback<KeyDownEvent>(_ => ScheduleTreeLineRefresh());
             _assetScroll = root.Q<ScrollView>("assetScroll")!;
             _listContent = root.Q<VisualElement>("listRows")!;
             _emptyLabel = root.Q<Label>("emptyLabel")!;
@@ -464,6 +583,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.schedule.Execute(CaptureTreeExpansion).Every(250);
             _overlay.schedule.Execute(CaptureAssetTreeExpansion).Every(250);
             _overlay.schedule.Execute(SyncNativeDragState).Every(100);
+            _overlay.schedule.Execute(PollDecorationData).Every(750);
             EditorApplication.projectChanged += OnProjectChanged;
             Selection.selectionChanged += OnSelectionChanged;
             Events.registeredPackages += OnRegisteredPackages;
@@ -606,6 +726,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CaptureAssetTreeExpansion();
             _pendingContextMenu = null;
             _disposed = true;
+            if (_treeLineRefreshQueued)
+            {
+                _treeLineRefreshQueued = false;
+                EditorApplication.delayCall -= DeferredTreeLineRefresh;
+            }
+
             EditorApplication.projectChanged -= OnProjectChanged;
             Selection.selectionChanged -= OnSelectionChanged;
             Events.registeredPackages -= OnRegisteredPackages;
@@ -628,6 +754,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 _refreshQueued = false;
                 EditorApplication.delayCall -= DeferredRefresh;
+            }
+
+            if (_treeLineRefreshQueued)
+            {
+                _treeLineRefreshQueued = false;
+                EditorApplication.delayCall -= DeferredTreeLineRefresh;
             }
 
             EditorApplication.projectChanged -= OnProjectChanged;
@@ -690,6 +822,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 _selectedInstanceId = 0;
             }
 
+            ReloadDecorationData();
             UpdateToolbarStates();
             RefreshTree();
             RefreshAssets();
@@ -703,7 +836,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _subFolders.Clear();
             _folderDisplayNames.Clear();
             _folderIcons.Clear();
+            _folderOverlayIcons.Clear();
+            _folderPackageHighlights.Clear();
             _subAssetCache.Clear();
+            ReloadDecorationData();
             if (!Directory.Exists(ToAbsolutePath(_currentFolder)) ||
                 (_skipHiddenPackages && IsHiddenPackagePath(_currentFolder))) _currentFolder = "Assets";
 
@@ -717,7 +853,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _subFolders.Clear();
             _folderDisplayNames.Clear();
             _folderIcons.Clear();
+            _folderOverlayIcons.Clear();
+            _folderPackageHighlights.Clear();
             _subAssetCache.Clear();
+            ReloadDecorationData();
             RefreshTree();
             RefreshAssets();
         }
@@ -769,6 +908,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RefreshTree()
         {
             if (_disposed) return;
+            ApplyTreeBackgroundPreference();
             CaptureTreeExpansion();
             _folderIds.Clear();
             _nextFolderId = 1;
@@ -1061,11 +1201,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var row = new VisualElement();
             _treeItemRows.Add(row);
             row.AddToClassList("utkp-pb-tree-row");
-            var icon = new Image();
-            StyleIcon(icon, 16f);
-            icon.AddToClassList("utkp-pb-row-icon");
-            row.Add(icon);
-            var label = new Label();
+            row.Add(CreateTintLayer("markerTint"));
+            row.Add(CreateTintLayer("packageTint"));
+            row.Add(CreateStripeLayer("packageStripeLeft", false));
+            row.Add(CreateIconHost());
+            var label = new Label { name = "nameLabel" };
             label.AddToClassList("utkp-pb-tree-label");
             row.Add(label);
 
@@ -1092,18 +1232,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var node = _folderTree.GetItemDataForIndex<FolderNode>(index);
             element.userData = node;
-            var icon = element.ElementAt(0) as Image;
-            var label = element.ElementAt(1) as Label;
-            if (icon == null || label == null) return;
+            var label = element.Q<Label>("nameLabel");
+            var iconHost = element.Q<VisualElement>("iconHost");
+            if (node == null || label == null || iconHost == null) return;
             element.tooltip = node.Path;
+            Texture? baseIcon = null;
+            var decorationPath = string.Empty;
+            var guid = string.Empty;
+            var isFolder = false;
             if (node.IsFavoritesRoot)
             {
-                icon.image = EditorGUIUtility.IconContent("Favorite").image;
+                baseIcon = EditorGUIUtility.IconContent("Favorite")?.image;
                 label.text = "Favorites";
             }
             else if (node.IsPathFavorite)
             {
-                icon.image = node.FavoriteIsFolder
+                decorationPath = node.FavoritePath;
+                guid = AssetDatabase.AssetPathToGUID(node.FavoritePath);
+                isFolder = node.FavoriteIsFolder;
+                baseIcon = isFolder
                     ? GetFolderIcon(node.FavoritePath)
                     : GetFileIcon(node.FavoritePath, LoadAssetObject(node.FavoritePath, false));
                 var favoriteName = Path.GetFileName(node.FavoritePath);
@@ -1111,15 +1258,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             else if (node.IsSaved && node.Saved != null)
             {
-                icon.image = EditorGUIUtility.IconContent("Search Icon").image;
+                baseIcon = EditorGUIUtility.IconContent("Search Icon")?.image;
                 label.text = node.Saved.name;
             }
             else
             {
-                icon.image = GetFolderIcon(node.Path);
+                decorationPath = node.Path;
+                guid = AssetDatabase.AssetPathToGUID(node.Path);
+                isFolder = true;
+                baseIcon = GetFolderIcon(node.Path);
                 var name = string.IsNullOrEmpty(node.DisplayName) ? Path.GetFileName(node.Path) : node.DisplayName;
                 label.text = string.IsNullOrEmpty(name) ? node.Path : name;
             }
+
+            ConfigureIconHost(iconHost, baseIcon, decorationPath, isFolder, guid, 16f, false);
+            ApplyRowDecorations(element, decorationPath, isFolder, guid, false);
+            ConfigureFolderTreeLine(element, node);
         }
 
         private void OnTreeSelectedIndicesChanged(IEnumerable<int> indices)
@@ -1724,8 +1878,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             foreach (var view in Views.Values)
             {
                 if (view._disposed) continue;
-                view.RefreshAssets();
+                view.ApplyRefreshAll();
             }
+        }
+
+        private void ApplyRefreshAll()
+        {
+            _folderOverlayIcons.Clear();
+            _folderPackageHighlights.Clear();
+            ReloadDecorationData();
+            ApplyTreeBackgroundPreference();
+            RefreshTree();
+            RefreshAssets();
         }
 
         private void AddAssetRow(string path, bool isFolder, ref int rowIndex)
@@ -1740,25 +1904,34 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             row.userData = new DropTarget { Path = path, IsFolder = isFolder };
             row.AddToClassList("utkp-pb-row");
             row.AddToClassList("utkp-pb-grid-cell");
-            if (currentRowIndex % 2 == 1) row.AddToClassList("utkp-pb-row--odd");
+            if (UiToolkitPatchesPreferences.ProjectBrowserAlternatingBackground && currentRowIndex % 2 == 1)
+                row.AddToClassList("utkp-pb-row--odd");
             var selected = string.Equals(path, _selectedPath, StringComparison.Ordinal) &&
                            (_selectedInstanceId == 0 || instanceId == _selectedInstanceId);
             if (selected) row.AddToClassList("utkp-pb-row--selected");
             row.style.width = Mathf.Max(76f, iconSize + 44f);
             row.style.height = iconSize + 30f;
+            row.Add(CreateTintLayer("markerTint"));
+            row.Add(CreateTintLayer("packageTint"));
+            row.Add(CreateStripeLayer("packageStripeLeft", false));
+            row.Add(CreateStripeLayer("packageStripeRight", true));
 
-            var image = new Image { image = icon };
-            StyleIcon(image, iconSize);
-            image.AddToClassList("utkp-pb-row-icon");
-            row.Add(image);
+            var iconHost = CreateIconHost();
+            iconHost.style.width = iconSize;
+            iconHost.style.height = iconSize;
+            row.Add(iconHost);
+            var baseImage = iconHost.Q<Image>("baseIcon")!;
 
+            ConfigureIconHost(iconHost, icon, path, isFolder, guid, iconSize, true);
             var previewPending = false;
             if (!isFolder && asset != null)
             {
                 var preview = AssetPreview.GetAssetPreview(asset);
-                if (preview != null) image.image = preview;
+                if (preview != null) baseImage.image = preview;
                 else previewPending = true;
             }
+
+            ApplyRowDecorations(row, path, isFolder, guid, true);
 
             var label = new Label(GetAssetDisplayName(path, isFolder));
             label.AddToClassList("utkp-pb-row-label");
@@ -1802,7 +1975,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _rows.Add(new RowData
             {
                 Row = row,
-                Image = image,
+                Image = baseImage,
                 Path = path,
                 Guid = guid,
                 InstanceId = instanceId,
@@ -1843,6 +2016,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var guid = AssetDatabase.AssetPathToGUID(path);
                 var subAssets = !isFolder && !IsSearching ? GetSubAssets(path) : Array.Empty<Object>();
                 var children = new List<TreeViewItemData<AssetTreeEntry>>();
+                var subAssetIndex = 0;
                 foreach (var subAsset in subAssets)
                 {
                     if (subAsset == null) continue;
@@ -1854,8 +2028,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                         IsSubAsset = true,
                         SubAsset = subAsset,
                         InstanceId = subAsset.GetInstanceID(),
-                        Guid = guid
+                        Guid = guid,
+                        TreeId = childId,
+                        SubAssetCount = subAssets.Length,
+                        IsLastSubAsset = subAssetIndex == subAssets.Length - 1
                     };
+                    subAssetIndex++;
                     _assetTreeEntriesById[childId] = childEntry;
                     _assetTreeIdsByKey[AssetTreeKey(path, childEntry.InstanceId)] = childId;
                     children.Add(new TreeViewItemData<AssetTreeEntry>(childId, childEntry));
@@ -1871,7 +2049,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     IsFolder = isFolder,
                     IsSubAsset = false,
                     AssetObject = asset,
-                    InstanceId = instanceId
+                    InstanceId = instanceId,
+                    TreeId = rootId,
+                    SubAssetCount = children.Count
                 };
                 _assetTreeEntriesById[rootId] = rootEntry;
                 _assetTreeIdsByKey[AssetTreeKey(path, instanceId)] = rootId;
@@ -1921,17 +2101,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var row = new VisualElement();
             row.AddToClassList("utkp-pb-asset-tree-row");
-            var icon = new Image();
-            StyleIcon(icon, 16f);
-            icon.AddToClassList("utkp-pb-row-icon");
-            row.Add(icon);
-            var label = new Label();
+            row.Add(CreateTintLayer("markerTint"));
+            row.Add(CreateTintLayer("packageTint"));
+            row.Add(CreateStripeLayer("packageStripeLeft", false));
+            row.Add(CreateIconHost());
+            var label = new Label { name = "nameLabel" };
             label.AddToClassList("utkp-pb-row-label");
             row.Add(label);
-            var location = new Label();
+            var location = new Label { name = "locationLabel" };
             location.AddToClassList("utkp-pb-row-location");
             location.AddToClassList("utkp-pb-hidden");
             row.Add(location);
+            var badges = new VisualElement { name = "badges", pickingMode = PickingMode.Ignore };
+            badges.AddToClassList("utkp-pb-badges");
+            badges.AddToClassList("utkp-pb-hidden");
+            row.Add(badges);
 
             row.RegisterCallback<MouseDownEvent>(evt =>
             {
@@ -1965,32 +2149,40 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (entry == null) return;
             element.userData = entry;
             _assetTreeVisibleEntries[element] = entry;
-            var icon = element.ElementAt(0) as Image;
-            var label = element.ElementAt(1) as Label;
-            var location = element.ElementAt(2) as Label;
-            if (icon == null || label == null) return;
+            var label = element.Q<Label>("nameLabel");
+            var iconHost = element.Q<VisualElement>("iconHost");
+            var location = element.Q<Label>("locationLabel");
+            var badges = element.Q<VisualElement>("badges");
+            if (label == null || iconHost == null) return;
             element.tooltip = entry.Path;
+            Texture? baseIcon;
             if (entry.IsSubAsset)
             {
-                icon.image = GetSubAssetIcon(entry.SubAsset);
+                baseIcon = GetSubAssetIcon(entry.SubAsset);
                 label.text = entry.DisplayName;
             }
             else if (entry.IsFolder)
             {
-                icon.image = GetFolderIcon(entry.Path);
+                baseIcon = GetFolderIcon(entry.Path);
                 label.text = entry.DisplayName;
             }
             else
             {
-                icon.image = GetFileIcon(entry.Path, entry.AssetObject);
+                baseIcon = GetFileIcon(entry.Path, entry.AssetObject);
                 label.text = entry.DisplayName;
             }
 
+            ConfigureIconHost(iconHost, baseIcon, entry.Path, entry.IsFolder && !entry.IsSubAsset,
+                entry.Guid, 16f, false);
+            ApplyRowDecorations(element, entry.Path, entry.IsFolder && !entry.IsSubAsset, entry.Guid, false);
             if (location != null)
             {
                 location.text = string.IsNullOrEmpty(entry.Location) ? string.Empty : "   " + entry.Location;
                 location.EnableInClassList("utkp-pb-hidden", string.IsNullOrEmpty(entry.Location));
             }
+
+            if (badges != null) BindAssetBadges(badges, entry);
+            ConfigureAssetTreeLine(element, entry);
         }
 
         private void OnAssetTreeSelectedIndicesChanged(IEnumerable<int> indices)
@@ -2773,7 +2965,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            var treeEntries = new List<(string Guid, int InstanceId, bool IsSubAsset, Rect WorldRect, float LocationEndX)>();
+            var treeEntries = new List<(string Guid, int InstanceId, bool IsSubAsset, Rect WorldRect)>();
             foreach (var pair in _assetTreeVisibleEntries)
             {
                 var row = pair.Key;
@@ -2783,11 +2975,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var rowRect = row.worldBound;
                 if (rowRect.width < 1f || rowRect.height < 1f) continue;
                 if (rowRect.yMax < viewRect.yMin || rowRect.yMin > viewRect.yMax) continue;
-                var locationEndX = 0f;
-                if (IsSearching && !entry.IsSubAsset && !string.IsNullOrEmpty(entry.Location) &&
-                    row.ElementAt(2) is VisualElement locationLabel)
-                    locationEndX = locationLabel.worldBound.xMax - overlayRect.x;
-                treeEntries.Add((entry.Guid, entry.InstanceId, entry.IsSubAsset, rowRect, locationEndX));
+                treeEntries.Add((entry.Guid, entry.InstanceId, entry.IsSubAsset, rowRect));
             }
 
             treeEntries.Sort((left, right) => left.WorldRect.y.CompareTo(right.WorldRect.y));
@@ -2800,16 +2988,561 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     Mathf.Max(1f, rightEdge - callbackX), entry.WorldRect.height);
                 if (localRect.width < 1f || localRect.height < 1f) continue;
                 if (localRect.yMax < 0f || localRect.yMin > overlayRect.height) continue;
-                SearchResultBadgeLayout.SetLocationEndX(entry.LocationEndX);
-                try
+                onItem?.Invoke(entry.Guid, localRect);
+                onInstance?.Invoke(entry.InstanceId, localRect);
+            }
+        }
+
+        private void ReloadDecorationData()
+        {
+            _assetMarkers = UiToolkitPatchesPreferences.ProjectBrowserAssetMarker
+                ? LilEditorToolboxProjectData.LoadAssetMarkers()
+                : new Dictionary<string, Color>(StringComparer.Ordinal);
+            _iconOverlays = UiToolkitPatchesPreferences.ProjectBrowserIconOverlay
+                ? LilEditorToolboxProjectData.LoadIconOverlays()
+                : new Dictionary<string, Texture>(StringComparer.Ordinal);
+            if (UiToolkitPatchesPreferences.ProjectBrowserUnitypackageHighlight)
+            {
+                LilEditorToolboxProjectData.LoadUnitypackageHighlight(out _unitypackageTarget, out _unitypackageGuids);
+            }
+            else
+            {
+                _unitypackageTarget = string.Empty;
+                _unitypackageGuids.Clear();
+            }
+
+            _polledUnitypackageTarget = _unitypackageTarget;
+            _folderPackageHighlights.Clear();
+        }
+
+        private void PollDecorationData()
+        {
+            if (_disposed) return;
+            var changed = false;
+            var markers = UiToolkitPatchesPreferences.ProjectBrowserAssetMarker
+                ? LilEditorToolboxProjectData.LoadAssetMarkers()
+                : new Dictionary<string, Color>(StringComparer.Ordinal);
+            if (!SameColors(_assetMarkers, markers))
+            {
+                _assetMarkers = markers;
+                changed = true;
+            }
+
+            var overlays = UiToolkitPatchesPreferences.ProjectBrowserIconOverlay
+                ? LilEditorToolboxProjectData.LoadIconOverlays()
+                : new Dictionary<string, Texture>(StringComparer.Ordinal);
+            if (!SameTextures(_iconOverlays, overlays))
+            {
+                _iconOverlays = overlays;
+                changed = true;
+            }
+
+            var highlightEnabled = UiToolkitPatchesPreferences.ProjectBrowserUnitypackageHighlight;
+            var target = highlightEnabled ? LilEditorToolboxProjectData.GetSelectedUnitypackageName() : string.Empty;
+            if (!string.Equals(target, _polledUnitypackageTarget, StringComparison.Ordinal))
+            {
+                _polledUnitypackageTarget = target;
+                if (highlightEnabled)
                 {
-                    onItem?.Invoke(entry.Guid, localRect);
-                    onInstance?.Invoke(entry.InstanceId, localRect);
+                    LilEditorToolboxProjectData.LoadUnitypackageHighlight(out _unitypackageTarget,
+                        out _unitypackageGuids);
                 }
-                finally
+                else
                 {
-                    SearchResultBadgeLayout.Clear();
+                    _unitypackageTarget = string.Empty;
+                    _unitypackageGuids.Clear();
                 }
+
+                _folderPackageHighlights.Clear();
+                changed = true;
+            }
+
+            if (!changed) return;
+            RefreshTree();
+            RefreshAssets();
+        }
+
+        private static bool SameColors(Dictionary<string, Color> left, Dictionary<string, Color> right)
+        {
+            if (left.Count != right.Count) return false;
+            foreach (var pair in left)
+            {
+                if (!right.TryGetValue(pair.Key, out var color) || color != pair.Value) return false;
+            }
+
+            return true;
+        }
+
+        private static bool SameTextures(Dictionary<string, Texture> left, Dictionary<string, Texture> right)
+        {
+            if (left.Count != right.Count) return false;
+            foreach (var pair in left)
+            {
+                if (!right.TryGetValue(pair.Key, out var texture) ||
+                    !ReferenceEquals(texture, pair.Value)) return false;
+            }
+
+            return true;
+        }
+
+        private void ApplyTreeBackgroundPreference()
+        {
+            var mode = UiToolkitPatchesPreferences.ProjectBrowserAlternatingBackground
+                ? AlternatingRowBackground.All
+                : AlternatingRowBackground.None;
+            if (_folderTree != null && _folderTree.showAlternatingRowBackgrounds != mode)
+                _folderTree.showAlternatingRowBackgrounds = mode;
+            if (_assetTree != null && _assetTree.showAlternatingRowBackgrounds != mode)
+                _assetTree.showAlternatingRowBackgrounds = mode;
+        }
+
+        private static VisualElement CreateTintLayer(string name)
+        {
+            var layer = new VisualElement { name = name, pickingMode = PickingMode.Ignore };
+            layer.AddToClassList("utkp-pb-row-layer");
+            layer.AddToClassList("utkp-pb-hidden");
+            return layer;
+        }
+
+        private static VisualElement CreateStripeLayer(string name, bool right)
+        {
+            var stripe = new VisualElement { name = name, pickingMode = PickingMode.Ignore };
+            stripe.AddToClassList("utkp-pb-row-stripe");
+            stripe.AddToClassList(right ? "utkp-pb-row-stripe--right" : "utkp-pb-row-stripe--left");
+            stripe.AddToClassList("utkp-pb-hidden");
+            return stripe;
+        }
+
+        private static VisualElement CreateIconHost()
+        {
+            var host = new VisualElement { name = "iconHost" };
+            host.AddToClassList("utkp-pb-icon-host");
+            host.AddToClassList("utkp-pb-row-icon");
+            var baseImage = new Image
+            {
+                name = "baseIcon", pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.ScaleToFit
+            };
+            baseImage.AddToClassList("utkp-pb-icon-base");
+            host.Add(baseImage);
+            var customOverlay = new Image
+            {
+                name = "customOverlay", pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.ScaleToFit
+            };
+            customOverlay.AddToClassList("utkp-pb-icon-custom-overlay");
+            customOverlay.AddToClassList("utkp-pb-hidden");
+            host.Add(customOverlay);
+            var folderOverlay = new Image
+            {
+                name = "folderOverlay", pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.ScaleToFit
+            };
+            folderOverlay.AddToClassList("utkp-pb-icon-folder-overlay");
+            folderOverlay.AddToClassList("utkp-pb-hidden");
+            host.Add(folderOverlay);
+            return host;
+        }
+
+        private void ConfigureIconHost(VisualElement iconHost, Texture? baseIcon, string path, bool isFolder,
+            string guid, float iconSize, bool gridMode)
+        {
+            var baseImage = iconHost.Q<Image>("baseIcon");
+            var customOverlay = iconHost.Q<Image>("customOverlay");
+            var folderOverlay = iconHost.Q<Image>("folderOverlay");
+            if (baseImage != null)
+            {
+                baseImage.image = baseIcon;
+                baseImage.tintColor = Color.white;
+            }
+
+            if (customOverlay != null)
+            {
+                Texture? overlayTexture = null;
+                if (UiToolkitPatchesPreferences.ProjectBrowserIconOverlay && !string.IsNullOrEmpty(guid))
+                    _iconOverlays.TryGetValue(guid, out overlayTexture);
+                if (overlayTexture != null)
+                {
+                    customOverlay.image = overlayTexture;
+                    customOverlay.RemoveFromClassList("utkp-pb-hidden");
+                }
+                else
+                {
+                    customOverlay.image = null;
+                    customOverlay.AddToClassList("utkp-pb-hidden");
+                }
+            }
+
+            if (folderOverlay != null)
+            {
+                Texture? overlayTexture = null;
+                if (UiToolkitPatchesPreferences.ProjectBrowserFolderContentOverlay && isFolder &&
+                    IsRealDirectoryPath(path)) overlayTexture = GetFolderOverlayIcon(path);
+                if (overlayTexture != null)
+                {
+                    folderOverlay.image = overlayTexture;
+                    var size = iconSize <= 16f ? 10f : Mathf.Max(10f, iconSize * 0.45f);
+                    folderOverlay.style.width = size;
+                    folderOverlay.style.height = size;
+                    folderOverlay.RemoveFromClassList("utkp-pb-hidden");
+                }
+                else
+                {
+                    folderOverlay.image = null;
+                    folderOverlay.AddToClassList("utkp-pb-hidden");
+                }
+            }
+
+            if (gridMode && baseImage != null && UiToolkitPatchesPreferences.ProjectBrowserAssetMarker &&
+                !string.IsNullOrEmpty(guid) && _assetMarkers.TryGetValue(guid, out var markerColor))
+                baseImage.tintColor = markerColor;
+        }
+
+        private void ApplyRowDecorations(VisualElement row, string path, bool isFolder, string guid, bool gridMode)
+        {
+            var markerTint = row.Q<VisualElement>("markerTint");
+            var packageTint = row.Q<VisualElement>("packageTint");
+            var stripeLeft = row.Q<VisualElement>("packageStripeLeft");
+            var stripeRight = row.Q<VisualElement>("packageStripeRight");
+            var hasMarker = false;
+            var markerColor = default(Color);
+            if (UiToolkitPatchesPreferences.ProjectBrowserAssetMarker && !string.IsNullOrEmpty(guid))
+                hasMarker = _assetMarkers.TryGetValue(guid, out markerColor);
+            if (markerTint != null)
+            {
+                if (hasMarker && !gridMode)
+                {
+                    markerTint.style.backgroundColor = new Color(markerColor.r, markerColor.g, markerColor.b, 0.25f);
+                    markerTint.RemoveFromClassList("utkp-pb-hidden");
+                }
+                else
+                {
+                    markerTint.AddToClassList("utkp-pb-hidden");
+                }
+            }
+
+            var packageFile = false;
+            var packageFolder = false;
+            if (UiToolkitPatchesPreferences.ProjectBrowserUnitypackageHighlight &&
+                _unitypackageGuids.Count > 0 && !string.IsNullOrEmpty(path))
+            {
+                if (isFolder && IsRealDirectoryPath(path))
+                    packageFolder = FolderContainsUnitypackageItem(path);
+                else if (!isFolder && !string.IsNullOrEmpty(guid) && _unitypackageGuids.Contains(guid))
+                    packageFile = true;
+            }
+
+            if (packageTint != null)
+            {
+                if (packageFile)
+                {
+                    packageTint.style.backgroundColor = UnitypackageHighlightColor;
+                    packageTint.RemoveFromClassList("utkp-pb-hidden");
+                }
+                else
+                {
+                    packageTint.AddToClassList("utkp-pb-hidden");
+                }
+            }
+
+            if (stripeLeft != null)
+            {
+                if (packageFolder)
+                {
+                    stripeLeft.style.backgroundColor = UnitypackageHighlightColor;
+                    stripeLeft.RemoveFromClassList("utkp-pb-hidden");
+                }
+                else
+                {
+                    stripeLeft.AddToClassList("utkp-pb-hidden");
+                }
+            }
+
+            if (stripeRight != null)
+            {
+                if (packageFolder)
+                {
+                    stripeRight.style.backgroundColor = UnitypackageHighlightColor;
+                    stripeRight.RemoveFromClassList("utkp-pb-hidden");
+                }
+                else
+                {
+                    stripeRight.AddToClassList("utkp-pb-hidden");
+                }
+            }
+        }
+
+        private static void AddBadge(VisualElement badges, string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            var label = new Label(text) { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("utkp-pb-badge");
+            badges.Add(label);
+        }
+
+        private void BindAssetBadges(VisualElement badges, AssetTreeEntry entry)
+        {
+            badges.Clear();
+            if (entry.IsSubAsset || entry.IsFolder)
+            {
+                badges.AddToClassList("utkp-pb-hidden");
+                return;
+            }
+
+            var extension = Path.GetExtension(entry.Path).ToLowerInvariant();
+            if (extension == ".prefab" && UiToolkitPatchesPreferences.ProjectBrowserPrefabInfo &&
+                entry.AssetObject != null)
+            {
+                var prefabType = PrefabUtility.GetPrefabAssetType(entry.AssetObject);
+                var label = prefabType.ToString();
+                if (prefabType == PrefabAssetType.Variant)
+                {
+                    var parent = PrefabUtility.GetCorrespondingObjectFromSource(entry.AssetObject);
+                    if (parent != null) label = "Variant: " + parent.name;
+                }
+
+                AddBadge(badges, label);
+            }
+
+            if (extension == ".mat" && entry.AssetObject is Material material)
+            {
+                if (UiToolkitPatchesPreferences.ProjectBrowserMaterialVariant && material.isVariant &&
+                    material.parent != null)
+                    AddBadge(badges, "Variant: " + material.parent.name);
+                if (UiToolkitPatchesPreferences.ProjectBrowserMaterialQueue)
+                    AddBadge(badges, "Q: " + material.renderQueue);
+                if (UiToolkitPatchesPreferences.ProjectBrowserMaterialShader)
+                {
+                    var shader = material.shader;
+                    AddBadge(badges, shader != null && shader.isSupported ? shader.name : "ERROR MATERIAL");
+                }
+            }
+
+            if (badges.childCount == 0) badges.AddToClassList("utkp-pb-hidden");
+            else badges.RemoveFromClassList("utkp-pb-hidden");
+        }
+
+        private static bool IsRealDirectoryPath(string path)
+        {
+            return !string.IsNullOrEmpty(path) &&
+                   (path == "Assets" || path == "Packages" ||
+                    path.StartsWith("Assets/", StringComparison.Ordinal) ||
+                    path.StartsWith("Packages/", StringComparison.Ordinal));
+        }
+
+        private Texture? GetFolderOverlayIcon(string folder)
+        {
+            if (_folderOverlayIcons.TryGetValue(folder, out var cached)) return cached;
+            Texture? texture = null;
+            try
+            {
+                var absolutePath = ToAbsolutePath(folder);
+                if (Directory.Exists(absolutePath))
+                {
+                    var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                    var examples = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var file in Directory.GetFiles(absolutePath))
+                    {
+                        var name = Path.GetFileName(file);
+                        if (name.StartsWith(".", StringComparison.Ordinal) ||
+                            name.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                        var extension = Path.GetExtension(file);
+                        if (string.IsNullOrEmpty(extension)) continue;
+                        counts.TryGetValue(extension, out var count);
+                        counts[extension] = count + 1;
+                        if (!examples.ContainsKey(extension)) examples[extension] = folder + "/" + name;
+                    }
+
+                    string? bestExtension = null;
+                    var bestCount = 0;
+                    foreach (var pair in counts)
+                    {
+                        if (pair.Value < bestCount) continue;
+                        if (pair.Value == bestCount && bestExtension != null &&
+                            string.Compare(pair.Key, bestExtension, StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                        bestCount = pair.Value;
+                        bestExtension = pair.Key;
+                    }
+
+                    if (bestExtension != null && examples.TryGetValue(bestExtension, out var examplePath))
+                    {
+                        texture = AssetDatabase.GetCachedIcon(examplePath);
+                        if (texture == null)
+                        {
+                            var asset = AssetDatabase.LoadMainAssetAtPath(examplePath);
+                            if (asset != null) texture = AssetPreview.GetMiniThumbnail(asset);
+                        }
+
+                        if (texture == null)
+                            texture = EditorGUIUtility.IconContent("DefaultAsset Icon")?.image;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Unreadable folders simply have no overlay icon.
+            }
+
+            _folderOverlayIcons[folder] = texture;
+            return texture;
+        }
+
+        private bool FolderContainsUnitypackageItem(string folder)
+        {
+            if (_folderPackageHighlights.TryGetValue(folder, out var cached)) return cached;
+            var found = false;
+            try
+            {
+                var absolutePath = ToAbsolutePath(folder);
+                if (Directory.Exists(absolutePath))
+                {
+                    foreach (var file in Directory.GetFiles(absolutePath))
+                    {
+                        var name = Path.GetFileName(file);
+                        if (name.StartsWith(".", StringComparison.Ordinal) ||
+                            name.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                        var guid = AssetDatabase.AssetPathToGUID(folder + "/" + name);
+                        if (!string.IsNullOrEmpty(guid) && _unitypackageGuids.Contains(guid))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (!found)
+                    {
+                        foreach (var directory in Directory.GetDirectories(absolutePath))
+                        {
+                            var name = Path.GetFileName(directory);
+                            if (name.StartsWith(".", StringComparison.Ordinal) ||
+                                name.EndsWith("~", StringComparison.Ordinal)) continue;
+                            if (FolderContainsUnitypackageItem(folder + "/" + name))
+                            {
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                found = false;
+            }
+
+            _folderPackageHighlights[folder] = found;
+            return found;
+        }
+
+        private TreeRowLineState? GetTreeLineState(VisualElement row)
+        {
+            var item = FindTreeItemContainer(row);
+            if (item == null) return null;
+            if (_treeLineStates.TryGetValue(item, out var existing))
+            {
+                existing.Row = row;
+                return existing;
+            }
+
+            var state = new TreeRowLineState(item, row);
+            _treeLineStates.Add(item, state);
+            item.generateVisualContent += state.Draw;
+            return state;
+        }
+
+        private void ClearTreeLine(VisualElement row)
+        {
+            var item = FindTreeItemContainer(row);
+            if (item != null && _treeLineStates.TryGetValue(item, out var state)) state.Clear();
+        }
+
+        private bool FolderHasNextSibling(string folderPath)
+        {
+            if (string.IsNullOrEmpty(folderPath)) return false;
+            var slash = folderPath.LastIndexOf('/');
+            if (slash <= 0) return false;
+            var parent = folderPath.Substring(0, slash);
+            var siblings = GetSubFolders(parent);
+            for (var index = 0; index < siblings.Count; index++)
+            {
+                if (!string.Equals(siblings[index], folderPath, StringComparison.OrdinalIgnoreCase)) continue;
+                return index + 1 < siblings.Count;
+            }
+
+            return false;
+        }
+
+        private void ConfigureFolderTreeLine(VisualElement row, FolderNode node)
+        {
+            if (!UiToolkitPatchesPreferences.ProjectBrowserHierarchyLines || node == null ||
+                node.IsFavoritesRoot || node.IsSaved || node.IsPathFavorite ||
+                !IsRealDirectoryPath(node.Path))
+            {
+                ClearTreeLine(row);
+                return;
+            }
+
+            var state = GetTreeLineState(row);
+            if (state == null) return;
+            var path = node.Path;
+            var depth = GetFolderTreeDepth(path);
+            var hasChildrenStem = node.TreeId > 0 && _folderTree.IsExpanded(node.TreeId) &&
+                                  GetSubFolders(path).Count > 0;
+            var hasNextSibling = depth >= 1 && FolderHasNextSibling(path);
+            List<int>? ancestors = null;
+            if (depth >= 2)
+            {
+                ancestors = new List<int>();
+                var parts = path.Split('/');
+                var prefix = parts[0];
+                for (var index = 1; index < parts.Length - 1; index++)
+                {
+                    prefix += "/" + parts[index];
+                    if (FolderHasNextSibling(prefix)) ancestors.Add(index - 1);
+                }
+            }
+
+            state.Configure(depth, hasChildrenStem, hasNextSibling, ancestors);
+        }
+
+        private void ConfigureAssetTreeLine(VisualElement row, AssetTreeEntry entry)
+        {
+            if (!UiToolkitPatchesPreferences.ProjectBrowserHierarchyLines || entry == null)
+            {
+                ClearTreeLine(row);
+                return;
+            }
+
+            var state = GetTreeLineState(row);
+            if (state == null) return;
+            if (entry.IsSubAsset)
+            {
+                state.Configure(1, false, !entry.IsLastSubAsset, null);
+            }
+            else
+            {
+                var expanded = entry.SubAssetCount > 0 && entry.TreeId > 0 &&
+                               _assetTree.IsExpanded(entry.TreeId);
+                state.Configure(0, expanded, false, null);
+            }
+        }
+
+        private void ScheduleTreeLineRefresh()
+        {
+            if (_disposed || _treeLineRefreshQueued) return;
+            _treeLineRefreshQueued = true;
+            EditorApplication.delayCall += DeferredTreeLineRefresh;
+        }
+
+        private void DeferredTreeLineRefresh()
+        {
+            _treeLineRefreshQueued = false;
+            if (_disposed) return;
+            foreach (var row in _treeItemRows)
+            {
+                if (row != null && row.userData is FolderNode node) ConfigureFolderTreeLine(row, node);
+            }
+
+            foreach (var pair in _assetTreeVisibleEntries)
+            {
+                if (pair.Key != null) ConfigureAssetTreeLine(pair.Key, pair.Value);
             }
         }
 

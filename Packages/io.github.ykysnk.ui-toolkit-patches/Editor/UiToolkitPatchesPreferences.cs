@@ -57,6 +57,36 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string ProjectBrowserShowSuffixKey =
             "io.github.ykysnk.ui-toolkit-patches.project-browser-show-suffix";
 
+        private const string ProjectBrowserAlternatingBackgroundKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-alternating-background";
+
+        private const string ProjectBrowserHierarchyLinesKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-hierarchy-lines";
+
+        private const string ProjectBrowserFolderContentOverlayKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-folder-content-overlay";
+
+        private const string ProjectBrowserIconOverlayKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-icon-overlay";
+
+        private const string ProjectBrowserAssetMarkerKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-asset-marker";
+
+        private const string ProjectBrowserUnitypackageHighlightKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-unitypackage-highlight";
+
+        private const string ProjectBrowserPrefabInfoKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-prefab-info";
+
+        private const string ProjectBrowserMaterialVariantKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-material-variant";
+
+        private const string ProjectBrowserMaterialQueueKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-material-queue";
+
+        private const string ProjectBrowserMaterialShaderKey =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser-material-shader";
+
         private const string IncreaseAssetImportWorkersKey =
             "io.github.ykysnk.ui-toolkit-patches.increase-asset-import-workers";
 
@@ -93,6 +123,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _fixUnitySearchFolderScore;
         private static bool _rewriteProjectBrowser;
         private static bool _projectBrowserShowSuffix;
+        private static bool _projectBrowserAlternatingBackground;
+        private static bool _projectBrowserHierarchyLines;
+        private static bool _projectBrowserFolderContentOverlay;
+        private static bool _projectBrowserIconOverlay;
+        private static bool _projectBrowserAssetMarker;
+        private static bool _projectBrowserUnitypackageHighlight;
+        private static bool _projectBrowserPrefabInfo;
+        private static bool _projectBrowserMaterialVariant;
+        private static bool _projectBrowserMaterialQueue;
+        private static bool _projectBrowserMaterialShader;
         private static bool _increaseAssetImportWorkers;
         private static int _assetImportWorkerCount;
         private static bool _optimizeLilEditorToolboxPolygonCounter;
@@ -132,6 +172,26 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 EditorPrefs.GetBool(RewriteProjectBrowserKey, false);
             _projectBrowserShowSuffix =
                 EditorPrefs.GetBool(ProjectBrowserShowSuffixKey, true);
+            _projectBrowserAlternatingBackground =
+                EditorPrefs.GetBool(ProjectBrowserAlternatingBackgroundKey, true);
+            _projectBrowserHierarchyLines =
+                EditorPrefs.GetBool(ProjectBrowserHierarchyLinesKey, true);
+            _projectBrowserFolderContentOverlay =
+                EditorPrefs.GetBool(ProjectBrowserFolderContentOverlayKey, true);
+            _projectBrowserIconOverlay =
+                EditorPrefs.GetBool(ProjectBrowserIconOverlayKey, true);
+            _projectBrowserAssetMarker =
+                EditorPrefs.GetBool(ProjectBrowserAssetMarkerKey, true);
+            _projectBrowserUnitypackageHighlight =
+                EditorPrefs.GetBool(ProjectBrowserUnitypackageHighlightKey, true);
+            _projectBrowserPrefabInfo =
+                EditorPrefs.GetBool(ProjectBrowserPrefabInfoKey, true);
+            _projectBrowserMaterialVariant =
+                EditorPrefs.GetBool(ProjectBrowserMaterialVariantKey, true);
+            _projectBrowserMaterialQueue =
+                EditorPrefs.GetBool(ProjectBrowserMaterialQueueKey, true);
+            _projectBrowserMaterialShader =
+                EditorPrefs.GetBool(ProjectBrowserMaterialShaderKey, true);
             _increaseAssetImportWorkers =
                 EditorPrefs.GetBool(IncreaseAssetImportWorkersKey, false);
             _assetImportWorkerCount = Mathf.Clamp(
@@ -346,6 +406,126 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        internal static bool ProjectBrowserAlternatingBackground
+        {
+            get => _projectBrowserAlternatingBackground;
+            set
+            {
+                if (_projectBrowserAlternatingBackground == value) return;
+                _projectBrowserAlternatingBackground = value;
+                EditorPrefs.SetBool(ProjectBrowserAlternatingBackgroundKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserHierarchyLines
+        {
+            get => _projectBrowserHierarchyLines;
+            set
+            {
+                if (_projectBrowserHierarchyLines == value) return;
+                _projectBrowserHierarchyLines = value;
+                EditorPrefs.SetBool(ProjectBrowserHierarchyLinesKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserFolderContentOverlay
+        {
+            get => _projectBrowserFolderContentOverlay;
+            set
+            {
+                if (_projectBrowserFolderContentOverlay == value) return;
+                _projectBrowserFolderContentOverlay = value;
+                EditorPrefs.SetBool(ProjectBrowserFolderContentOverlayKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserIconOverlay
+        {
+            get => _projectBrowserIconOverlay;
+            set
+            {
+                if (_projectBrowserIconOverlay == value) return;
+                _projectBrowserIconOverlay = value;
+                EditorPrefs.SetBool(ProjectBrowserIconOverlayKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserAssetMarker
+        {
+            get => _projectBrowserAssetMarker;
+            set
+            {
+                if (_projectBrowserAssetMarker == value) return;
+                _projectBrowserAssetMarker = value;
+                EditorPrefs.SetBool(ProjectBrowserAssetMarkerKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserUnitypackageHighlight
+        {
+            get => _projectBrowserUnitypackageHighlight;
+            set
+            {
+                if (_projectBrowserUnitypackageHighlight == value) return;
+                _projectBrowserUnitypackageHighlight = value;
+                EditorPrefs.SetBool(ProjectBrowserUnitypackageHighlightKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserPrefabInfo
+        {
+            get => _projectBrowserPrefabInfo;
+            set
+            {
+                if (_projectBrowserPrefabInfo == value) return;
+                _projectBrowserPrefabInfo = value;
+                EditorPrefs.SetBool(ProjectBrowserPrefabInfoKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserMaterialVariant
+        {
+            get => _projectBrowserMaterialVariant;
+            set
+            {
+                if (_projectBrowserMaterialVariant == value) return;
+                _projectBrowserMaterialVariant = value;
+                EditorPrefs.SetBool(ProjectBrowserMaterialVariantKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserMaterialQueue
+        {
+            get => _projectBrowserMaterialQueue;
+            set
+            {
+                if (_projectBrowserMaterialQueue == value) return;
+                _projectBrowserMaterialQueue = value;
+                EditorPrefs.SetBool(ProjectBrowserMaterialQueueKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
+        internal static bool ProjectBrowserMaterialShader
+        {
+            get => _projectBrowserMaterialShader;
+            set
+            {
+                if (_projectBrowserMaterialShader == value) return;
+                _projectBrowserMaterialShader = value;
+                EditorPrefs.SetBool(ProjectBrowserMaterialShaderKey, value);
+                ProjectBrowserRewriteView.RefreshAll();
+            }
+        }
+
         internal static bool IncreaseAssetImportWorkers
         {
             get => _increaseAssetImportWorkers;
@@ -395,7 +575,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     "UI Toolkit Patches", "Animator", "State Machine", "Inspector", "Behaviour", "Override",
                     "Dialog", "Popup", "Performance", "Memory", "Cleanup", "Armature Lock", "NDMF",
                     "Property Monitor", "Update Loop", "Unity Search", "Search Index", "Project Browser",
-                    "Import Workers", "Asset Pipeline", "Polygon Counter", "Hierarchy"
+                    "Import Workers", "Asset Pipeline", "Polygon Counter", "Hierarchy",
+                    "Project Browser", "Folder Overlay", "Hierarchy Lines", "Icon Overlay", "Asset Marker",
+                    "Prefab Info", "Material", "Render Queue", "Shader", "Variant", "Unitypackage",
+                    "lilEditorToolbox"
                 }
             };
         }

@@ -85,7 +85,10 @@ msgid "label.preferences.section.overrides"
 msgstr "界面替换"
 
 msgid "label.preferences.section.project"
-msgstr "项目"
+msgstr "项目与搜索工具"
+
+msgid "label.preferences.section.project_browser"
+msgstr "Project 浏览器"
 
 msgid "label.preferences.section.memory"
 msgstr "内存与自动清理"
@@ -129,6 +132,66 @@ msgstr "在 Project 浏览器中显示文件后缀"
 msgid "label.preferences.project_browser_show_suffix:tooltip"
 msgstr "在改写后的 Project 浏览器中，在资源名称后显示扩展名（例如 .cs、.prefab、.asset）。默认开启；关闭后仅显示不含后缀的名称。"
 
+msgid "label.preferences.project_browser_alternating_background"
+msgstr "交替行背景色"
+
+msgid "label.preferences.project_browser_alternating_background:tooltip"
+msgstr "在文件夹树与资源列表/网格中交替显示行背景色。"
+
+msgid "label.preferences.project_browser_hierarchy_lines"
+msgstr "文件夹与子资源层级线"
+
+msgid "label.preferences.project_browser_hierarchy_lines:tooltip"
+msgstr "绘制连接文件夹与子资源的树状层级引导线。"
+
+msgid "label.preferences.project_browser_folder_content_overlay"
+msgstr "文件夹内容图标叠加"
+
+msgid "label.preferences.project_browser_folder_content_overlay:tooltip"
+msgstr "在文件夹图标上叠加显示主要文件类型的小图标。"
+
+msgid "label.preferences.project_browser_icon_overlay"
+msgstr "自定义图标叠加"
+
+msgid "label.preferences.project_browser_icon_overlay:tooltip"
+msgstr "将项目 Icon Overlay 数据中的各资源叠加贴图绘制在资源图标上。"
+
+msgid "label.preferences.project_browser_asset_marker"
+msgstr "资源标记颜色"
+
+msgid "label.preferences.project_browser_asset_marker:tooltip"
+msgstr "使用 Asset Marker 颜色在列表中作为行背景色、在网格中作为图标着色来标记资源与文件夹。"
+
+msgid "label.preferences.project_browser_unitypackage_highlight"
+msgstr "Unitypackage 导入高亮"
+
+msgid "label.preferences.project_browser_unitypackage_highlight:tooltip"
+msgstr "高亮当前选中的 Unitypackage 所导入的资源，并在包含这些资源的文件夹边缘显示标记。"
+
+msgid "label.preferences.project_browser_prefab_info"
+msgstr "Prefab 信息标签"
+
+msgid "label.preferences.project_browser_prefab_info:tooltip"
+msgstr "在资源列表的 Prefab 名称后显示 Prefab 类型标签（Regular、Variant、Variant: 父对象等）。"
+
+msgid "label.preferences.project_browser_material_variant"
+msgstr "材质 Variant 标签"
+
+msgid "label.preferences.project_browser_material_variant:tooltip"
+msgstr "在资源列表中为材质变体显示父材质名称的 Variant 标签。"
+
+msgid "label.preferences.project_browser_material_queue"
+msgstr "材质渲染队列标签"
+
+msgid "label.preferences.project_browser_material_queue:tooltip"
+msgstr "在资源列表中为每个材质显示渲染队列数值（Q: ...）标签。"
+
+msgid "label.preferences.project_browser_material_shader"
+msgstr "材质 Shader 标签"
+
+msgid "label.preferences.project_browser_material_shader:tooltip"
+msgstr "在资源列表中为每个材质显示 Shader 名称（不支持时显示 ERROR MATERIAL）标签。"
+
 msgid "label.preferences.increase_asset_import_workers"
 msgstr "增加 Asset Import Worker 数量"
 
@@ -158,7 +221,6 @@ msgstr "在场景中选择"
 
 msgid "label.prefab_overrides.context_menu.ping_asset"
 msgstr "在项目中定位资源"
-
 
 msgid "label.prefab_overrides.revert_all:tooltip"
 msgstr "还原所有覆盖。"

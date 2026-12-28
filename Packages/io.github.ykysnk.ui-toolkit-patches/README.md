@@ -50,9 +50,12 @@ width is remembered across popups. Added-only and removed-only previews open at 
 `Preferences > UI Toolkit Patches` is a UI Toolkit page (UXML/USS) with grouped cards, inline descriptions and a
 live language picker (English, Japanese, Simplified Chinese, Traditional Chinese). It has options to disable the
 Animator State Machine Inspector override and the Prefab Overrides window override. Both are enabled by default;
-disabling one returns Unity's native IMGUI view. A Project section groups the Rewrite Project Browser trial, its
-Show File Suffix option (on by default), and the project search, picker and preview options. Sliders for cleanup and
-update-rate settings disable themselves while their toggle is off.
+disabling one returns Unity's native IMGUI view. A dedicated Project Browser section groups Rewrite Project Browser,
+Show File Suffix (on by default) and the project row appearance options (all on by default): Alternating Row
+Backgrounds, Folder & Subasset Hierarchy Lines, Folder Content Overlay, Custom Icon Overlays, Asset Marker Colors,
+Unitypackage Import Highlight, Prefab Info Badges, Material Variant Badge, Material Render Queue Badge and Material
+Shader Badge. A separate Project & Search Tools section groups the picker, previewer and Unity Search options. Sliders
+for cleanup and update-rate settings disable themselves while their toggle is off.
 
 Performance and memory options (all disabled by default):
 
@@ -93,12 +96,11 @@ Performance and memory options (all disabled by default):
 - **Rewrite Project Browser (Trial)** (default off): replaces the Project window's IMGUI content with a UI Toolkit
   view while keeping the native Project window as the host, so focus, layout, the Project tab, and UI Toolkit toolbar
   extensions attached to the Project window keep working. Includes the native Favorites saved-search tree (All Materials,
-  All Models, All Prefabs from `SavedSearchFilters`, custom saved searches, and bookmarked assets/folders added from the
-  native `Assets/Add to Favorites` menu), a persistent search scope bar (All / In Packages / In Assets / Selected
+  All Models, All Prefabs from `SavedSearchFilters`, custom saved searches, and browser bookmarks added from the
+  `Assets/Add to Favorites` menu), a persistent search scope bar (All / In Packages / In Assets / Selected
   folder), an in-field clear button, and project-wide or scoped search via `AssetDatabase.FindAssets`; clicking a
-  folder while searching exits search and browses that folder. left-tree icons and hierarchy lines
-  from EditorToolbox via `projectWindowItemOnGUI` (callback rects use native tree indentation geometry so the lines align
-  with UI Toolkit foldout columns), empty-folder outline icons, a thin draggable pane divider, the framed
+  folder while searching exits search and browses that folder. Folder icons show small content-type overlays for the
+  files inside, and a thin draggable pane divider, the framed
   Create (+) menu with a dropdown arrow, a rounded project search box with an embedded magnifier and
   advanced Search window jump button, square framed type/label/import-log filter buttons with hover highlight and
   native searchable `PopupList` menus, Save search, hidden packages visibility toggle with the hidden package count
@@ -107,7 +109,7 @@ Performance and memory options (all disabled by default):
   registered package nodes shown by
   package display name, breadcrumb bar with package display names and clickable arrow menus listing subfolders
   (including after the current folder), UI Toolkit `TreeView` asset list with native foldout arrows for collapsible
-  subassets and alternating row backgrounds, natural base-name sorting, empty-folder hint,
+  subassets, natural base-name sorting, empty-folder hint,
   bottom selected-path bar with an item icon and an icon-size slider (leftmost is list/tree mode; dragging right
   switches to icon grid; grid cells load async `AssetPreview` thumbnails for models, materials and other assets;
   normal browsing and search results keep independent size settings, defaulting to list 16px for browsing and
@@ -116,21 +118,27 @@ Performance and memory options (all disabled by default):
   selects that item (including its tree row) before the context menu opens. Assets and folders can be dragged onto
   folder rows in the tree/list or breadcrumb segments to move them with
   `AssetDatabase.MoveAsset`; drags also start a native `DragAndDrop` operation, so tools such as Editor Patcher's
-  Object Shelf tray can react to and accept the dragged asset. Extension callbacks
-  (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are invoked through an
-  IMGUIContainer overlay with matching native indentation rects, including subasset rows, so plugin overlays such as
-  EditorToolbox's hierarchy lines and prefab badges still draw. Right-click context menus are queued until after a
-  repaint so the clicked row is visibly highlighted before the native menu opens. In search results, lilEditorToolbox's
-  material/prefab badges (render queue, shader, variant, prefab type) are shifted to start after the full asset location
-  instead of overlapping it. lilEditorToolbox's alternating project background
-  component is skipped while the rewrite is active because the TreeView and grid rows draw their own stable
-  alternating stripes. Trial limitations: OS file drag-in and inline rename are not implemented yet; turn off to
-  restore the native Project window.
+  Object Shelf tray can react to and accept the dragged asset. Folder and subasset hierarchy guide lines, folder
+  content overlays, custom icon overlays, asset marker highlights, unitypackage import highlights, and prefab/material
+  info badges (render queue, shader, variant, prefab type) are drawn with UI Toolkit elements in the rows themselves;
+  in search results badges follow the full asset location instead of overlapping it. Extension callbacks
+  (`EditorApplication.projectWindowItemOnGUI` and `projectWindowItemInstanceOnGUI`) are still invoked through an
+  IMGUIContainer overlay with matching native indentation rects, including subasset rows, so other editor plugins and
+  custom project extension components keep receiving their callbacks. While the rewrite is active, the built-in
+  lilEditorToolbox Project Extension components are patched to skip their own IMGUI drawing so they do not double-draw
+  over the UI Toolkit decorations, while the callback events themselves remain connected. Right-click context menus
+  are queued until after a repaint so the clicked row is visibly highlighted before the native menu opens. Trial
+  limitations: OS file drag-in and inline rename are not implemented yet; turn off to restore the native Project window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
-  `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions. While the
-  rewritten Project Browser is active, lilEditorToolbox's extension drawer is patched to skip rendering its own file
-  extension while still advancing the label rect by the extension width, so its prefab/material badges keep the same
-  position. Other `projectWindowItemOnGUI` callbacks and lilEditorToolbox components are untouched.
+  `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions.
+- **Project Browser appearance options** (all on by default): **Alternating Row Backgrounds** shades alternate rows
+  in the folder tree and asset list/grid; **Folder & Subasset Hierarchy Lines** draws UI Toolkit guide lines between
+  folders and subassets; **Folder Content Overlay** overlays a small icon of the dominant file type on folder icons;
+  **Custom Icon Overlays** draws per-asset overlay textures from existing Icon Overlay data (read from
+  lilEditorToolbox when installed); **Asset Marker Colors** applies existing Asset Marker colors as list row tints and
+  grid icon tints; **Unitypackage Import Highlight** highlights assets from the currently selected unitypackage and
+  marks folders containing them; **Prefab Info Badges**, **Material Variant Badge**, **Material Render Queue Badge**
+  and **Material Shader Badge** append the corresponding info badges to asset-list rows.
 - **Limit Editor Update Rate** (default off, 120 Hz default): throttling heavy callbacks can make Unity spin
   `EditorApplication.update` thousands of times per second, which overdrives Armature Lock Burst jobs and other
   per-frame work. When enabled, the limiter sleeps the main thread to the configured rate while editing (skipped
@@ -176,6 +184,13 @@ The documentation site covers both overrides, the comparison popup and the prefe
 
 The site is available in English, Japanese, Simplified Chinese and Traditional Chinese; the links above open the
 English text and the language picker in the corner switches the rest.
+
+## Credits
+
+- [lilEditorToolbox](https://github.com/lilxyzw/lilEditorToolbox) by lilxyzw - inspiration and behavioral reference for
+  the Project Browser project-extension features (folder hierarchy lines, file/folder overlay icons, prefab/material
+  info badges, asset markers and unitypackage highlighting). The UI Toolkit implementations in this package were
+  written independently; no lilEditorToolbox source code was copied.
 
 ## License
 

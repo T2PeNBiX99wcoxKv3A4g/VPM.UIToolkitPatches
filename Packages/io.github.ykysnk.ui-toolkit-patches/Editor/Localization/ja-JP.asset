@@ -133,7 +133,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.section.project
-    translate: "\u30d7\u30ed\u30b8\u30a7\u30af\u30c8"
+    translate: "プロジェクトと検索ツール"
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -279,6 +279,111 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.prefab_comparison.apply:tooltip
     translate: "\u3053\u306e\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\u306e\u30aa\u30fc\u30d0\u30fc\u30e9\u30a4\u30c9\u3092\u9069\u7528\u3057\u307e\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.section.project_browser
+    translate: "Project ブラウザー"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_alternating_background
+    translate: "行の背景色を交互に表示"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_alternating_background:tooltip
+    translate: "フォルダーツリーとアセット一覧／グリッドの行背景色を交互に表示します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_hierarchy_lines
+    translate: "フォルダーとサブアセットの階層線"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_hierarchy_lines:tooltip
+    translate: "フォルダーとサブアセットを結ぶツリーの階層ガイド線を描画します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_folder_content_overlay
+    translate: "フォルダー内容アイコンのオーバーレイ"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_folder_content_overlay:tooltip
+    translate: "フォルダーアイコン上に、主なファイル種類の小さいアイコンをオーバーレイ表示します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_icon_overlay
+    translate: "カスタムアイコンのオーバーレイ"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_icon_overlay:tooltip
+    translate: "プロジェクトの Icon Overlay データにあるアセットごとのオーバーレイテクスチャをアセットアイコン上に描画します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_asset_marker
+    translate: "アセットマーカーの色"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_asset_marker:tooltip
+    translate: "Asset Marker の色を使用し、一覧では行の背景色、グリッドではアイコンの色付けでアセットとフォルダーをマークします。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_unitypackage_highlight
+    translate: "Unitypackage インポートのハイライト"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_unitypackage_highlight:tooltip
+    translate: "選択中の Unitypackage からインポートされたアセットをハイライトし、それらを含むフォルダーの端にマークを表示します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_prefab_info
+    translate: "Prefab 情報バッジ"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_prefab_info:tooltip
+    translate: "アセット一覧の Prefab 名の後ろに Prefab 種類のバッジ（Regular、Variant、Variant: 親など）を表示します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_variant
+    translate: "マテリアル Variant バッジ"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_variant:tooltip
+    translate: "アセット一覧でマテリアルバリアントに親マテリアル名の Variant バッジを表示します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_queue
+    translate: "マテリアル Render Queue バッジ"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_queue:tooltip
+    translate: "アセット一覧で各マテリアルの Render Queue 値（Q: ...）をバッジとして表示します。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_shader
+    translate: "マテリアル Shader バッジ"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_shader:tooltip
+    translate: "アセット一覧で各マテリアルの Shader 名（未対応時は ERROR MATERIAL）をバッジとして表示します。"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

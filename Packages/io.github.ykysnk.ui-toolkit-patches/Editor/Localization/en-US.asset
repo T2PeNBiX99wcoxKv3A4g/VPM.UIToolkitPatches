@@ -133,7 +133,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.section.project
-    translate: "Project"
+    translate: "Project & Search Tools"
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -279,6 +279,111 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.prefab_comparison.apply:tooltip
     translate: "Apply overrides on this object."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.section.project_browser
+    translate: "Project Browser"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_alternating_background
+    translate: "Alternating Row Backgrounds"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_alternating_background:tooltip
+    translate: "Alternate row shading in the folder tree and asset list/grid."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_hierarchy_lines
+    translate: "Folder & Subasset Hierarchy Lines"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_hierarchy_lines:tooltip
+    translate: "Draw tree guide lines connecting folders and subassets."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_folder_content_overlay
+    translate: "Folder Content Overlay"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_folder_content_overlay:tooltip
+    translate: "Overlay a small icon of the dominant file type inside a folder on folder icons."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_icon_overlay
+    translate: "Custom Icon Overlays"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_icon_overlay:tooltip
+    translate: "Draw per-asset overlay textures from the project's Icon Overlay data on top of asset icons."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_asset_marker
+    translate: "Asset Marker Colors"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_asset_marker:tooltip
+    translate: "Use Asset Marker colors to tint list rows and grid icons."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_unitypackage_highlight
+    translate: "Unitypackage Import Highlight"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_unitypackage_highlight:tooltip
+    translate: "Highlight assets imported from the selected Unitypackage, including edge markers for folders that contain imported assets."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_prefab_info
+    translate: "Prefab Info Badges"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_prefab_info:tooltip
+    translate: "Show prefab type badges after prefab names (Regular, Variant, Variant: parent and so on) in the asset list."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_variant
+    translate: "Material Variant Badge"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_variant:tooltip
+    translate: "Show the parent material name as a Variant badge for material variants in the asset list."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_queue
+    translate: "Material Render Queue Badge"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_queue:tooltip
+    translate: "Show each material's render queue value (Q: ...) as a badge in the asset list."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_shader
+    translate: "Material Shader Badge"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_shader:tooltip
+    translate: "Show each material's shader name (or ERROR MATERIAL when unsupported) as a badge in the asset list."
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

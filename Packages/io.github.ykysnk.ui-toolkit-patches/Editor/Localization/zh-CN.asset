@@ -133,7 +133,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.section.project
-    translate: "\u9879\u76ee"
+    translate: "项目与搜索工具"
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -279,6 +279,111 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.prefab_comparison.apply:tooltip
     translate: "\u5e94\u7528\u6b64\u5bf9\u8c61\u4e0a\u7684\u8986\u76d6\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.section.project_browser
+    translate: "Project 浏览器"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_alternating_background
+    translate: "交替行背景色"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_alternating_background:tooltip
+    translate: "在文件夹树与资源列表/网格中交替显示行背景色。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_hierarchy_lines
+    translate: "文件夹与子资源层级线"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_hierarchy_lines:tooltip
+    translate: "绘制连接文件夹与子资源的树状层级引导线。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_folder_content_overlay
+    translate: "文件夹内容图标叠加"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_folder_content_overlay:tooltip
+    translate: "在文件夹图标上叠加显示主要文件类型的小图标。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_icon_overlay
+    translate: "自定义图标叠加"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_icon_overlay:tooltip
+    translate: "将项目 Icon Overlay 数据中的各资源叠加贴图绘制在资源图标上。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_asset_marker
+    translate: "资源标记颜色"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_asset_marker:tooltip
+    translate: "使用 Asset Marker 颜色在列表中作为行背景色、在网格中作为图标着色来标记资源与文件夹。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_unitypackage_highlight
+    translate: "Unitypackage 导入高亮"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_unitypackage_highlight:tooltip
+    translate: "高亮当前选中的 Unitypackage 所导入的资源，并在包含这些资源的文件夹边缘显示标记。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_prefab_info
+    translate: "Prefab 信息标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_prefab_info:tooltip
+    translate: "在资源列表的 Prefab 名称后显示 Prefab 类型标签（Regular、Variant、Variant: 父对象等）。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_variant
+    translate: "材质 Variant 标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_variant:tooltip
+    translate: "在资源列表中为材质变体显示父材质名称的 Variant 标签。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_queue
+    translate: "材质渲染队列标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_queue:tooltip
+    translate: "在资源列表中为每个材质显示渲染队列数值（Q: ...）标签。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_shader
+    translate: "材质 Shader 标签"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_shader:tooltip
+    translate: "在资源列表中为每个材质显示 Shader 名称（不支持时显示 ERROR MATERIAL）标签。"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

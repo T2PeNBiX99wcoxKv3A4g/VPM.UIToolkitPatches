@@ -56,7 +56,15 @@
 .utkp-pb-bottom-icon { width: 16px; height: 16px; margin-right: 4px; }
 .utkp-pb-bottom-path { flex-grow: 1; flex-shrink: 1; color: rgb(210, 210, 210); font-size: 11px; }
 .utkp-pb-size-slider { width: 55px; height: 16px; margin-left: 4px; margin-right: 0; }
-.utkp-pb-row { flex-direction: row; align-items: center; background-color: rgb(51, 51, 51); }
+.utkp-pb-row { position: relative; flex-direction: row; align-items: center; background-color: rgb(51, 51, 51); }
+.utkp-pb-row-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.utkp-pb-row-stripe { position: absolute; top: 0; bottom: 0; width: 6px; }
+.utkp-pb-row-stripe--left { left: 0; }
+.utkp-pb-row-stripe--right { right: 0; }
+.utkp-pb-icon-host { position: relative; flex-shrink: 0; }
+.utkp-pb-icon-base { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.utkp-pb-icon-custom-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.utkp-pb-icon-folder-overlay { position: absolute; right: 0; bottom: 0; background-color: rgba(25, 25, 25, 0.72); border-radius: 1px; }
 .utkp-pb-row--odd { background-color: rgb(55, 55, 55); }
 .utkp-pb-row--selected, .utkp-pb-row--selected:hover { background-color: rgb(44, 93, 135); }
 .utkp-pb-row:hover { background-color: rgba(255,255,255,0.04); }
@@ -68,8 +76,10 @@
 .utkp-pb-row-label { color: rgb(210, 210, 210); font-size: 12px; }
 .utkp-pb-list-row .utkp-pb-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
 .utkp-pb-grid-cell .utkp-pb-row-label { font-size: 11px; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.utkp-pb-row-location { color: rgb(150, 150, 150); font-size: 11px; }
-.utkp-pb-tree-row { flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
+.utkp-pb-row-location { color: rgb(150, 150, 150); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; min-width: 0; }
+.utkp-pb-badges { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 2px; }
+.utkp-pb-badge { height: 14px; margin-left: 4px; padding: 0 3px; background-color: rgb(34, 73, 128); color: rgb(225, 235, 248); font-size: 10px; border-radius: 2px; -unity-text-align: middle-center; white-space: nowrap; }
+.utkp-pb-tree-row { position: relative; flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
 .utkp-pb-tree-label { color: rgb(210, 210, 210); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
 .utkp-pb-drag-ghost { position: absolute; height: 20px; padding-left: 6px; padding-right: 6px; background-color: rgba(61,61,61,0.95); border-width: 1px; border-color: rgb(34,34,34); }
 .utkp-pb-drag-ghost-label { color: rgb(210, 210, 210); font-size: 11px; }
@@ -79,6 +89,6 @@
 .utkp-pb-asset-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-asset-treeview .unity-collection-view__item--selected { background-color: rgb(44, 93, 135); }
 .utkp-pb-asset-treeview .unity-tree-view__item-content { margin-left: -2px; }
-.utkp-pb-asset-tree-row { flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
+.utkp-pb-asset-tree-row { position: relative; flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
 .utkp-pb-asset-tree-row .utkp-pb-row-icon { margin-right: 1px; }
 .utkp-pb-asset-tree-row .utkp-pb-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }

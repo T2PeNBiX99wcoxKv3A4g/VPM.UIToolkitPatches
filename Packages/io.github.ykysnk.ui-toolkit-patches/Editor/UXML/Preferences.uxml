@@ -29,7 +29,7 @@
             </ui:VisualElement>
 
             <ui:VisualElement class="utkp-prefs__section">
-                <ui:Label text="label.preferences.section.project" class="utkp-prefs__section-title"/>
+                <ui:Label text="label.preferences.section.project_browser" class="utkp-prefs__section-title"/>
                 <ui:VisualElement class="utkp-card">
                     <ui:VisualElement class="utkp-row">
                         <ui:Toggle name="rewriteProjectBrowser" text="label.preferences.rewrite_project_browser" class="utkp-toggle"/>
@@ -40,6 +40,52 @@
                         <ui:Label text="label.preferences.project_browser_show_suffix:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>
                     <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserAlternatingBackground" text="label.preferences.project_browser_alternating_background" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_alternating_background:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserHierarchyLines" text="label.preferences.project_browser_hierarchy_lines" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_hierarchy_lines:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserFolderContentOverlay" text="label.preferences.project_browser_folder_content_overlay" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_folder_content_overlay:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserIconOverlay" text="label.preferences.project_browser_icon_overlay" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_icon_overlay:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserAssetMarker" text="label.preferences.project_browser_asset_marker" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_asset_marker:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserUnitypackageHighlight" text="label.preferences.project_browser_unitypackage_highlight" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_unitypackage_highlight:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserPrefabInfo" text="label.preferences.project_browser_prefab_info" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_prefab_info:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserMaterialVariant" text="label.preferences.project_browser_material_variant" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_material_variant:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserMaterialQueue" text="label.preferences.project_browser_material_queue" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_material_queue:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="projectBrowserMaterialShader" text="label.preferences.project_browser_material_shader" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.project_browser_material_shader:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="utkp-prefs__section">
+                <ui:Label text="label.preferences.section.project" class="utkp-prefs__section-title"/>
+                <ui:VisualElement class="utkp-card">
+                    <ui:VisualElement class="utkp-row">
                         <ui:Toggle name="speedUpAdvancedObjectPicker" text="label.preferences.speed_up_advanced_object_picker" class="utkp-toggle"/>
                         <ui:Label text="label.preferences.speed_up_advanced_object_picker:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>

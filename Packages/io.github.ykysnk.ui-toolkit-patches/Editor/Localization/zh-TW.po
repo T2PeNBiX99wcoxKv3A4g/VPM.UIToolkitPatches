@@ -85,7 +85,10 @@ msgid "label.preferences.section.overrides"
 msgstr "介面取代"
 
 msgid "label.preferences.section.project"
-msgstr "專案"
+msgstr "專案與搜尋工具"
+
+msgid "label.preferences.section.project_browser"
+msgstr "Project 瀏覽器"
 
 msgid "label.preferences.section.memory"
 msgstr "記憶體與自動清理"
@@ -129,6 +132,66 @@ msgstr "在 Project 瀏覽器顯示檔案後綴"
 msgid "label.preferences.project_browser_show_suffix:tooltip"
 msgstr "在改寫後的 Project 瀏覽器中，於資產名稱後顯示副檔名（例如 .cs、.prefab、.asset）。預設開啟；關閉後只顯示不含後綴的名稱。"
 
+msgid "label.preferences.project_browser_alternating_background"
+msgstr "交替列背景色"
+
+msgid "label.preferences.project_browser_alternating_background:tooltip"
+msgstr "在資料夾樹與資產清單／網格中交替顯示列背景色。"
+
+msgid "label.preferences.project_browser_hierarchy_lines"
+msgstr "資料夾與子資產階級線"
+
+msgid "label.preferences.project_browser_hierarchy_lines:tooltip"
+msgstr "繪製連接資料夾與子資產的樹狀階級引導線。"
+
+msgid "label.preferences.project_browser_folder_content_overlay"
+msgstr "資料夾內容圖示疊加"
+
+msgid "label.preferences.project_browser_folder_content_overlay:tooltip"
+msgstr "在資料夾圖示上疊加顯示主要檔案類型的小圖示。"
+
+msgid "label.preferences.project_browser_icon_overlay"
+msgstr "自訂圖示疊加"
+
+msgid "label.preferences.project_browser_icon_overlay:tooltip"
+msgstr "將專案 Icon Overlay 資料中的各資產疊加貼圖繪製在資產圖示上。"
+
+msgid "label.preferences.project_browser_asset_marker"
+msgstr "資產標記色彩"
+
+msgid "label.preferences.project_browser_asset_marker:tooltip"
+msgstr "使用 Asset Marker 色彩在清單中以列背景色、在網格中以圖示著色標記資產與資料夾。"
+
+msgid "label.preferences.project_browser_unitypackage_highlight"
+msgstr "Unitypackage 匯入高亮"
+
+msgid "label.preferences.project_browser_unitypackage_highlight:tooltip"
+msgstr "高亮目前選取 Unitypackage 所匯入的資產，並在包含這些資產的資料夾邊緣顯示標記。"
+
+msgid "label.preferences.project_browser_prefab_info"
+msgstr "Prefab 資訊標籤"
+
+msgid "label.preferences.project_browser_prefab_info:tooltip"
+msgstr "在資產清單的 Prefab 名稱後顯示 Prefab 類型標籤（Regular、Variant、Variant: 父物件等）。"
+
+msgid "label.preferences.project_browser_material_variant"
+msgstr "材質 Variant 標籤"
+
+msgid "label.preferences.project_browser_material_variant:tooltip"
+msgstr "在資產清單中為材質變體顯示父材質名稱的 Variant 標籤。"
+
+msgid "label.preferences.project_browser_material_queue"
+msgstr "材質渲染佇列標籤"
+
+msgid "label.preferences.project_browser_material_queue:tooltip"
+msgstr "在資產清單中為每個材質顯示渲染佇列數值（Q: ...）標籤。"
+
+msgid "label.preferences.project_browser_material_shader"
+msgstr "材質 Shader 標籤"
+
+msgid "label.preferences.project_browser_material_shader:tooltip"
+msgstr "在資產清單中為每個材質顯示 Shader 名稱（不支援時顯示 ERROR MATERIAL）標籤。"
+
 msgid "label.preferences.increase_asset_import_workers"
 msgstr "增加 Asset Import Worker 數量"
 
@@ -158,7 +221,6 @@ msgstr "在場景中選取"
 
 msgid "label.prefab_overrides.context_menu.ping_asset"
 msgstr "在專案中定位資源"
-
 
 msgid "label.prefab_overrides.revert_all:tooltip"
 msgstr "還原所有覆寫。"

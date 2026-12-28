@@ -85,7 +85,10 @@ msgid "label.preferences.section.overrides"
 msgstr "Visual Overrides"
 
 msgid "label.preferences.section.project"
-msgstr "Project"
+msgstr "Project & Search Tools"
+
+msgid "label.preferences.section.project_browser"
+msgstr "Project Browser"
 
 msgid "label.preferences.section.memory"
 msgstr "Memory & Auto Cleanup"
@@ -129,6 +132,66 @@ msgstr "Show File Suffix in Project Browser"
 msgid "label.preferences.project_browser_show_suffix:tooltip"
 msgstr "Append the file extension (for example .cs, .prefab, .asset) to asset names in the rewritten Project Browser. On by default; turn off to show names without the suffix."
 
+msgid "label.preferences.project_browser_alternating_background"
+msgstr "Alternating Row Backgrounds"
+
+msgid "label.preferences.project_browser_alternating_background:tooltip"
+msgstr "Alternate row shading in the folder tree and asset list/grid."
+
+msgid "label.preferences.project_browser_hierarchy_lines"
+msgstr "Folder & Subasset Hierarchy Lines"
+
+msgid "label.preferences.project_browser_hierarchy_lines:tooltip"
+msgstr "Draw tree guide lines connecting folders and subassets."
+
+msgid "label.preferences.project_browser_folder_content_overlay"
+msgstr "Folder Content Overlay"
+
+msgid "label.preferences.project_browser_folder_content_overlay:tooltip"
+msgstr "Overlay a small icon of the dominant file type inside a folder on folder icons."
+
+msgid "label.preferences.project_browser_icon_overlay"
+msgstr "Custom Icon Overlays"
+
+msgid "label.preferences.project_browser_icon_overlay:tooltip"
+msgstr "Draw per-asset overlay textures from the project's Icon Overlay data on top of asset icons."
+
+msgid "label.preferences.project_browser_asset_marker"
+msgstr "Asset Marker Colors"
+
+msgid "label.preferences.project_browser_asset_marker:tooltip"
+msgstr "Use Asset Marker colors to tint list rows and grid icons."
+
+msgid "label.preferences.project_browser_unitypackage_highlight"
+msgstr "Unitypackage Import Highlight"
+
+msgid "label.preferences.project_browser_unitypackage_highlight:tooltip"
+msgstr "Highlight assets imported from the selected Unitypackage, including edge markers for folders that contain imported assets."
+
+msgid "label.preferences.project_browser_prefab_info"
+msgstr "Prefab Info Badges"
+
+msgid "label.preferences.project_browser_prefab_info:tooltip"
+msgstr "Show prefab type badges after prefab names (Regular, Variant, Variant: parent and so on) in the asset list."
+
+msgid "label.preferences.project_browser_material_variant"
+msgstr "Material Variant Badge"
+
+msgid "label.preferences.project_browser_material_variant:tooltip"
+msgstr "Show the parent material name as a Variant badge for material variants in the asset list."
+
+msgid "label.preferences.project_browser_material_queue"
+msgstr "Material Render Queue Badge"
+
+msgid "label.preferences.project_browser_material_queue:tooltip"
+msgstr "Show each material's render queue value (Q: ...) as a badge in the asset list."
+
+msgid "label.preferences.project_browser_material_shader"
+msgstr "Material Shader Badge"
+
+msgid "label.preferences.project_browser_material_shader:tooltip"
+msgstr "Show each material's shader name (or ERROR MATERIAL when unsupported) as a badge in the asset list."
+
 msgid "label.preferences.increase_asset_import_workers"
 msgstr "Increase Asset Import Workers"
 
@@ -158,7 +221,6 @@ msgstr "Select in Scene"
 
 msgid "label.prefab_overrides.context_menu.ping_asset"
 msgstr "Ping Asset"
-
 
 msgid "label.prefab_overrides.revert_all:tooltip"
 msgstr "Revert all overrides."

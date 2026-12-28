@@ -85,7 +85,10 @@ msgid "label.preferences.section.overrides"
 msgstr "表示の置き換え"
 
 msgid "label.preferences.section.project"
-msgstr "プロジェクト"
+msgstr "プロジェクトと検索ツール"
+
+msgid "label.preferences.section.project_browser"
+msgstr "Project ブラウザー"
 
 msgid "label.preferences.section.memory"
 msgstr "メモリと自動クリーンアップ"
@@ -129,6 +132,66 @@ msgstr "Project ブラウザーに拡張子を表示"
 msgid "label.preferences.project_browser_show_suffix:tooltip"
 msgstr "書き換え後の Project ブラウザーで、アセット名の末尾に拡張子（.cs、.prefab、.asset など）を表示します。既定ではオンで、オフにすると拡張子なしの名前のみを表示します。"
 
+msgid "label.preferences.project_browser_alternating_background"
+msgstr "行の背景色を交互に表示"
+
+msgid "label.preferences.project_browser_alternating_background:tooltip"
+msgstr "フォルダーツリーとアセット一覧／グリッドの行背景色を交互に表示します。"
+
+msgid "label.preferences.project_browser_hierarchy_lines"
+msgstr "フォルダーとサブアセットの階層線"
+
+msgid "label.preferences.project_browser_hierarchy_lines:tooltip"
+msgstr "フォルダーとサブアセットを結ぶツリーの階層ガイド線を描画します。"
+
+msgid "label.preferences.project_browser_folder_content_overlay"
+msgstr "フォルダー内容アイコンのオーバーレイ"
+
+msgid "label.preferences.project_browser_folder_content_overlay:tooltip"
+msgstr "フォルダーアイコン上に、主なファイル種類の小さいアイコンをオーバーレイ表示します。"
+
+msgid "label.preferences.project_browser_icon_overlay"
+msgstr "カスタムアイコンのオーバーレイ"
+
+msgid "label.preferences.project_browser_icon_overlay:tooltip"
+msgstr "プロジェクトの Icon Overlay データにあるアセットごとのオーバーレイテクスチャをアセットアイコン上に描画します。"
+
+msgid "label.preferences.project_browser_asset_marker"
+msgstr "アセットマーカーの色"
+
+msgid "label.preferences.project_browser_asset_marker:tooltip"
+msgstr "Asset Marker の色を使用し、一覧では行の背景色、グリッドではアイコンの色付けでアセットとフォルダーをマークします。"
+
+msgid "label.preferences.project_browser_unitypackage_highlight"
+msgstr "Unitypackage インポートのハイライト"
+
+msgid "label.preferences.project_browser_unitypackage_highlight:tooltip"
+msgstr "選択中の Unitypackage からインポートされたアセットをハイライトし、それらを含むフォルダーの端にマークを表示します。"
+
+msgid "label.preferences.project_browser_prefab_info"
+msgstr "Prefab 情報バッジ"
+
+msgid "label.preferences.project_browser_prefab_info:tooltip"
+msgstr "アセット一覧の Prefab 名の後ろに Prefab 種類のバッジ（Regular、Variant、Variant: 親など）を表示します。"
+
+msgid "label.preferences.project_browser_material_variant"
+msgstr "マテリアル Variant バッジ"
+
+msgid "label.preferences.project_browser_material_variant:tooltip"
+msgstr "アセット一覧でマテリアルバリアントに親マテリアル名の Variant バッジを表示します。"
+
+msgid "label.preferences.project_browser_material_queue"
+msgstr "マテリアル Render Queue バッジ"
+
+msgid "label.preferences.project_browser_material_queue:tooltip"
+msgstr "アセット一覧で各マテリアルの Render Queue 値（Q: ...）をバッジとして表示します。"
+
+msgid "label.preferences.project_browser_material_shader"
+msgstr "マテリアル Shader バッジ"
+
+msgid "label.preferences.project_browser_material_shader:tooltip"
+msgstr "アセット一覧で各マテリアルの Shader 名（未対応時は ERROR MATERIAL）をバッジとして表示します。"
+
 msgid "label.preferences.increase_asset_import_workers"
 msgstr "Asset Import Worker 数を増やす"
 
@@ -158,7 +221,6 @@ msgstr "シーンで選択"
 
 msgid "label.prefab_overrides.context_menu.ping_asset"
 msgstr "アセットを表示"
-
 
 msgid "label.prefab_overrides.revert_all:tooltip"
 msgstr "すべてのオーバーライドを元に戻します。"

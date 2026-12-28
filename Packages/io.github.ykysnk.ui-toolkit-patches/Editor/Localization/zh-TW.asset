@@ -133,7 +133,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.section.project
-    translate: "\u5c08\u6848"
+    translate: "專案與搜尋工具"
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -279,6 +279,111 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.prefab_comparison.apply:tooltip
     translate: "\u5957\u7528\u6b64\u7269\u4ef6\u4e0a\u7684\u8986\u5beb\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.section.project_browser
+    translate: "Project 瀏覽器"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_alternating_background
+    translate: "交替列背景色"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_alternating_background:tooltip
+    translate: "在資料夾樹與資產清單／網格中交替顯示列背景色。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_hierarchy_lines
+    translate: "資料夾與子資產階級線"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_hierarchy_lines:tooltip
+    translate: "繪製連接資料夾與子資產的樹狀階級引導線。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_folder_content_overlay
+    translate: "資料夾內容圖示疊加"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_folder_content_overlay:tooltip
+    translate: "在資料夾圖示上疊加顯示主要檔案類型的小圖示。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_icon_overlay
+    translate: "自訂圖示疊加"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_icon_overlay:tooltip
+    translate: "將專案 Icon Overlay 資料中的各資產疊加貼圖繪製在資產圖示上。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_asset_marker
+    translate: "資產標記色彩"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_asset_marker:tooltip
+    translate: "使用 Asset Marker 色彩在清單中以列背景色、在網格中以圖示著色標記資產與資料夾。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_unitypackage_highlight
+    translate: "Unitypackage 匯入高亮"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_unitypackage_highlight:tooltip
+    translate: "高亮目前選取 Unitypackage 所匯入的資產，並在包含這些資產的資料夾邊緣顯示標記。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_prefab_info
+    translate: "Prefab 資訊標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_prefab_info:tooltip
+    translate: "在資產清單的 Prefab 名稱後顯示 Prefab 類型標籤（Regular、Variant、Variant: 父物件等）。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_variant
+    translate: "材質 Variant 標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_variant:tooltip
+    translate: "在資產清單中為材質變體顯示父材質名稱的 Variant 標籤。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_queue
+    translate: "材質渲染佇列標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_queue:tooltip
+    translate: "在資產清單中為每個材質顯示渲染佇列數值（Q: ...）標籤。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_shader
+    translate: "材質 Shader 標籤"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.project_browser_material_shader:tooltip
+    translate: "在資產清單中為每個材質顯示 Shader 名稱（不支援時顯示 ERROR MATERIAL）標籤。"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
