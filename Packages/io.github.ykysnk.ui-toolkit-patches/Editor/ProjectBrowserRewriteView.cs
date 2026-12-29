@@ -1625,7 +1625,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (evt.button != 0) return;
             if (IsAssetAreaInteractiveTarget(evt.target as VisualElement)) return;
+            ClearDragState();
             ClearAssetSelection();
+            evt.StopPropagation();
         }
 
         private static bool IsAssetAreaInteractiveTarget(VisualElement? target)
@@ -2949,6 +2951,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void OnOverlayPointerDownForSplitter(PointerDownEvent evt)
         {
+            if (evt.button == 0 && !_resizingTree) ClearDragState();
             if (evt.button != 0 || _resizingTree) return;
             if (!IsOverSplitter(evt.position)) return;
             _resizingTree = true;
@@ -3847,6 +3850,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void UpdateDrag(PointerMoveEvent evt)
         {
             if (_disposed || !_dragPointerDown || string.IsNullOrEmpty(_dragCandidatePath)) return;
+            if ((evt.pressedButtons & 1) == 0)
+            {
+                ClearDragState();
+                return;
+            }
+
             var position = new Vector2(evt.position.x, evt.position.y);
             if (!_dragging)
             {
