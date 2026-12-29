@@ -48,6 +48,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             "io.github.ykysnk.ui-toolkit-patches.project-browser.tags-collapsed.";
         private const float DefaultBrowseIconSize = 16f;
         private const float DefaultSearchIconSize = 32f;
+        private const float MinIconSize = 16f;
+        private const float MaxIconSize = 64f;
+        private const float IconSizeWheelStep = 4f;
         private static readonly string ProjectRoot =
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
         private static Texture2D? _favoriteIconFilled;
@@ -132,6 +135,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly Label _hiddenPackagesLabel;
         private readonly Slider _iconSizeSlider;
         private readonly List<RowData> _rows = new();
+        private readonly List<(string Path, bool IsFolder)> _visibleEntries = new();
         private readonly List<SavedSearchState> _savedSearches = new();
         private readonly List<FavoritePathState> _favoritePaths = new();
         private readonly Dictionary<string, List<string>> _subFolders = new(StringComparer.Ordinal);
@@ -526,6 +530,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             });
             _searchField.RegisterCallback<KeyDownEvent>(evt =>
             {
+                if (evt.keyCode == KeyCode.DownArrow || evt.keyCode == KeyCode.UpArrow)
+                {
+                    if (_visibleEntries.Count == 0) return;
+                    var index = FindVisibleEntryIndex();
+                    if (evt.keyCode == KeyCode.DownArrow)
+                        index = index < 0 ? 0 : Mathf.Min(index + 1, _visibleEntries.Count - 1);
+                    else
+                        index = index < 0 ? 0 : Mathf.Max(index - 1, 0);
+                    if (!SelectVisibleEntry(index)) return;
+                    _overlay.Focus();
+                    evt.StopPropagation();
+                    evt.PreventDefault();
+                    return;
+                }
+
                 if (evt.keyCode != KeyCode.Escape || !IsSearching) return;
                 ClearSearch();
                 evt.StopPropagation();
@@ -643,22 +662,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _iconSizeSlider = root.Q<Slider>("iconSizeSlider")!;
             _iconSizeSlider.SetValueWithoutNotify(ActiveIconSize);
             _iconSizeSlider.tooltip = "Icon size";
-            _iconSizeSlider.RegisterValueChangedCallback(evt =>
-            {
-                var size = Mathf.Round(evt.newValue);
-                if (IsSearching)
-                {
-                    _searchIconSize = size;
-                    EditorPrefs.SetFloat(SearchIconSizePrefsPrefix + ProjectRoot.GetHashCode(), size);
-                }
-                else
-                {
-                    _browseIconSize = size;
-                    EditorPrefs.SetFloat(BrowseIconSizePrefsPrefix + ProjectRoot.GetHashCode(), size);
-                }
-
-                RefreshAssets();
-            });
+            _iconSizeSlider.RegisterValueChangedCallback(evt => SetActiveIconSize(evt.newValue));
 
             var rootVisualElement = window.rootVisualElement;
             for (var i = rootVisualElement.childCount - 1; i >= 0; i--)
@@ -674,6 +678,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.RegisterCallback<PointerCancelEvent>(OnOverlayPointerCancel);
             _overlay.focusable = true;
             _window.rootVisualElement.RegisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
+            _window.rootVisualElement.RegisterCallback<WheelEvent>(OnWindowWheel, TrickleDown.TrickleDown);
             RegisterRootDragCallbacks();
             RunPeriodicMaintenanceLoopAsync().Forget();
             EditorApplication.projectChanged += OnProjectChanged;
@@ -965,6 +970,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CancelLifetime();
             UnsubscribeLocalization();
             _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
+            _window.rootVisualElement.UnregisterCallback<WheelEvent>(OnWindowWheel, TrickleDown.TrickleDown);
             UnregisterRootDragCallbacks();
             _treeLineRefreshQueued = false;
             _refreshQueued = false;
@@ -986,6 +992,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CancelInlineRename();
             UnsubscribeLocalization();
             _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
+            _window.rootVisualElement.UnregisterCallback<WheelEvent>(OnWindowWheel, TrickleDown.TrickleDown);
             UnregisterRootDragCallbacks();
             _refreshQueued = false;
             _treeLineRefreshQueued = false;
@@ -1131,6 +1138,186 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         }
 
         private float ActiveIconSize => IsSearching ? _searchIconSize : _browseIconSize;
+
+        private void SetActiveIconSize(float value)
+        {
+            var size = Mathf.Clamp(Mathf.Round(value), MinIconSize, MaxIconSize);
+            var changed = !Mathf.Approximately(size, ActiveIconSize);
+            if (IsSearching)
+            {
+                _searchIconSize = size;
+                EditorPrefs.SetFloat(SearchIconSizePrefsPrefix + ProjectRoot.GetHashCode(), size);
+            }
+            else
+            {
+                _browseIconSize = size;
+                EditorPrefs.SetFloat(BrowseIconSizePrefsPrefix + ProjectRoot.GetHashCode(), size);
+            }
+
+            if (_iconSizeSlider != null) _iconSizeSlider.SetValueWithoutNotify(size);
+            if (changed) RefreshAssets();
+        }
+
+        private void OnWindowWheel(WheelEvent evt)
+        {
+            if (_disposed || _renameField != null) return;
+            if (!evt.ctrlKey && !evt.commandKey) return;
+            var delta = evt.delta.y;
+            if (Mathf.Approximately(delta, 0f)) return;
+            evt.StopPropagation();
+            evt.PreventDefault();
+            var direction = delta > 0f ? -1f : 1f;
+            SetActiveIconSize(ActiveIconSize + direction * IconSizeWheelStep);
+        }
+
+        private int FindVisibleEntryIndex()
+        {
+            if (_visibleEntries.Count == 0 || string.IsNullOrEmpty(_selectedPath)) return -1;
+            for (var i = 0; i < _visibleEntries.Count; i++)
+            {
+                if (string.Equals(_visibleEntries[i].Path, _selectedPath, StringComparison.Ordinal))
+                    return i;
+            }
+
+            return -1;
+        }
+
+        private bool SelectVisibleEntry(int index)
+        {
+            if (_disposed || index < 0 || index >= _visibleEntries.Count) return false;
+            var entry = _visibleEntries[index];
+            var asset = LoadAssetObject(entry.Path, entry.IsFolder);
+            _treePaneActive = false;
+            _selectedTreeFolder = string.Empty;
+            _selectedPath = entry.Path;
+            _selectedInstanceId = asset != null ? asset.GetInstanceID() : 0;
+            if (asset != null) Selection.activeObject = asset;
+            UpdateRowSelection();
+            UpdateBottomBar();
+            UpdateToolbarStates();
+            UpdateAssetMarkerButtonState();
+            UpdateFavoriteButtonState();
+            return true;
+        }
+
+        private void SelectAllVisibleAssets()
+        {
+            if (_disposed || _visibleEntries.Count == 0) return;
+            var objects = new List<Object>();
+            foreach (var entry in _visibleEntries)
+            {
+                var asset = LoadAssetObject(entry.Path, entry.IsFolder);
+                if (asset != null && !objects.Contains(asset)) objects.Add(asset);
+            }
+
+            if (objects.Count == 0) return;
+            Selection.objects = objects.ToArray();
+            var first = _visibleEntries[0];
+            var firstAsset = LoadAssetObject(first.Path, first.IsFolder);
+            _treePaneActive = false;
+            _selectedTreeFolder = string.Empty;
+            _selectedPath = first.Path;
+            _selectedInstanceId = firstAsset != null ? firstAsset.GetInstanceID() : 0;
+            UpdateRowSelection();
+            UpdateBottomBar();
+            UpdateToolbarStates();
+            UpdateAssetMarkerButtonState();
+            UpdateFavoriteButtonState();
+        }
+
+        private void NavigateToParentFolder()
+        {
+            if (_disposed) return;
+            var folder = (_currentFolder ?? string.Empty).Replace('\\', '/').TrimEnd('/');
+            var slash = folder.LastIndexOf('/');
+            if (slash <= 0) return;
+            var parent = folder.Substring(0, slash);
+            if (!Directory.Exists(ToAbsolutePath(parent))) return;
+            SelectFolder(parent);
+        }
+
+        private bool IsFocusInside(VisualElement root)
+        {
+            var focused = _window.rootVisualElement.focusController?.focusedElement as VisualElement;
+            for (var current = focused; current != null; current = current.parent)
+            {
+                if (ReferenceEquals(current, root)) return true;
+            }
+
+            return false;
+        }
+
+        private bool TryMoveKeyboardSelection(KeyCode keyCode)
+        {
+            if (_visibleEntries.Count == 0) return false;
+            if (IsFocusInside(_folderTree) || IsFocusInside(_iconSizeSlider)) return false;
+            if (ActiveIconSize <= 16f)
+            {
+                if (keyCode != KeyCode.UpArrow && keyCode != KeyCode.DownArrow) return false;
+                if (IsFocusInside(_assetTree)) return false;
+                var current = FindVisibleEntryIndex();
+                var delta = keyCode == KeyCode.DownArrow ? 1 : -1;
+                var next = current < 0
+                    ? (delta > 0 ? 0 : _visibleEntries.Count - 1)
+                    : Mathf.Clamp(current + delta, 0, _visibleEntries.Count - 1);
+                return SelectVisibleEntry(next);
+            }
+
+            if (_rows.Count == 0) return false;
+            var currentIndex = _rows.FindIndex(row =>
+                string.Equals(row.Path, _selectedPath, StringComparison.Ordinal) &&
+                (_selectedInstanceId == 0 || row.InstanceId == _selectedInstanceId));
+            if (currentIndex < 0) return SelectVisibleEntry(0);
+
+            var targetIndex = -1;
+            if (keyCode == KeyCode.LeftArrow)
+            {
+                targetIndex = currentIndex - 1;
+            }
+            else if (keyCode == KeyCode.RightArrow)
+            {
+                targetIndex = currentIndex + 1;
+            }
+            else if (keyCode == KeyCode.UpArrow || keyCode == KeyCode.DownArrow)
+            {
+                var currentBounds = _rows[currentIndex].Row.worldBound;
+                if (float.IsNaN(currentBounds.width) || float.IsNaN(currentBounds.height) ||
+                    currentBounds.width <= 0f || currentBounds.height <= 0f) return false;
+                var currentCenter = currentBounds.center;
+                var bestRowDistance = float.MaxValue;
+                var targetCenterY = 0f;
+                foreach (var row in _rows)
+                {
+                    var bounds = row.Row.worldBound;
+                    if (float.IsNaN(bounds.width) || float.IsNaN(bounds.height) ||
+                        bounds.width <= 0f || bounds.height <= 0f) continue;
+                    var centerY = bounds.center.y;
+                    if (keyCode == KeyCode.UpArrow ? centerY >= currentCenter.y - 0.5f : centerY <= currentCenter.y + 0.5f)
+                        continue;
+                    var distance = Mathf.Abs(centerY - currentCenter.y);
+                    if (distance >= bestRowDistance) continue;
+                    bestRowDistance = distance;
+                    targetCenterY = centerY;
+                }
+
+                if (bestRowDistance == float.MaxValue) return false;
+                var bestColumnDistance = float.MaxValue;
+                for (var i = 0; i < _rows.Count; i++)
+                {
+                    var bounds = _rows[i].Row.worldBound;
+                    if (float.IsNaN(bounds.width) || float.IsNaN(bounds.height) ||
+                        bounds.width <= 0f || bounds.height <= 0f) continue;
+                    if (Mathf.Abs(bounds.center.y - targetCenterY) > 1f) continue;
+                    var distance = Mathf.Abs(bounds.center.x - currentCenter.x);
+                    if (distance >= bestColumnDistance) continue;
+                    bestColumnDistance = distance;
+                    targetIndex = i;
+                }
+            }
+
+            if (targetIndex < 0 || targetIndex >= _visibleEntries.Count) return false;
+            return SelectVisibleEntry(targetIndex);
+        }
 
         private bool IsSearching =>
             !string.IsNullOrWhiteSpace(_searchText) || _typeFilter.Length != 0 ||
@@ -2203,6 +2390,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     : string.Compare(left.Path, right.Path, StringComparison.OrdinalIgnoreCase);
             });
 
+            _visibleEntries.Clear();
+            _visibleEntries.AddRange(entries);
             _emptyLabel.EnableInClassList("utkp-pb-hidden", entries.Count != 0);
             var iconSize = ActiveIconSize;
             _iconSizeSlider.SetValueWithoutNotify(iconSize);
@@ -3759,6 +3948,33 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
+            if (evt.keyCode == KeyCode.Backspace && !evt.altKey && !control)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                NavigateToParentFolder();
+                return;
+            }
+
+            if (!evt.altKey && (evt.keyCode == KeyCode.UpArrow || evt.keyCode == KeyCode.DownArrow ||
+                                evt.keyCode == KeyCode.LeftArrow || evt.keyCode == KeyCode.RightArrow))
+            {
+                if (TryMoveKeyboardSelection(evt.keyCode))
+                {
+                    evt.StopPropagation();
+                    evt.PreventDefault();
+                    return;
+                }
+            }
+
+            if (!control && evt.shiftKey && evt.keyCode == KeyCode.D)
+            {
+                evt.StopPropagation();
+                evt.PreventDefault();
+                ClearAssetSelection();
+                return;
+            }
+
             if (evt.keyCode == KeyCode.F2)
             {
                 evt.StopPropagation();
@@ -3781,6 +3997,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (!control) return;
             switch (evt.keyCode)
             {
+                case KeyCode.A:
+                    evt.StopPropagation();
+                    evt.PreventDefault();
+                    SelectAllVisibleAssets();
+                    break;
+                case KeyCode.R:
+                    evt.StopPropagation();
+                    evt.PreventDefault();
+                    AssetDatabase.Refresh();
+                    break;
                 case KeyCode.D:
                     if (!HasProjectSelection()) return;
                     evt.StopPropagation();
