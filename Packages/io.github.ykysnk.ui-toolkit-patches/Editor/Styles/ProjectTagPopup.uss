@@ -165,15 +165,11 @@
 .utkp-tag-hex-invalid .unity-text-field__input {
     border-color: rgba(224, 108, 117, 0.95);
 }
-.utkp-tag-color-preview {
-    width: 16px;
-    height: 16px;
+.utkp-tag-color-field {
+    width: 78px;
+    height: 20px;
     flex-shrink: 0;
     margin: 0 4px 0 0;
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.28);
-    border-radius: 3px;
-    background-color: rgb(97, 175, 239);
 }
 .utkp-tag-add-button {
     height: 20px;

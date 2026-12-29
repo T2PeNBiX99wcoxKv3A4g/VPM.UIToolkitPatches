@@ -294,6 +294,9 @@ msgstr "追加"
 msgid "label.project_tag.delete_tooltip"
 msgstr "タグを削除"
 
+msgid "label.project_tag.color_tooltip"
+msgstr "タグの色を選択"
+
 msgid "label.project_tag.root"
 msgstr "タグ"
 

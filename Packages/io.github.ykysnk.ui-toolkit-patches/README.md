@@ -131,8 +131,8 @@ Performance and memory options (all disabled by default):
   in search results badges follow the full asset location instead of overlapping it. The toolbar also carries
   Back/Forward folder navigation history buttons (also Ctrl+[ / Ctrl+]), a
   favorite toggle button (adding or removing the selected asset or folder from Favorites) and a Tags button. The
-  Tags popup creates named tags with custom colors, toggles assignments on the selected assets/folders and deletes
-  tags; tags are stored per project, drawn as colored badges on asset rows, and listed in a
+  Tags popup creates named tags with a color picker and hex input, toggles assignments on the selected assets/folders
+  and deletes tags; tags are stored per project, drawn as colored badges on asset rows, and listed in a
   left-tree Tags section grouped by tag name so assets or folders with several tags appear under every matching
   group. Selecting a tag group filters the right pane to its assets. When lilEditorToolbox is installed, its
   UnityEnginepackage selector button is replaced with a UI Toolkit toolbar button using the same icon, import

@@ -477,6 +477,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.project_tag.color_tooltip
+    translate: "Choose tag color"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.project_tag.root
     translate: "Tags"
     tooltip: 

@@ -294,6 +294,9 @@ msgstr "Add"
 msgid "label.project_tag.delete_tooltip"
 msgstr "Delete tag"
 
+msgid "label.project_tag.color_tooltip"
+msgstr "Choose tag color"
+
 msgid "label.project_tag.root"
 msgstr "Tags"
 

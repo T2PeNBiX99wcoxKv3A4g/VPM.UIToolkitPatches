@@ -8,6 +8,7 @@ using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -28,11 +29,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private VisualElement? _root;
         private ScrollView? _tagList;
         private Label? _emptyTagsLabel;
-        private VisualElement? _newColorPreview;
+        private ColorField? _newColorPicker;
         private TextField? _newName;
         private TextField? _newHex;
         private Color _newColor;
         private readonly CancellationTokenSource _lifetimeCts = new();
+        private bool _suppressLostFocusOnce;
         private bool _closing;
 
         internal static void Show(Rect screenRect)
@@ -147,9 +149,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _tagList = popup.Q<ScrollView>("tagList");
             _emptyTagsLabel = popup.Q<Label>("emptyTagsLabel");
 
-            _newColorPreview = popup.Q<VisualElement>("newTagColorPreview");
             _newColor = new Color32(0x61, 0xAF, 0xEF, 0xFF);
-            if (_newColorPreview != null) _newColorPreview.style.backgroundColor = _newColor;
+            _newColorPicker = popup.Q<ColorField>("newTagColorPicker");
+            if (_newColorPicker != null)
+            {
+                _newColorPicker.showAlpha = false;
+                _newColorPicker.SetValueWithoutNotify(_newColor);
+                _newColorPicker.RegisterValueChangedCallback(evt => OnColorPicked(evt.newValue));
+                _newColorPicker.RegisterCallback<PointerDownEvent>(
+                    _ => _suppressLostFocusOnce = true, TrickleDown.TrickleDown);
+                UpdateHelper.Bind("label.project_tag.color_tooltip",
+                    (text, _) => _newColorPicker.tooltip = text, _newColorPicker);
+            }
 
             _newName = popup.Q<TextField>("newTagName");
             if (_newName != null)
@@ -267,7 +278,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             _newHex.RemoveFromClassList("utkp-tag-hex-invalid");
             _newColor = color;
-            if (_newColorPreview != null) _newColorPreview.style.backgroundColor = color;
+            _newColorPicker?.SetValueWithoutNotify(color);
+        }
+
+        private void OnColorPicked(Color color)
+        {
+            color.a = 1f;
+            _newColor = color;
+            if (_newHex == null) return;
+            _newHex.SetValueWithoutNotify(ToHex(color));
+            _newHex.RemoveFromClassList("utkp-tag-hex-invalid");
         }
 
         private void AddNewTag()
@@ -309,7 +329,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void OnLostFocus()
         {
-            if (!_closing) ClosePopup();
+            if (_closing) return;
+            if (_suppressLostFocusOnce)
+            {
+                _suppressLostFocusOnce = false;
+                return;
+            }
+
+            ClosePopup();
         }
 
         private void OnDisable()

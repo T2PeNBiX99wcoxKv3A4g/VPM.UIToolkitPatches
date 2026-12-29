@@ -95,6 +95,7 @@
   "label.project_tag.new": "New Tag",
   "label.project_tag.add": "Add",
   "label.project_tag.delete_tooltip": "Delete tag",
+  "label.project_tag.color_tooltip": "Choose tag color",
   "label.project_tag.root": "Tags",
   "label.project_tag.breadcrumb": "Tag: {0}",
   "label.unitypackage.button_tooltip": "Unitypackage highlight",

@@ -95,6 +95,7 @@
   "label.project_tag.new": "新しいタグ",
   "label.project_tag.add": "追加",
   "label.project_tag.delete_tooltip": "タグを削除",
+  "label.project_tag.color_tooltip": "タグの色を選択",
   "label.project_tag.root": "タグ",
   "label.project_tag.breadcrumb": "タグ: {0}",
   "label.unitypackage.button_tooltip": "Unitypackage のハイライト",

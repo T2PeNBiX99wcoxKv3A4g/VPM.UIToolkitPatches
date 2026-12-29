@@ -95,6 +95,7 @@
   "label.project_tag.new": "新增標籤",
   "label.project_tag.add": "新增",
   "label.project_tag.delete_tooltip": "刪除標籤",
+  "label.project_tag.color_tooltip": "選擇標籤顏色",
   "label.project_tag.root": "標籤",
   "label.project_tag.breadcrumb": "標籤：{0}",
   "label.unitypackage.button_tooltip": "Unitypackage 醒目提示",

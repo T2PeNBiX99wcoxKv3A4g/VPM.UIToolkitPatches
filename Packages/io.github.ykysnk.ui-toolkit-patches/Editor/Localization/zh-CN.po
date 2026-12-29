@@ -294,6 +294,9 @@ msgstr "添加"
 msgid "label.project_tag.delete_tooltip"
 msgstr "删除标签"
 
+msgid "label.project_tag.color_tooltip"
+msgstr "选择标签颜色"
+
 msgid "label.project_tag.root"
 msgstr "标签"
 

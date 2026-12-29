@@ -477,6 +477,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.project_tag.color_tooltip
+    translate: "タグの色を選択"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.project_tag.root
     translate: "タグ"
     tooltip: 
