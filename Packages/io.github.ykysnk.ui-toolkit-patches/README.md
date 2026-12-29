@@ -10,8 +10,9 @@ with UI Toolkit views.
 The package is `io.github.ykysnk.ui-toolkit-patches`, distributed through the repository at
 <https://t2penbix99wcoxkv3a4g.github.io/VPM/>. Add that listing to ALCOM or the VPM CLI, then install the package.
 
-It depends on `io.github.ykysnk.utils` and `io.github.ykysnk.localization`, which VPM installs with it. Unity 2022.3
-or newer.
+It depends on `io.github.ykysnk.utils` and `io.github.ykysnk.localization`, which VPM installs with it. The editor
+assembly also uses UniTask from VRChat SDK Base (`com.vrchat.base`); it is referenced directly by the assembly and not
+listed in `package.json`, because VPM does not support UPM dependencies there. Unity 2022.3 or newer.
 
 ## What is included
 
@@ -208,8 +209,8 @@ Performance and memory options (all disabled by default):
   Unity's default `GetComponentsInChildren` behavior and the same polygon count/label is drawn, while large Hierarchy
   repaints avoid repeatedly walking every descendant for each visible row.
 
-When all options are off, the package removes its maintenance/limiter update subscribers entirely and caches the
-hot preference values, so it adds no per-frame EditorPrefs or update callback overhead.
+When all options are off, the package stops its maintenance/limiter loops entirely and caches the hot preference
+values, so it adds no per-frame EditorPrefs or update callback overhead.
 
 ## Links to the other packages
 
@@ -217,6 +218,7 @@ hot preference values, so it adds no per-frame EditorPrefs or update callback ov
 | --- | --- |
 | [`io.github.ykysnk.utils`](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Utils) | Shared editor helpers and the Harmony patch framework |
 | [`io.github.ykysnk.localization`](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.Localization) | The editor strings and language selector |
+| `com.vrchat.base` (VRChat SDK Base) | Provides the embedded UniTask runtime used by editor async work |
 
 ## Documentation
 

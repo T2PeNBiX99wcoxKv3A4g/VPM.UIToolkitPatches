@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
@@ -78,9 +80,53 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             addButton.AddToClassList("uitk-patches-animator-add");
             root.Add(addButton);
 
+            CancellationTokenSource? refreshLoopCts = null;
             Rebuild();
-            root.schedule.Execute(() => Refresh()).Every(50);
+            StartRefreshLoop();
+            root.RegisterCallback<AttachToPanelEvent>(_ => StartRefreshLoop());
+            root.RegisterCallback<DetachFromPanelEvent>(_ => StopRefreshLoop());
             return root;
+
+            void StartRefreshLoop()
+            {
+                if (refreshLoopCts != null) return;
+                var cts = new CancellationTokenSource();
+                refreshLoopCts = cts;
+                RefreshLoopAsync(cts.Token).Forget();
+            }
+
+            void StopRefreshLoop()
+            {
+                var cts = refreshLoopCts;
+                refreshLoopCts = null;
+                if (cts == null) return;
+                try
+                {
+                    cts.Cancel();
+                    cts.Dispose();
+                }
+                catch (ObjectDisposedException)
+                {
+                    // Already disposed.
+                }
+            }
+
+            async UniTaskVoid RefreshLoopAsync(CancellationToken cancellationToken)
+            {
+                try
+                {
+                    while (!cancellationToken.IsCancellationRequested)
+                    {
+                        await UniTask.Delay(50, DelayType.Realtime, cancellationToken: cancellationToken);
+                        if (inspector == null) return;
+                        Refresh();
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    // The inspector view was detached.
+                }
+            }
 
             void Rebuild()
             {

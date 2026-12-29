@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using io.github.ykysnk.utils.NonUdon.ReflectionDelegate;
@@ -205,8 +207,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _renameFinishing;
         private bool _treePaneActive;
         private string _selectedTreeFolder = string.Empty;
-        private IVisualElementScheduledItem? _searchSchedule;
-        private IVisualElementScheduledItem? _previewSchedule;
+        private readonly CancellationTokenSource _lifetimeCts = new();
+        private int _searchVersion;
+        private bool _previewRefreshRunning;
+        private bool _lifetimeDisposed;
         private PopupMenuKind _popupMenuKind;
         private object? _popupInputData;
         private Delegate? _popupSelectCallback;
@@ -671,11 +675,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.focusable = true;
             _window.rootVisualElement.RegisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
             RegisterRootDragCallbacks();
-            _overlay.schedule.Execute(CaptureTreeExpansion).Every(250);
-            _overlay.schedule.Execute(CaptureAssetTreeExpansion).Every(250);
-            _overlay.schedule.Execute(SyncNativeDragState).Every(100);
-            _overlay.schedule.Execute(UpdateWindowFocusVisual).Every(100);
-            _overlay.schedule.Execute(PollDecorationData).Every(750);
+            RunPeriodicMaintenanceLoopAsync().Forget();
             EditorApplication.projectChanged += OnProjectChanged;
             Selection.selectionChanged += OnSelectionChanged;
             Events.registeredPackages += OnRegisteredPackages;
@@ -686,6 +686,114 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             RefreshTree();
             RefreshAssets();
             SubscribeLocalization();
+        }
+
+        private void CancelLifetime()
+        {
+            if (_lifetimeDisposed) return;
+            _lifetimeDisposed = true;
+            try
+            {
+                _lifetimeCts.Cancel();
+                _lifetimeCts.Dispose();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already disposed.
+            }
+        }
+
+        private async UniTaskVoid RunPeriodicMaintenanceLoopAsync()
+        {
+            var token = _lifetimeCts.Token;
+            var tick = 0;
+            try
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    await UniTask.Delay(50, DelayType.Realtime, cancellationToken: token);
+                    if (_disposed) return;
+                    tick++;
+                    if (tick % 2 == 0)
+                    {
+                        SyncNativeDragState();
+                        UpdateWindowFocusVisual();
+                    }
+
+                    if (tick % 5 == 0)
+                    {
+                        CaptureTreeExpansion();
+                        CaptureAssetTreeExpansion();
+                    }
+
+                    if (tick % 15 == 0) PollDecorationData();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The Project Browser view was detached.
+            }
+        }
+
+        private void StartPreviewRefreshLoop()
+        {
+            if (_disposed || _previewRefreshRunning) return;
+            _previewRefreshRunning = true;
+            RunPreviewRefreshLoopAsync().Forget();
+        }
+
+        private async UniTaskVoid RunPreviewRefreshLoopAsync()
+        {
+            var token = _lifetimeCts.Token;
+            try
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    await UniTask.Delay(120, DelayType.Realtime, cancellationToken: token);
+                    if (_disposed) return;
+                    if (!_rows.Any(entry => entry.PreviewPending)) return;
+                    RefreshGridPreviews();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The Project Browser view was detached.
+            }
+            finally
+            {
+                _previewRefreshRunning = false;
+            }
+        }
+
+        private async UniTaskVoid FocusRenameFieldAsync()
+        {
+            try
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_disposed || _renameField == null || _renameField.panel == null) return;
+            _renameField.Focus();
+            _renameField.SelectAll();
+        }
+
+        private async UniTaskVoid RestoreInlineRenameFocusAsync()
+        {
+            try
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_disposed || _overlay.panel == null || _renameField != null) return;
+            _overlay.Focus();
         }
 
         private void SubscribeLocalization()
@@ -854,15 +962,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CancelInlineRename();
             _pendingContextMenu = null;
             _disposed = true;
+            CancelLifetime();
             UnsubscribeLocalization();
             _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
             UnregisterRootDragCallbacks();
-            if (_treeLineRefreshQueued)
-            {
-                _treeLineRefreshQueued = false;
-                EditorApplication.delayCall -= DeferredTreeLineRefresh;
-            }
-
+            _treeLineRefreshQueued = false;
+            _refreshQueued = false;
             EditorApplication.projectChanged -= OnProjectChanged;
             Selection.selectionChanged -= OnSelectionChanged;
             Events.registeredPackages -= OnRegisteredPackages;
@@ -877,26 +982,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CaptureAssetTreeExpansion();
             _pendingContextMenu = null;
             _disposed = true;
+            CancelLifetime();
             CancelInlineRename();
             UnsubscribeLocalization();
             _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
             UnregisterRootDragCallbacks();
-            _searchSchedule?.Pause();
-            _searchSchedule = null;
-            _previewSchedule?.Pause();
-            _previewSchedule = null;
-            if (_refreshQueued)
-            {
-                _refreshQueued = false;
-                EditorApplication.delayCall -= DeferredRefresh;
-            }
-
-            if (_treeLineRefreshQueued)
-            {
-                _treeLineRefreshQueued = false;
-                EditorApplication.delayCall -= DeferredTreeLineRefresh;
-            }
-
+            _refreshQueued = false;
+            _treeLineRefreshQueued = false;
             EditorApplication.projectChanged -= OnProjectChanged;
             Selection.selectionChanged -= OnSelectionChanged;
             Events.registeredPackages -= OnRegisteredPackages;
@@ -940,7 +1032,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed || _refreshQueued) return;
             _refreshQueued = true;
-            EditorApplication.delayCall += DeferredRefresh;
+            DeferredRefreshAsync().Forget();
+        }
+
+        private async UniTaskVoid DeferredRefreshAsync()
+        {
+            try
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                _refreshQueued = false;
+                return;
+            }
+
+            DeferredRefresh();
         }
 
         private void OnRegisteredPackages(PackageRegistrationEventArgs args)
@@ -1004,8 +1111,23 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void ScheduleSearch()
         {
             if (_disposed) return;
-            _searchSchedule?.Pause();
-            _searchSchedule = _overlay.schedule.Execute(RefreshAssets).StartingIn(180);
+            var version = ++_searchVersion;
+            RunDebouncedSearchAsync(version).Forget();
+        }
+
+        private async UniTaskVoid RunDebouncedSearchAsync(int version)
+        {
+            try
+            {
+                await UniTask.Delay(180, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_disposed || version != _searchVersion) return;
+            RefreshAssets();
         }
 
         private float ActiveIconSize => IsSearching ? _searchIconSize : _browseIconSize;
@@ -2058,8 +2180,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RefreshAssets()
         {
             if (_disposed) return;
-            _previewSchedule?.Pause();
-            _previewSchedule = null;
             CaptureAssetTreeExpansion();
             _listContent.Clear();
             _rows.Clear();
@@ -2109,7 +2229,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             UpdateToolbarStates();
             _callbackOverlay.MarkDirtyRepaint();
             if (_rows.Any(entry => entry.PreviewPending))
-                _previewSchedule = _overlay.schedule.Execute(RefreshGridPreviews).Every(120);
+                StartPreviewRefreshLoop();
         }
 
         private List<(string Path, bool IsFolder)> CollectFolderEntries(string filter)
@@ -3186,6 +3306,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ShowNativeMenuDeferred(Rect panelRect, string menuPath)
         {
+            if (_disposed) return;
             // The native menu is async and blocks UI Toolkit repainting while open, so let the clicked row highlight
             // repaint first. The screen position is computed explicitly because EditorUtility.DisplayPopupMenu
             // converts GUI coordinates through the current GUIView, which is stale outside the window's own events.
@@ -3200,43 +3321,55 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _window.Repaint();
             if (_pendingNativeMenuPolling) return;
             _pendingNativeMenuPolling = true;
-            EditorApplication.delayCall += PollPendingNativeMenu;
+            PollPendingNativeMenuAsync().Forget();
         }
 
-        private void PollPendingNativeMenu()
+        private async UniTaskVoid PollPendingNativeMenuAsync()
         {
-            if (_disposed || !_pendingNativeMenu)
-            {
-                _pendingNativeMenuPolling = false;
-                return;
-            }
-
-            var now = EditorApplication.timeSinceStartup;
-            if (now < _pendingNativeMenuReadyAt ||
-                (!_pendingNativeMenuPainted && now < _pendingNativeMenuReadyAt + 0.15))
-            {
-                _window.Repaint();
-                EditorApplication.delayCall += PollPendingNativeMenu;
-                return;
-            }
-
-            _pendingNativeMenu = false;
-            _pendingNativeMenuPolling = false;
-            var panelRect = _pendingNativeMenuRect;
-            var menuPath = _pendingNativeMenuPath;
-            var windowPosition = _window.position;
-            var screenRect = new Rect(windowPosition.x + panelRect.x, windowPosition.y + panelRect.y,
-                panelRect.width, panelRect.height);
+            var token = _lifetimeCts.Token;
             try
             {
-                Reflect.For(typeof(EditorUtility))
-                    .Method("Internal_DisplayPopupMenu", screenRect, menuPath, null, 0, false)
-                    .TryInvoke(out _);
+                while (!token.IsCancellationRequested && _pendingNativeMenu)
+                {
+                    await UniTask.Yield(PlayerLoopTiming.Update, token);
+                    if (_disposed || !_pendingNativeMenu) break;
+                    var now = EditorApplication.timeSinceStartup;
+                    if (now < _pendingNativeMenuReadyAt ||
+                        (!_pendingNativeMenuPainted && now < _pendingNativeMenuReadyAt + 0.15))
+                    {
+                        _window.Repaint();
+                        continue;
+                    }
+
+                    _pendingNativeMenu = false;
+                    _pendingNativeMenuPolling = false;
+                    var panelRect = _pendingNativeMenuRect;
+                    var menuPath = _pendingNativeMenuPath;
+                    var windowPosition = _window.position;
+                    var screenRect = new Rect(windowPosition.x + panelRect.x, windowPosition.y + panelRect.y,
+                        panelRect.width, panelRect.height);
+                    try
+                    {
+                        Reflect.For(typeof(EditorUtility))
+                            .Method("Internal_DisplayPopupMenu", screenRect, menuPath, null, 0, false)
+                            .TryInvoke(out _);
+                    }
+                    finally
+                    {
+                        ResetNativeMenuMouseState();
+                        _overlay.RemoveFromClassList("utkp-pb--suppress-row-transition");
+                    }
+
+                    return;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The Project Browser view was detached.
             }
             finally
             {
-                ResetNativeMenuMouseState();
-                _overlay.RemoveFromClassList("utkp-pb--suppress-row-transition");
+                _pendingNativeMenuPolling = false;
             }
         }
 
@@ -3788,12 +3921,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _renameField.RegisterCallback<KeyDownEvent>(OnRenameFieldKeyDown, TrickleDown.TrickleDown);
             _renameField.RegisterCallback<FocusOutEvent>(OnRenameFieldFocusOut);
             _overlay.Add(_renameField);
-            _renameField.schedule.Execute(() =>
-            {
-                if (_renameField == null) return;
-                _renameField.Focus();
-                _renameField.SelectAll();
-            }).StartingIn(0);
+            FocusRenameFieldAsync().Forget();
             return true;
         }
 
@@ -3913,11 +4041,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RestoreInlineRenameFocus()
         {
             if (_disposed) return;
-            _overlay.schedule.Execute(() =>
-            {
-                if (_disposed || _overlay.panel == null || _renameField != null) return;
-                _overlay.Focus();
-            }).StartingIn(0);
+            RestoreInlineRenameFocusAsync().Forget();
         }
 
         private void PerformInlineRename(string path, bool isFolder, string value)
@@ -4539,7 +4663,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RefreshGridPreviews()
         {
             if (_disposed) return;
-            var stillLoading = false;
             foreach (var entry in _rows)
             {
                 if (!entry.PreviewPending || entry.PreviewAsset == null || entry.Image == null) continue;
@@ -4551,19 +4674,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     continue;
                 }
 
-                if (AssetPreview.IsLoadingAssetPreview(entry.PreviewAsset.GetInstanceID()))
-                {
-                    stillLoading = true;
-                }
-                else
-                {
+                if (!AssetPreview.IsLoadingAssetPreview(entry.PreviewAsset.GetInstanceID()))
                     entry.PreviewPending = false;
-                }
             }
-
-            if (stillLoading) return;
-            _previewSchedule?.Pause();
-            _previewSchedule = null;
         }
 
         private static int GetFolderTreeDepth(string path)
@@ -5226,7 +5339,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed || _treeLineRefreshQueued) return;
             _treeLineRefreshQueued = true;
-            EditorApplication.delayCall += DeferredTreeLineRefresh;
+            DeferredTreeLineRefreshAsync().Forget();
+        }
+
+        private async UniTaskVoid DeferredTreeLineRefreshAsync()
+        {
+            try
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                _treeLineRefreshQueued = false;
+                return;
+            }
+
+            DeferredTreeLineRefresh();
         }
 
         private void DeferredTreeLineRefresh()

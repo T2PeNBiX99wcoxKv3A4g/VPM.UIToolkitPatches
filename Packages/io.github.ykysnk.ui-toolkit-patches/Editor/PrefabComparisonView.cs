@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
@@ -80,6 +82,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private float _resizeStartWindowLeft;
         private float _resizeStartWindowRight;
         private float _resizeStartWindowTop;
+        private readonly CancellationTokenSource _lifetimeCts = new();
         private bool _disposed;
 
         private PrefabComparisonView(PopupWindowContent content)
@@ -104,6 +107,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed) return;
             _disposed = true;
+            try
+            {
+                _lifetimeCts.Cancel();
+                _lifetimeCts.Dispose();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already disposed.
+            }
+
             if (_resizing) EndResize();
             _editorStates.Clear();
             if (_root != null)
@@ -567,20 +580,32 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_heightRefreshScheduled || _root == null) return;
             _heightRefreshScheduled = true;
-            _root.schedule.Execute(() =>
+            RepaintWindowDeferredAsync().Forget();
+        }
+
+        private async UniTaskVoid RepaintWindowDeferredAsync()
+        {
+            try
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
             {
                 _heightRefreshScheduled = false;
-                if (_disposed) return;
-                var window = _content.editorWindow;
-                if (window == null) return;
-                if (_manualWindowGeometry)
-                {
-                    var position = window.position;
-                    SyncManualWindowGeometry(window, position.x, position.y);
-                }
+                return;
+            }
 
-                window.Repaint();
-            });
+            _heightRefreshScheduled = false;
+            if (_disposed) return;
+            var window = _content.editorWindow;
+            if (window == null) return;
+            if (_manualWindowGeometry)
+            {
+                var position = window.position;
+                SyncManualWindowGeometry(window, position.x, position.y);
+            }
+
+            window.Repaint();
         }
 
         private void SetPreviewHeight(float height)

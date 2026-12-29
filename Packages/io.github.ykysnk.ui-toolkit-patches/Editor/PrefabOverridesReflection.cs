@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
@@ -839,9 +840,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (element == null) return;
             element.AddToClassList("uitk-patches-prefab-animated-content");
             element.AddToClassList("uitk-patches-prefab-animated-content--entering");
-            element.schedule.Execute(() =>
-                    element.RemoveFromClassList("uitk-patches-prefab-animated-content--entering"))
-                .StartingIn(16);
+            CompleteEnterTransitionAsync(element).Forget();
+        }
+
+        private static async UniTaskVoid CompleteEnterTransitionAsync(VisualElement element)
+        {
+            await UniTask.Delay(16, DelayType.Realtime);
+            element.RemoveFromClassList("uitk-patches-prefab-animated-content--entering");
         }
 
         internal static void LogWarningOnce(ref bool logged, string message)

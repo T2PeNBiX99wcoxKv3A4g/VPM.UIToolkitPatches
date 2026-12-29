@@ -6,6 +6,8 @@ using System.Reflection;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
@@ -127,14 +129,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static readonly List<(string TypeName, string MethodName)> HiddenFrameMatchers = new();
         private static readonly HashSet<string> HiddenFrameMatcherKeys = new(StringComparer.Ordinal);
-        private static readonly Queue<Assembly> HiddenFrameScanAssemblies = new();
         private static bool _hiddenFrameScanStarted;
-        private static bool _hiddenFrameScanComplete;
         private static bool _hiddenFrameMatchersChanged;
-        private static Type[] _hiddenFrameScanTypes = Array.Empty<Type>();
-        private static int _hiddenFrameScanTypeIndex;
-        private static Type? _hideInCallstackAttribute;
-        private static Type? _stackTraceHiddenAttribute;
 
         /// <summary>
         ///     Console options stored per user in EditorPrefs, or read from / written to Unity's native Console
@@ -448,6 +444,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _pendingLogScrollToBottom;
         private Vector2 _pendingLogScrollOffset;
         private LocalizationHelper? _localizationHelper;
+        private readonly CancellationTokenSource _lifetimeCts = new();
 
         private ConsoleRewriteView(EditorWindow window)
         {
@@ -602,7 +599,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             windowRoot.Insert(0, _overlay);
             _overlay.RegisterCallback<DetachFromPanelEvent>(OnDetachedFromPanel);
-            _overlay.schedule.Execute(PollLogs).Every(150);
+            PollLogsLoopAsync().Forget();
             Application.logMessageReceived += OnLogMessageReceived;
             Application.logMessageReceivedThreaded += OnLogMessageReceivedThreaded;
             SubscribeLocalization();
@@ -752,6 +749,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             _disposed = true;
             _pendingLogScrollActive = false;
+            try
+            {
+                _lifetimeCts.Cancel();
+                _lifetimeCts.Dispose();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already disposed by a previous detach.
+            }
+
             UnsubscribeLocalization();
             Application.logMessageReceived -= OnLogMessageReceived;
             Application.logMessageReceivedThreaded -= OnLogMessageReceivedThreaded;
@@ -835,6 +842,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             ReloadLogs();
             UpdateToolbarStates();
             _window.Repaint();
+        }
+
+        private async UniTaskVoid PollLogsLoopAsync()
+        {
+            var token = _lifetimeCts.Token;
+            try
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    await UniTask.Delay(150, DelayType.Realtime, cancellationToken: token);
+                    if (_disposed) return;
+                    PollLogs();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The Console view was detached.
+            }
         }
 
         private void PollLogs()
@@ -1604,11 +1629,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _detailFeedbackVersion++;
             var version = _detailFeedbackVersion;
             _detailStatusLabel.text = text;
-            _detailStatusLabel.schedule.Execute(() =>
+            ClearDetailFeedbackDelayedAsync(version).Forget();
+        }
+
+        private async UniTaskVoid ClearDetailFeedbackDelayedAsync(int version)
+        {
+            try
             {
-                if (_disposed || version != _detailFeedbackVersion) return;
-                _detailStatusLabel.text = string.Empty;
-            }).StartingIn(1600);
+                await UniTask.Delay(1600, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_disposed || version != _detailFeedbackVersion || _detailStatusLabel == null) return;
+            _detailStatusLabel.text = string.Empty;
         }
 
         private void ClearDetailFeedback()
@@ -1675,6 +1711,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void RequestLogScroll(bool toBottom, Vector2 offset)
         {
+            if (_disposed) return;
             var wasActive = _pendingLogScrollActive;
             _pendingLogScrollActive = true;
             _pendingLogScrollToBottom = toBottom;
@@ -1682,7 +1719,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_logScroll == null) return;
             if (!wasActive)
                 _logScroll.contentContainer.RegisterCallback<GeometryChangedEvent>(OnLogContentGeometryChanged);
-            _logScroll.schedule.Execute(ApplyPendingLogScroll).StartingIn(50);
+            ApplyPendingLogScrollDeferredAsync().Forget();
+        }
+
+        private async UniTaskVoid ApplyPendingLogScrollDeferredAsync()
+        {
+            try
+            {
+                await UniTask.Delay(50, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            ApplyPendingLogScroll();
         }
 
         private void OnLogContentGeometryChanged(GeometryChangedEvent evt)
@@ -2037,10 +2088,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var declaringType = method?.DeclaringType;
             if (method == null || declaringType == null) return;
-            var typeName = declaringType.Name;
-            if (string.IsNullOrEmpty(typeName) || string.IsNullOrEmpty(method.Name)) return;
-            if (!HiddenFrameMatcherKeys.Add(typeName + ":" + method.Name)) return;
-            HiddenFrameMatchers.Add((typeName, method.Name));
+            AddHiddenFrameMatcherName(declaringType.Name, method.Name);
+        }
+
+        private static void AddHiddenFrameMatcherName(string typeName, string methodName)
+        {
+            if (string.IsNullOrEmpty(typeName) || string.IsNullOrEmpty(methodName)) return;
+            if (!HiddenFrameMatcherKeys.Add(typeName + ":" + methodName)) return;
+            HiddenFrameMatchers.Add((typeName, methodName));
             _hiddenFrameMatchersChanged = true;
         }
 
@@ -2062,96 +2117,79 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 // Fall through to attribute scanning below.
             }
 
-            _hideInCallstackAttribute = ReflectionUtils.FindType("UnityEngine.HideInCallstackAttribute");
-            _stackTraceHiddenAttribute = ReflectionUtils.FindType("System.Diagnostics.StackTraceHiddenAttribute");
+            var hideAttribute = ReflectionUtils.FindType("UnityEngine.HideInCallstackAttribute");
+            var stackTraceHiddenAttribute = ReflectionUtils.FindType("System.Diagnostics.StackTraceHiddenAttribute");
             _hiddenFrameMatchersChanged = false;
-            if (_hideInCallstackAttribute == null && _stackTraceHiddenAttribute == null)
-            {
-                _hiddenFrameScanComplete = true;
-                return;
-            }
+            if (hideAttribute == null && stackTraceHiddenAttribute == null) return;
 
+            Assembly[] assemblies;
             try
             {
-                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-                {
-                    if (assembly.IsDynamic) continue;
-                    HiddenFrameScanAssemblies.Enqueue(assembly);
-                }
+                assemblies = AppDomain.CurrentDomain.GetAssemblies()
+                    .Where(assembly => !assembly.IsDynamic)
+                    .ToArray();
             }
             catch (Exception)
             {
-                // Ignore assembly enumeration failures.
-            }
-
-            if (HiddenFrameScanAssemblies.Count == 0)
-            {
-                _hiddenFrameScanComplete = true;
                 return;
             }
 
-            EditorApplication.update -= StepHiddenFrameScan;
-            EditorApplication.delayCall += StartHiddenFrameScanUpdates;
+            ScanHiddenFrameMatchersAsync(assemblies, hideAttribute, stackTraceHiddenAttribute).Forget();
         }
 
-        private static void StartHiddenFrameScanUpdates()
+        private static async UniTaskVoid ScanHiddenFrameMatchersAsync(Assembly[] assemblies,
+            Type? hideAttribute, Type? stackTraceHiddenAttribute)
         {
-            EditorApplication.update -= StepHiddenFrameScan;
-            EditorApplication.update += StepHiddenFrameScan;
-        }
-
-        private static void StepHiddenFrameScan()
-        {
-            if (_hiddenFrameScanComplete)
+            List<(string TypeName, string MethodName)> found;
+            try
             {
-                EditorApplication.update -= StepHiddenFrameScan;
+                found = await UniTask.RunOnThreadPool(
+                    () => ScanAssembliesForHiddenFrames(assemblies, hideAttribute, stackTraceHiddenAttribute),
+                    cancellationToken: CancellationToken.None);
+            }
+            catch (Exception)
+            {
                 return;
             }
 
-            var startedAt = EditorApplication.timeSinceStartup;
-            while (EditorApplication.timeSinceStartup - startedAt < 0.002)
+            await UniTask.SwitchToMainThread();
+            foreach (var pair in found) AddHiddenFrameMatcherName(pair.TypeName, pair.MethodName);
+            if (_hiddenFrameMatchersChanged)
             {
-                if (_hiddenFrameScanTypeIndex < _hiddenFrameScanTypes.Length)
-                {
-                    var type = _hiddenFrameScanTypes[_hiddenFrameScanTypeIndex++];
-                    ScanTypeForHiddenFrames(type);
-                    continue;
-                }
+                _hiddenFrameMatchersChanged = false;
+                ReloadAllViewsForHiddenFrameMatchers();
+            }
+        }
 
-                if (HiddenFrameScanAssemblies.Count == 0)
-                {
-                    _hiddenFrameScanComplete = true;
-                    EditorApplication.update -= StepHiddenFrameScan;
-                    _hiddenFrameScanTypes = Array.Empty<Type>();
-                    _hiddenFrameScanTypeIndex = 0;
-                    if (_hiddenFrameMatchersChanged)
-                    {
-                        _hiddenFrameMatchersChanged = false;
-                        ReloadAllViewsForHiddenFrameMatchers();
-                    }
-
-                    return;
-                }
-
-                var assembly = HiddenFrameScanAssemblies.Dequeue();
+        private static List<(string TypeName, string MethodName)> ScanAssembliesForHiddenFrames(Assembly[] assemblies,
+            Type? hideAttribute, Type? stackTraceHiddenAttribute)
+        {
+            var found = new List<(string TypeName, string MethodName)>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var assembly in assemblies)
+            {
+                Type[] types;
                 try
                 {
-                    _hiddenFrameScanTypes = assembly.GetTypes();
+                    types = assembly.GetTypes();
                 }
                 catch (ReflectionTypeLoadException exception)
                 {
-                    _hiddenFrameScanTypes = exception.Types.Where(type => type != null).Cast<Type>().ToArray();
+                    types = exception.Types.Where(type => type != null).Cast<Type>().ToArray();
                 }
                 catch (Exception)
                 {
-                    _hiddenFrameScanTypes = Array.Empty<Type>();
+                    continue;
                 }
 
-                _hiddenFrameScanTypeIndex = 0;
+                foreach (var type in types) ScanTypeForHiddenFrames(type, hideAttribute, stackTraceHiddenAttribute, found, seen);
             }
+
+            return found;
         }
 
-        private static void ScanTypeForHiddenFrames(Type type)
+        private static void ScanTypeForHiddenFrames(Type type, Type? hideAttribute, Type? stackTraceHiddenAttribute,
+            List<(string TypeName, string MethodName)> found, HashSet<string> seen)
         {
             if (type == null) return;
             MethodInfo[] methods;
@@ -2169,9 +2207,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 try
                 {
-                    if ((_hideInCallstackAttribute != null && method.IsDefined(_hideInCallstackAttribute, false)) ||
-                        (_stackTraceHiddenAttribute != null && method.IsDefined(_stackTraceHiddenAttribute, false)))
-                        AddHiddenFrameMatcher(method);
+                    if ((hideAttribute == null || !method.IsDefined(hideAttribute, false)) &&
+                        (stackTraceHiddenAttribute == null || !method.IsDefined(stackTraceHiddenAttribute, false)))
+                        continue;
+                    var typeName = method.DeclaringType?.Name;
+                    if (string.IsNullOrEmpty(typeName) || string.IsNullOrEmpty(method.Name)) continue;
+                    var nonNullTypeName = typeName!;
+                    if (!seen.Add(nonNullTypeName + ":" + method.Name)) continue;
+                    found.Add((nonNullTypeName, method.Name));
                 }
                 catch (Exception)
                 {

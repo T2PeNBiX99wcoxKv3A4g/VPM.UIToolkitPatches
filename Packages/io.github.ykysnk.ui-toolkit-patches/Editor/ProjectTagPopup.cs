@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
@@ -30,6 +32,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private TextField? _newName;
         private TextField? _newHex;
         private Color _newColor;
+        private readonly CancellationTokenSource _lifetimeCts = new();
         private bool _closing;
 
         internal static void Show(Rect screenRect)
@@ -165,11 +168,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (addButton != null) addButton.clicked += AddNewTag;
             BuildTagRows();
 
-            popup.schedule.Execute(() =>
+            FocusRootAsync().Forget();
+        }
+
+        private async UniTaskVoid FocusRootAsync()
+        {
+            try
             {
-                if (_root == null || _root.panel == null) return;
-                _root.Focus();
-            });
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_closing || _root == null || _root.panel == null) return;
+            _root.Focus();
         }
 
         private void BuildTagRows()
@@ -301,6 +315,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnDisable()
         {
             if (_active == this) _active = null;
+            try
+            {
+                _lifetimeCts.Cancel();
+                _lifetimeCts.Dispose();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already disposed.
+            }
         }
 
         private void ClosePopup()

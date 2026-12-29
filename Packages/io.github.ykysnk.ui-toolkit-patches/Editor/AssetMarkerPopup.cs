@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
@@ -43,6 +45,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private Color _customPreviewColor;
         private Button? _applyCustomButton;
         private Button? _removeButton;
+        private readonly CancellationTokenSource _lifetimeCts = new();
         private bool _closing;
 
         internal static void Show(Rect screenRect)
@@ -212,13 +215,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 _removeButton.clicked += RemoveMarkers;
             }
 
-            popup.schedule.Execute(() =>
+            FocusRootAsync().Forget();
+        }
+
+        private async UniTaskVoid FocusRootAsync()
+        {
+            try
             {
-                if (_root == null || _root.panel == null) return;
-                _root.Focus();
-                _root.Query<Button>(className: "utkp-marker-swatch").ToList()
-                    .ForEach(button => button.focusable = false);
-            });
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_closing || _root == null || _root.panel == null) return;
+            _root.Focus();
+            _root.Query<Button>(className: "utkp-marker-swatch").ToList()
+                .ForEach(button => button.focusable = false);
         }
 
         private void ApplyColor(Color color)
@@ -291,6 +305,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnDisable()
         {
             if (_active == this) _active = null;
+            try
+            {
+                _lifetimeCts.Cancel();
+                _lifetimeCts.Dispose();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already disposed.
+            }
         }
 
         private void ClosePopup()

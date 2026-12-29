@@ -1,5 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
@@ -28,6 +30,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static long _lastAllocatedAfterCleanup = -1;
         private static bool _trimFailureLogged;
         private static bool _subscribed;
+        private static EditorAsyncLoop? _loop;
         private static int _lowYieldCleanupCount;
 
         static EditorMemoryMaintenance()
@@ -49,13 +52,46 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (shouldSubscribe)
             {
                 ResetTimer();
-                EditorApplication.update += OnEditorUpdate;
+                StartLoop();
             }
             else
             {
-                EditorApplication.update -= OnEditorUpdate;
+                StopLoop();
                 _nextCleanupAt = 0;
                 _nextPressureCheckAt = 0;
+            }
+        }
+
+        private static void StartLoop()
+        {
+            _loop ??= new EditorAsyncLoop(RunLoopAsync);
+            _loop.Start();
+        }
+
+        private static void StopLoop() => _loop?.Stop();
+
+        private static async UniTaskVoid RunLoopAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                while (!cancellationToken.IsCancellationRequested)
+                {
+                    await UniTask.Delay(250, DelayType.Realtime, cancellationToken: cancellationToken);
+                    if (cancellationToken.IsCancellationRequested) return;
+                    try
+                    {
+                        OnEditorUpdate();
+                    }
+                    catch (Exception exception)
+                    {
+                        Utils.LogWarning(nameof(EditorMemoryMaintenance),
+                            "Memory maintenance update failed: " + exception.Message);
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The automatic cleanup loop was disabled.
             }
         }
 

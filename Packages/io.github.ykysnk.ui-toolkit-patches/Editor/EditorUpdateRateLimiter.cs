@@ -1,6 +1,8 @@
+using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
@@ -18,6 +20,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
     {
         private static long _lastTickTimestamp;
         private static bool _subscribed;
+        private static EditorAsyncLoop? _loop;
         private static bool _highResolutionTimer;
 
         [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
@@ -44,13 +47,38 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (shouldSubscribe)
             {
                 Reset();
-                EditorApplication.update += OnEditorUpdate;
+                StartLoop();
             }
             else
             {
-                EditorApplication.update -= OnEditorUpdate;
+                StopLoop();
                 Reset();
                 SetHighResolutionTimer(false);
+            }
+        }
+
+        private static void StartLoop()
+        {
+            _loop ??= new EditorAsyncLoop(RunLoopAsync);
+            _loop.Start();
+        }
+
+        private static void StopLoop() => _loop?.Stop();
+
+        private static async UniTaskVoid RunLoopAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                while (!cancellationToken.IsCancellationRequested)
+                {
+                    await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken);
+                    if (cancellationToken.IsCancellationRequested) return;
+                    OnEditorUpdate();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The editor update rate limiter was disabled.
             }
         }
 
@@ -107,7 +135,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     _highResolutionTimer = false;
                 }
             }
-            catch (System.Exception)
+            catch (Exception)
             {
                 // Precision sleeps are optional; Thread.Sleep(1) still limits the rate at the default resolution.
                 _highResolutionTimer = enabled;

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
@@ -52,6 +54,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly List<VisualElement> _rows = new();
         private VisualElement? _root;
         private int _selectedRow = -1;
+        private readonly CancellationTokenSource _lifetimeCts = new();
         private bool _closing;
 
         internal static bool Show(Rect screenRect, IReadOnlyList<Item> items)
@@ -182,11 +185,23 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
             }
 
-            root.schedule.Execute(() =>
+            FocusMenuAsync(menuRoot).Forget();
+        }
+
+        private async UniTaskVoid FocusMenuAsync(VisualElement menuRoot)
+        {
+            try
             {
-                if (_root != null) _root.Focus();
-                menuRoot.RemoveFromClassList("uitk-patches-prefab-menu-window--entering");
-            }).StartingIn(16);
+                await UniTask.Delay(16, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_closing || _root == null || _root.panel == null) return;
+            _root.Focus();
+            menuRoot.RemoveFromClassList("uitk-patches-prefab-menu-window--entering");
         }
 
         private void OnKeyDown(KeyDownEvent evt)
@@ -271,6 +286,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnDisable()
         {
             if (_active == this) _active = null;
+            try
+            {
+                _lifetimeCts.Cancel();
+                _lifetimeCts.Dispose();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already disposed.
+            }
         }
 
         private void CloseMenu()

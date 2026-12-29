@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
@@ -59,6 +61,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _previewCallbackScheduled;
         private bool _refreshCallbackScheduled;
         private int _lastPreviewOriginalId = -1;
+        private readonly CancellationTokenSource _lifetimeCts = new();
         private bool _disposed;
 
         private PrefabOverridesView(PopupWindowContent content)
@@ -83,6 +86,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed) return;
             _disposed = true;
+            try
+            {
+                _lifetimeCts.Cancel();
+                _lifetimeCts.Dispose();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already disposed.
+            }
 
             if (_treeView != null)
             {
@@ -904,12 +916,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (_refreshCallbackScheduled) return;
             _refreshCallbackScheduled = true;
-            _root.schedule.Execute(() =>
+            InvokeOriginalRefreshStatusDeferredAsync().Forget();
+        }
+
+        private async UniTaskVoid InvokeOriginalRefreshStatusDeferredAsync()
+        {
+            try
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
             {
                 _refreshCallbackScheduled = false;
-                if (_disposed) return;
-                InvokeOriginalRefreshStatus();
-            });
+                return;
+            }
+
+            _refreshCallbackScheduled = false;
+            if (_disposed) return;
+            InvokeOriginalRefreshStatus();
         }
 
         private void InvokeOriginalRefreshStatus()
@@ -921,12 +945,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_previewCallbackScheduled || _disposed || _root == null) return;
             _previewCallbackScheduled = true;
-            _root.schedule.Execute(() =>
+            UpdatePreviewDeferredAsync().Forget();
+        }
+
+        private async UniTaskVoid UpdatePreviewDeferredAsync()
+        {
+            try
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update, _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
             {
                 _previewCallbackScheduled = false;
-                if (_disposed) return;
-                UpdatePreviewForSelection();
-            });
+                return;
+            }
+
+            _previewCallbackScheduled = false;
+            if (_disposed) return;
+            UpdatePreviewForSelection();
         }
 
         private void UpdatePreviewForSelection()
