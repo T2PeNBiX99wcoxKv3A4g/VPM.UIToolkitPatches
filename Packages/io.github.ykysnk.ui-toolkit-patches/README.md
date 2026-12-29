@@ -127,7 +127,8 @@ Performance and memory options (all disabled by default):
   in the right pane. Folder and subasset hierarchy guide lines, folder
   content overlays, custom icon overlays, asset marker highlights, unitypackage import highlights, and prefab/material
   info badges (render queue, shader, variant, prefab type) are drawn with UI Toolkit elements in the rows themselves;
-  in search results badges follow the full asset location instead of overlapping it. The toolbar also carries a
+  in search results badges follow the full asset location instead of overlapping it. The toolbar also carries
+  Back/Forward folder navigation history buttons (also Ctrl+[ / Ctrl+]), a
   favorite toggle button (adding or removing the selected asset or folder from Favorites) and a Tags button. The
   Tags popup creates named tags with custom colors, toggles assignments on the selected assets/folders and deletes
   tags; tags are stored per project, drawn as colored badges on asset rows, and listed in a
@@ -142,9 +143,11 @@ Performance and memory options (all disabled by default):
   over the UI Toolkit decorations, while the callback events themselves remain connected. Right-click context menus
   are queued until after a repaint so the clicked row is visibly highlighted before the native menu opens. Assets and
   folders can be renamed inline with F2 or the native `Assets/Rename` context-menu command; Enter opens the selected
-  asset, and Delete / Ctrl+D / Ctrl+C / Ctrl+X / Ctrl+V use Unity's native asset commands. When YKYToolkit is installed,
+  asset, Ctrl+F focuses the search field, Escape clears the active search and Delete / Ctrl+D / Ctrl+C / Ctrl+X /
+  Ctrl+V use Unity's native asset commands. When YKYToolkit is installed,
   Delete is routed to its Delete Selected command first so its custom delete dialog and protections apply. Selected
-  rows keep a neutral inactive highlight when the Project window is not focused. Clicking a blank area in the asset
+  rows keep their blue selection highlight when the Project window is not focused. The folder tree width is saved per
+  project. Clicking a blank area in the asset
   list clears the current file or folder selection, and interactive Project Browser and Console controls use USS
   background/color transitions for hover and selection changes. Turn off to restore the native Project window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,

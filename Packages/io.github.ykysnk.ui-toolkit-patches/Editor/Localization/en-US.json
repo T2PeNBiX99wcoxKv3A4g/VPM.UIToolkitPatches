@@ -141,5 +141,9 @@
   "label.console.copy_all_visible": "Copy Visible Logs",
   "label.console.copy_all_visible:tooltip": "Copy all logs currently shown in the Console",
   "label.console.select_object": "Select Context Object",
-  "label.project_favorite.root": "Favorites"
+  "label.project_favorite.root": "Favorites",
+  "label.project_browser.nav_back": "Back",
+  "label.project_browser.nav_back:tooltip": "Go back (Ctrl+[)",
+  "label.project_browser.nav_forward": "Forward",
+  "label.project_browser.nav_forward:tooltip": "Go forward (Ctrl+])"
 }

@@ -11,6 +11,9 @@
 .utkp-pb-hidden-button { width: 36px; }
 .utkp-pb-button-icon { position: absolute; width: 16px; height: 16px; }
 .utkp-pb-create-plus { left: 5px; top: 2px; }
+.utkp-pb-nav-button { border-left-width: 0; }
+.utkp-pb-nav-button--forward { border-left-width: 1px; border-left-color: rgb(35, 35, 35); }
+.utkp-pb-nav-icon { left: 2px; top: 2px; width: 16px; height: 16px; }
 .utkp-pb-create-arrow { left: auto; right: 2px; top: 4px; width: 12px; height: 12px; }
 .utkp-pb-toolbar-icon { left: 1px; top: 1px; }
 .utkp-pb-hidden-icon { left: 3px; top: 2px; }

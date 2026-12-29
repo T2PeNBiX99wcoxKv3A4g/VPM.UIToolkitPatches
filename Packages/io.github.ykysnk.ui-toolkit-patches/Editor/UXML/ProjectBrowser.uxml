@@ -2,6 +2,8 @@
     <Style src="project://database/Packages/io.github.ykysnk.ui-toolkit-patches/Editor/Styles/ProjectBrowser.uss?guid=3479464d9c7445619b1155112b35bab5&amp;type=3"/>
     <ui:VisualElement name="utkp-project-browser-rewrite" class="utkp-pb-root">
         <ui:VisualElement name="toolbar" class="utkp-pb-toolbar">
+            <ui:Button name="backButton" class="utkp-pb-button utkp-pb-nav-button"/>
+            <ui:Button name="forwardButton" class="utkp-pb-button utkp-pb-nav-button utkp-pb-nav-button--forward"/>
             <ui:Button name="createButton" class="utkp-pb-button utkp-pb-create-button"/>
             <ui:Button name="assetMarkerButton" class="utkp-pb-button utkp-pb-marker-button" tooltip="Asset marker colors">
                 <ui:VisualElement class="utkp-pb-marker-icon" picking-mode="Ignore">

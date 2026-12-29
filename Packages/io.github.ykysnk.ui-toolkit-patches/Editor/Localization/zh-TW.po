@@ -434,3 +434,15 @@ msgstr "選取內容物件"
 
 msgid "label.project_favorite.root"
 msgstr "最愛"
+
+msgid "label.project_browser.nav_back"
+msgstr "返回"
+
+msgid "label.project_browser.nav_back:tooltip"
+msgstr "返回 (Ctrl+[)"
+
+msgid "label.project_browser.nav_forward"
+msgstr "前進"
+
+msgid "label.project_browser.nav_forward:tooltip"
+msgstr "前進 (Ctrl+])"

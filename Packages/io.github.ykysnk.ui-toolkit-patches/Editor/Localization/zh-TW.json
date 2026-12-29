@@ -141,5 +141,9 @@
   "label.console.copy_all_visible": "複製目前顯示的日誌",
   "label.console.copy_all_visible:tooltip": "複製 Console 中目前顯示的所有日誌",
   "label.console.select_object": "選取內容物件",
-  "label.project_favorite.root": "最愛"
+  "label.project_favorite.root": "最愛",
+  "label.project_browser.nav_back": "返回",
+  "label.project_browser.nav_back:tooltip": "返回 (Ctrl+[)",
+  "label.project_browser.nav_forward": "前進",
+  "label.project_browser.nav_forward:tooltip": "前進 (Ctrl+])"
 }

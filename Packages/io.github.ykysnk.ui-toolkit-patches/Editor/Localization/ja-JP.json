@@ -141,5 +141,9 @@
   "label.console.copy_all_visible": "表示中のログをコピー",
   "label.console.copy_all_visible:tooltip": "Console に現在表示されているすべてのログをコピー",
   "label.console.select_object": "コンテキストオブジェクトを選択",
-  "label.project_favorite.root": "お気に入り"
+  "label.project_favorite.root": "お気に入り",
+  "label.project_browser.nav_back": "戻る",
+  "label.project_browser.nav_back:tooltip": "戻る (Ctrl+[)",
+  "label.project_browser.nav_forward": "進む",
+  "label.project_browser.nav_forward:tooltip": "進む (Ctrl+])"
 }

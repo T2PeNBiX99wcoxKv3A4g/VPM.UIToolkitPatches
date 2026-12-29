@@ -38,6 +38,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             "io.github.ykysnk.ui-toolkit-patches.project-browser.browse-icon-size.";
         private const string SearchIconSizePrefsPrefix =
             "io.github.ykysnk.ui-toolkit-patches.project-browser.search-icon-size.";
+        private const string TreeWidthPrefsPrefix =
+            "io.github.ykysnk.ui-toolkit-patches.project-browser.tree-width.";
         private const string TagsExpandedPrefsPrefix =
             "io.github.ykysnk.ui-toolkit-patches.project-browser.tags-expanded.";
         private const string CollapsedTagsPrefsPrefix =
@@ -110,6 +112,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly Button _searchClearButton;
         private readonly Image _bottomPathIcon;
         private readonly Label _bottomPathLabel;
+        private readonly Button _backButton;
+        private readonly Button _forwardButton;
         private readonly Button _createButton;
         private readonly Button _assetMarkerButton;
         private readonly Button _favoriteButton;
@@ -216,6 +220,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private int _pendingContextMenuRepaints;
         private int _pendingContextMenuHandledFrame = -1;
         private LocalizationHelper? _localizationHelper;
+        private readonly List<string> _folderHistory = new();
+        private int _folderHistoryIndex = -1;
+        private bool _navigatingHistory;
         private static readonly Color UnitypackageHighlightColor = new(1f, 0.95f, 0.5f, 0.2f);
 
         private delegate bool ImportLogCountsDelegate(GUID guid, out int errors, out int warnings);
@@ -429,7 +436,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 BrowseIconSizePrefsPrefix + ProjectRoot.GetHashCode(), DefaultBrowseIconSize), 16f, 64f);
             _searchIconSize = Mathf.Clamp(EditorPrefs.GetFloat(
                 SearchIconSizePrefsPrefix + ProjectRoot.GetHashCode(), DefaultSearchIconSize), 16f, 64f);
+            _treeWidth = Mathf.Clamp(EditorPrefs.GetFloat(
+                TreeWidthPrefsPrefix + ProjectRoot.GetHashCode(), DefaultTreeWidth), 140f, 600f);
             _currentFolder = ResolveInitialFolder();
+            _folderHistory.Add(_currentFolder);
+            _folderHistoryIndex = 0;
             LoadSavedSearches();
             LoadFavoritePaths();
             ReloadDecorationData();
@@ -441,6 +452,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var root = _overlay;
 
             _createButton = root.Q<Button>("createButton")!;
+            _backButton = root.Q<Button>("backButton")!;
+            AttachButtonIcon(_backButton, "back", "utkp-pb-nav-icon");
+            UpdateHelper.Bind("label.project_browser.nav_back",
+                (_, tooltip) => _backButton.tooltip = tooltip, _backButton);
+            _backButton.clicked += () => NavigateHistory(-1);
+            _forwardButton = root.Q<Button>("forwardButton")!;
+            AttachButtonIcon(_forwardButton, "forward", "utkp-pb-nav-icon");
+            UpdateHelper.Bind("label.project_browser.nav_forward",
+                (_, tooltip) => _forwardButton.tooltip = tooltip, _forwardButton);
+            _forwardButton.clicked += () => NavigateHistory(1);
             AttachButtonIcon(_createButton, "CreateAddNew", "utkp-pb-create-plus");
             AttachButtonIcon(_createButton, "Dropdown", "utkp-pb-create-arrow");
             _createButton.clicked += ShowCreateMenu;
@@ -499,6 +520,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 UpdateToolbarStates();
                 ScheduleSearch();
             });
+            _searchField.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode != KeyCode.Escape || !IsSearching) return;
+                ClearSearch();
+                evt.StopPropagation();
+                evt.PreventDefault();
+            }, TrickleDown.TrickleDown);
 
             _searchClearButton = root.Q<Button>("searchClearButton")!;
             AttachEmbeddedIcon(_searchClearButton, "clear");
@@ -991,9 +1019,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             folder = folder.Replace('\\', '/').TrimEnd('/');
             if (!Directory.Exists(ToAbsolutePath(folder))) return;
 
+            var folderChanged = !string.Equals(_currentFolder, folder, StringComparison.Ordinal);
             if (IsSearching) ClearSearchFields();
             _activeTagId = string.Empty;
             _currentFolder = folder;
+            if (!_navigatingHistory && folderChanged) RecordFolderHistory(folder);
             _selectedPath = string.Empty;
             _treePaneActive = fromTree;
             _selectedTreeFolder = fromTree && IsRealDirectoryPath(folder) ? folder : string.Empty;
@@ -1002,6 +1032,61 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (folderObject != null) Selection.activeObject = folderObject;
             if (!fromTree) SyncTreeSelection(folder);
             RefreshAssets();
+        }
+
+        private void RecordFolderHistory(string folder)
+        {
+            if (_folderHistoryIndex < _folderHistory.Count - 1)
+                _folderHistory.RemoveRange(_folderHistoryIndex + 1, _folderHistory.Count - _folderHistoryIndex - 1);
+            if (_folderHistory.Count == 0 ||
+                !string.Equals(_folderHistory[_folderHistory.Count - 1], folder, StringComparison.Ordinal))
+                _folderHistory.Add(folder);
+            if (_folderHistory.Count > 50)
+            {
+                _folderHistory.RemoveAt(0);
+                _folderHistoryIndex = _folderHistory.Count - 1;
+            }
+            else
+            {
+                _folderHistoryIndex = _folderHistory.Count - 1;
+            }
+
+            UpdateNavigationButtons();
+        }
+
+        private void NavigateHistory(int delta)
+        {
+            var nextIndex = _folderHistoryIndex + delta;
+            if (nextIndex < 0 || nextIndex >= _folderHistory.Count) return;
+            var folder = _folderHistory[nextIndex];
+            if (!Directory.Exists(ToAbsolutePath(folder)))
+            {
+                _folderHistory.RemoveAt(nextIndex);
+                if (nextIndex < _folderHistoryIndex) _folderHistoryIndex--;
+                UpdateNavigationButtons();
+                return;
+            }
+
+            _folderHistoryIndex = nextIndex;
+            _navigatingHistory = true;
+            try
+            {
+                SelectFolder(folder);
+            }
+            finally
+            {
+                _navigatingHistory = false;
+            }
+
+            UpdateNavigationButtons();
+        }
+
+        private void UpdateNavigationButtons()
+        {
+            if (_backButton != null) _backButton.SetEnabled(_folderHistoryIndex > 0);
+            if (_forwardButton != null)
+                _forwardButton.SetEnabled(_folderHistoryIndex >= 0 &&
+                                          _folderHistoryIndex < _folderHistory.Count - 1);
         }
 
         private void ClearSearchFields()
@@ -2327,6 +2412,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void UpdateToolbarStates()
         {
+            UpdateNavigationButtons();
             SetActive(_typeButton, _typeFilter.Length != 0);
             SetActive(_labelButton, _labelFilter.Length != 0);
             SetActive(_logButton, _logFilter.Length != 0);
@@ -3040,6 +3126,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (!_resizingTree) return;
             _resizingTree = false;
+            EditorPrefs.SetFloat(TreeWidthPrefsPrefix + ProjectRoot.GetHashCode(), _treeWidth);
             try
             {
                 if (_overlay.HasPointerCapture(pointerId)) _overlay.ReleasePointer(pointerId);
@@ -3511,7 +3598,33 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnWindowKeyDown(KeyDownEvent evt)
         {
             if (_disposed || _renameField != null) return;
+            var control = evt.ctrlKey || evt.commandKey;
+            if (control && evt.keyCode == KeyCode.F)
+            {
+                _searchField.Focus();
+                _searchField.SelectAll();
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return;
+            }
+
             if (IsTextInputFocused()) return;
+
+            if (control && evt.keyCode == KeyCode.LeftBracket)
+            {
+                NavigateHistory(-1);
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return;
+            }
+
+            if (control && evt.keyCode == KeyCode.RightBracket)
+            {
+                NavigateHistory(1);
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return;
+            }
 
             if (evt.keyCode == KeyCode.F2)
             {
@@ -3532,7 +3645,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            var control = evt.ctrlKey || evt.commandKey;
             if (!control) return;
             switch (evt.keyCode)
             {

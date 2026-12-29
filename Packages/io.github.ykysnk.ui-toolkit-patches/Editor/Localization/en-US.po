@@ -434,3 +434,15 @@ msgstr "Select Context Object"
 
 msgid "label.project_favorite.root"
 msgstr "Favorites"
+
+msgid "label.project_browser.nav_back"
+msgstr "Back"
+
+msgid "label.project_browser.nav_back:tooltip"
+msgstr "Go back (Ctrl+[)"
+
+msgid "label.project_browser.nav_forward"
+msgstr "Forward"
+
+msgid "label.project_browser.nav_forward:tooltip"
+msgstr "Go forward (Ctrl+])"

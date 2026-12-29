@@ -434,3 +434,15 @@ msgstr "コンテキストオブジェクトを選択"
 
 msgid "label.project_favorite.root"
 msgstr "お気に入り"
+
+msgid "label.project_browser.nav_back"
+msgstr "戻る"
+
+msgid "label.project_browser.nav_back:tooltip"
+msgstr "戻る (Ctrl+[)"
+
+msgid "label.project_browser.nav_forward"
+msgstr "進む"
+
+msgid "label.project_browser.nav_forward:tooltip"
+msgstr "進む (Ctrl+])"
