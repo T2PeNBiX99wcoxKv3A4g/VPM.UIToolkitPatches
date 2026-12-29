@@ -183,6 +183,23 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
             }
 
+            internal const int MinLogFontSize = 8;
+            internal const int MaxLogFontSize = 24;
+            internal const int DefaultLogFontSize = 11;
+
+            internal static int LogFontSize
+            {
+                get => Mathf.Clamp(EditorPrefs.GetInt(Prefix + "log-font-size", DefaultLogFontSize),
+                    MinLogFontSize, MaxLogFontSize);
+                set
+                {
+                    value = Mathf.Clamp(value, MinLogFontSize, MaxLogFontSize);
+                    if (value == LogFontSize) return;
+                    EditorPrefs.SetInt(Prefix + "log-font-size", value);
+                    NotifyOptionsChanged();
+                }
+            }
+
             internal static bool ShowTimestamp
             {
                 get => SyncWithUnity ? NativeFlag(ShowTimestampFlag) : EditorPrefs.GetBool(Prefix + "show-timestamp", true);
@@ -695,19 +712,39 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private static string NormalizeOpenPath(string raw)
+        private static bool TryNormalizeOpenPath(string raw, out string normalized)
         {
+            normalized = string.Empty;
+            if (string.IsNullOrWhiteSpace(raw)) return false;
             var path = raw.Trim().Trim('"').TrimStart('(').TrimEnd(')');
             if (path.StartsWith("at ", StringComparison.OrdinalIgnoreCase)) path = path.Substring(3).Trim();
             path = path.Replace('\\', '/');
             if (path.StartsWith("./", StringComparison.Ordinal)) path = path.Substring(2);
-            if (!Path.IsPathRooted(path))
+            if (string.IsNullOrEmpty(path)) return false;
+
+            try
             {
+                if (Path.IsPathRooted(path))
+                {
+                    normalized = path;
+                    return true;
+                }
+
                 var candidate = Path.GetFullPath(Path.Combine(ProjectRoot, path)).Replace('\\', '/');
-                if (File.Exists(candidate)) return candidate;
+                if (File.Exists(candidate))
+                {
+                    normalized = candidate;
+                    return true;
+                }
+            }
+            catch (Exception)
+            {
+                // Some log lines contain invalid path characters; keep them as plain text instead of throwing.
+                return false;
             }
 
-            return path;
+            normalized = path;
+            return true;
         }
 
         private static bool IsCompilerOrImportMode(int rawMode)
@@ -817,6 +854,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 ConsoleOptions.SyncWithUnity ? "1" : "0",
                 ConsoleOptions.Collapse ? "1" : "0",
                 ConsoleOptions.MaxLines.ToString(CultureInfo.InvariantCulture),
+                ConsoleOptions.LogFontSize.ToString(CultureInfo.InvariantCulture),
                 ConsoleOptions.ShowTimestamp ? "1" : "0",
                 ((int)ConsoleOptions.CallstackMode).ToString(CultureInfo.InvariantCulture),
                 ConsoleOptions.Monospace ? "1" : "0",
@@ -1380,6 +1418,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 () => ConsoleOptions.CallstackMode = ConsoleCallstackMode.MoveToEnd);
             menu.AddItem(new GUIContent(L10n.Tr("Use Monospace font")), ConsoleOptions.Monospace,
                 () => ConsoleOptions.Monospace = !ConsoleOptions.Monospace);
+            var fontSizeLabel = "label.preferences.console_log_font_size".S();
+            for (var fontSize = ConsoleOptions.MinLogFontSize; fontSize <= ConsoleOptions.MaxLogFontSize; fontSize++)
+            {
+                var captured = fontSize;
+                menu.AddItem(new GUIContent(fontSizeLabel + "/" + captured),
+                    ConsoleOptions.LogFontSize == captured,
+                    () => ConsoleOptions.LogFontSize = captured);
+            }
+
             menu.AddSeparator(string.Empty);
             for (var lineCount = 1; lineCount <= 10; lineCount++)
             {
@@ -1656,10 +1703,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool HasSourceReference(ConsoleLogItem item)
         {
             if (item == null) return false;
-            if (!string.IsNullOrEmpty(item.File)) return true;
+            if (!string.IsNullOrEmpty(item.File) && TryNormalizeOpenPath(item.File, out _)) return true;
             foreach (var line in item.Lines)
             {
-                if (TryFindFileReference(line, out _, out _, out _, out _, out _)) return true;
+                if (TryFindFileReference(line, out var path, out _, out _, out _, out _) &&
+                    TryNormalizeOpenPath(path, out _))
+                    return true;
             }
 
             return false;
@@ -1872,6 +1921,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     enableRichText = true
                 };
                 label.AddToClassList("utkp-console-line");
+                ApplyLogFont(label);
                 ApplyMonospace(label);
                 content.Add(label);
             }
@@ -1880,6 +1930,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 var countLabel = new Label(item.Count.ToString()) { pickingMode = PickingMode.Ignore };
                 countLabel.AddToClassList("utkp-console-count-badge");
+                var fontSize = ConsoleOptions.LogFontSize;
+                var badgeSize = Mathf.Max(18f, fontSize + 7f);
+                countLabel.style.fontSize = Mathf.Max(9, fontSize - 1);
+                countLabel.style.height = badgeSize;
+                countLabel.style.minWidth = badgeSize;
+                countLabel.style.borderTopLeftRadius = badgeSize * 0.5f;
+                countLabel.style.borderTopRightRadius = badgeSize * 0.5f;
+                countLabel.style.borderBottomLeftRadius = badgeSize * 0.5f;
+                countLabel.style.borderBottomRightRadius = badgeSize * 0.5f;
+                countLabel.style.marginTop = Mathf.Max(1f, (fontSize - ConsoleOptions.DefaultLogFontSize) * 0.5f + 1f);
                 element.Add(countLabel);
             }
         }
@@ -1899,9 +1959,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void OpenEntryFile(ConsoleLogItem item)
         {
-            if (!string.IsNullOrEmpty(item.File))
+            if (!string.IsNullOrEmpty(item.File) && TryNormalizeOpenPath(item.File, out var itemPath))
             {
-                OpenFileAtLine(NormalizeOpenPath(item.File), item.Line, item.Column);
+                OpenFileAtLine(itemPath, item.Line, item.Column);
                 return;
             }
 
@@ -1909,7 +1969,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if (!TryFindFileReference(rawLine, out var path, out var lineNumber, out var column, out _, out _))
                     continue;
-                OpenFileAtLine(NormalizeOpenPath(path), lineNumber, column);
+                if (!TryNormalizeOpenPath(path, out var openPath)) continue;
+                OpenFileAtLine(openPath, lineNumber, column);
                 return;
             }
         }
@@ -1934,9 +1995,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if (builder.Length > 0) builder.Append('\n');
                 if (TryFindFileReference(rawLine, out var path, out var lineNumber, out var column, out var start,
-                        out var length))
+                        out var length) &&
+                    TryNormalizeOpenPath(path, out var openPath))
                 {
-                    var openPath = NormalizeOpenPath(path);
                     var index = _detailLinks.Count;
                     _detailLinks.Add(new DetailLink(openPath, lineNumber, column));
                     var matched = rawLine.Substring(start, length);
@@ -1959,6 +2020,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 focusable = true
             };
             label.AddToClassList("utkp-console-detail-line");
+            ApplyLogFont(label);
             ApplyMonospace(label);
             if (hasAnyLink) label.RegisterCallback<PointerUpLinkTagEvent>(OnDetailLinkUp);
             _detailContent.Add(label);
@@ -2325,6 +2387,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             return _monospaceFont;
+        }
+
+        private static void ApplyLogFont(Label label)
+        {
+            label.style.fontSize = ConsoleOptions.LogFontSize;
         }
 
         private void ApplyMonospace(Label label)

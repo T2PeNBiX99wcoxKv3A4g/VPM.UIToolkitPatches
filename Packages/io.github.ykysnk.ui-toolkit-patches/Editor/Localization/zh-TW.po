@@ -396,6 +396,12 @@ msgstr "日誌行數"
 msgid "label.preferences.console_max_lines:tooltip"
 msgstr "每個 Console 日誌區塊顯示的行數（1-10）。"
 
+
+msgid "label.preferences.console_log_font_size"
+msgstr "日誌字體大小"
+
+msgid "label.preferences.console_log_font_size:tooltip"
+msgstr "Console 日誌項目與詳細內容的字體大小（8-24）。"
 msgid "unity:console.show_timestamp"
 msgstr "Show Timestamp"
 

@@ -396,6 +396,12 @@ msgstr "ログの行数"
 msgid "label.preferences.console_max_lines:tooltip"
 msgstr "Console の各ログブロックに表示する行数（1～10）。"
 
+
+msgid "label.preferences.console_log_font_size"
+msgstr "ログの文字サイズ"
+
+msgid "label.preferences.console_log_font_size:tooltip"
+msgstr "Console のログ項目と詳細テキストの文字サイズ（8～24）。"
 msgid "unity:console.show_timestamp"
 msgstr "Show Timestamp"
 

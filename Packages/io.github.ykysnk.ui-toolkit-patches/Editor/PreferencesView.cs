@@ -216,6 +216,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var callstackModeField = tree.Q<DropdownField>("consoleCallstackMode");
             var monoToggle = tree.Q<Toggle>("consoleMonospace");
             var maxLinesSlider = tree.Q<SliderInt>("consoleMaxLines");
+            var fontSizeSlider = tree.Q<SliderInt>("consoleLogFontSize");
             var clearPlayToggle = tree.Q<Toggle>("consoleClearOnPlay");
             var clearBuildToggle = tree.Q<Toggle>("consoleClearOnBuild");
             var clearRecompileToggle = tree.Q<Toggle>("consoleClearOnRecompile");
@@ -242,6 +243,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     callstackChoices[(int)ConsoleRewriteView.ConsoleOptions.CallstackMode]);
                 monoToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.Monospace);
                 maxLinesSlider?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.MaxLines);
+                fontSizeSlider?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.LogFontSize);
                 clearPlayToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ClearOnPlay);
                 clearBuildToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ClearOnBuild);
                 clearRecompileToggle?.SetValueWithoutNotify(ConsoleRewriteView.ConsoleOptions.ClearOnRecompile);
@@ -280,6 +282,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (maxLinesSlider != null)
                 maxLinesSlider.RegisterValueChangedCallback(evt =>
                     ConsoleRewriteView.ConsoleOptions.MaxLines = Mathf.RoundToInt(evt.newValue));
+            if (fontSizeSlider != null)
+                fontSizeSlider.RegisterValueChangedCallback(evt =>
+                    ConsoleRewriteView.ConsoleOptions.LogFontSize = Mathf.RoundToInt(evt.newValue));
             if (clearPlayToggle != null)
                 clearPlayToggle.RegisterValueChangedCallback(evt =>
                     ConsoleRewriteView.ConsoleOptions.ClearOnPlay = evt.newValue);

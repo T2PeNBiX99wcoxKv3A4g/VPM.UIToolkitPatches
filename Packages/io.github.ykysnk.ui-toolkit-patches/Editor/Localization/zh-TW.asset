@@ -647,6 +647,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.console_log_font_size
+    translate: "日誌字體大小"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.console_log_font_size:tooltip
+    translate: "Console 日誌項目與詳細內容的字體大小（8-24）。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: unity:console.show_timestamp
     translate: "Show Timestamp"
     tooltip: 

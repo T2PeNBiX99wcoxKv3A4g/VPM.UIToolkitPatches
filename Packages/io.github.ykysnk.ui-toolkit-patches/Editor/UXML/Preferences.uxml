@@ -110,6 +110,8 @@
                         </ui:VisualElement>
                         <ui:SliderInt name="consoleMaxLines" label="label.preferences.console_max_lines" low-value="1" high-value="10" show-input-field="true" class="utkp-slider"/>
                         <ui:Label text="label.preferences.console_max_lines:tooltip" class="utkp-hint"/>
+                        <ui:SliderInt name="consoleLogFontSize" label="label.preferences.console_log_font_size" low-value="8" high-value="24" show-input-field="true" class="utkp-slider"/>
+                        <ui:Label text="label.preferences.console_log_font_size:tooltip" class="utkp-hint"/>
                         <ui:VisualElement class="utkp-row">
                             <ui:Toggle name="consoleClearOnPlay" text="unity:console.clear_on_play" class="utkp-toggle"/>
                         </ui:VisualElement>

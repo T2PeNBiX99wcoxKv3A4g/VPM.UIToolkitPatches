@@ -129,6 +129,8 @@
   "label.preferences.console_sync_with_unity:tooltip": "When enabled, Console options follow and edit Unity's native Console settings; when disabled, this package keeps its own values.",
   "label.preferences.console_max_lines": "Log Entry Lines",
   "label.preferences.console_max_lines:tooltip": "Number of lines shown in each Console log block (1-10).",
+  "label.preferences.console_log_font_size": "Log Font Size",
+  "label.preferences.console_log_font_size:tooltip": "Font size of Console log entries and detail text (8-24).",
   "unity:console.show_timestamp": "Show Timestamp",
   "unity:console.strip_callstack": "Strip logging callstack",
   "unity:console.monospace": "Use Monospace font",

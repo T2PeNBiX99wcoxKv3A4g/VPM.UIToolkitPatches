@@ -647,6 +647,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.console_log_font_size
+    translate: "Log Font Size"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.console_log_font_size:tooltip
+    translate: "Font size of Console log entries and detail text (8-24)."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: unity:console.show_timestamp
     translate: "Show Timestamp"
     tooltip: 

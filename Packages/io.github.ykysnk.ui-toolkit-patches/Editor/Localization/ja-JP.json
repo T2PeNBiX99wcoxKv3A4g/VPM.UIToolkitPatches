@@ -129,6 +129,8 @@
   "label.preferences.console_sync_with_unity:tooltip": "有効にすると Console の設定は Unity ネイティブの Console 設定に従い、変更もネイティブ設定に書き込まれます。無効にするとこのパッケージ独自の値を使用します。",
   "label.preferences.console_max_lines": "ログの行数",
   "label.preferences.console_max_lines:tooltip": "Console の各ログブロックに表示する行数（1～10）。",
+  "label.preferences.console_log_font_size": "ログの文字サイズ",
+  "label.preferences.console_log_font_size:tooltip": "Console のログ項目と詳細テキストの文字サイズ（8～24）。",
   "unity:console.show_timestamp": "Show Timestamp",
   "unity:console.strip_callstack": "Strip logging callstack",
   "unity:console.monospace": "Use Monospace font",
