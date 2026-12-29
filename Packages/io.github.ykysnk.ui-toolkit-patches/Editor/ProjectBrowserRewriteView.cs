@@ -445,7 +445,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             AttachButtonIcon(_createButton, "Dropdown", "utkp-pb-create-arrow");
             _createButton.clicked += ShowCreateMenu;
             _assetMarkerButton = root.Q<Button>("assetMarkerButton")!;
-            _assetMarkerButton.tooltip = "label.asset_marker.tooltip".S();
+            UpdateHelper.Bind("label.asset_marker.tooltip", (text, _) => _assetMarkerButton.tooltip = text,
+                _assetMarkerButton);
             _assetMarkerButton.clicked += OpenAssetMarkerPopup;
             _favoriteButton = root.Q<Button>("favoriteButton")!;
             _favoriteButtonIcon = new Image
@@ -460,7 +461,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _favoriteButton.clicked += ToggleSelectedFavorite;
             _projectTagButton = root.Q<Button>("projectTagButton")!;
             AttachButtonIcon(_projectTagButton, "FilterByLabel");
-            _projectTagButton.tooltip = "label.project_tag.button_tooltip".S();
+            UpdateHelper.Bind("label.project_tag.button_tooltip",
+                (text, _) => _projectTagButton.tooltip = text, _projectTagButton);
             _projectTagButton.clicked += OpenProjectTagPopup;
 #if UITP_LIL_EDITOR_TOOLBOX
             var unityPackageSlot = root.Q<VisualElement>("unityPackageSlot")!;
@@ -476,7 +478,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             unityPackageIcon.AddToClassList("utkp-pb-button-icon");
             unityPackageIcon.AddToClassList("utkp-pb-toolbar-icon");
             _unityPackageButton.Add(unityPackageIcon);
-            _unityPackageButton.tooltip = "label.unitypackage.button_tooltip".S();
+            UpdateHelper.Bind("label.unitypackage.button_tooltip",
+                (text, _) => _unityPackageButton.tooltip = text, _unityPackageButton);
             unityPackageSlot.Add(_unityPackageButton);
 #endif
 
@@ -683,13 +686,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RefreshLocalizationTexts()
         {
             if (_disposed) return;
-            _assetMarkerButton.tooltip = "label.asset_marker.tooltip".S();
-            _projectTagButton.tooltip = "label.project_tag.button_tooltip".S();
-#if UITP_LIL_EDITOR_TOOLBOX
-            if (_unityPackageButton != null) _unityPackageButton.tooltip = "label.unitypackage.button_tooltip".S();
-#endif
             RefreshTree();
             RefreshAssets();
+            UpdateFavoriteButtonState();
             _window.Repaint();
         }
 

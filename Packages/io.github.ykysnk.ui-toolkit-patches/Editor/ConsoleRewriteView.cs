@@ -454,17 +454,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             root.UILocalize(false);
 
             _clearButton = root.Q<Button>("clearButton")!;
-            _clearButton.tooltip = "label.console.clear_tooltip".S();
+            BindTooltip(_clearButton, "label.console.clear_tooltip");
             _clearButton.clicked += ClearLogs;
             _clearMenuButton = root.Q<Button>("clearMenuButton")!;
             AttachArrowIcon(_clearMenuButton, "utkp-console-arrow-icon");
-            _clearMenuButton.tooltip = "label.console.clear_menu_tooltip".S();
+            BindTooltip(_clearMenuButton, "label.console.clear_menu_tooltip");
             _clearMenuButton.clicked += ShowClearMenu;
             _collapseButton = root.Q<Button>("collapseButton")!;
-            _collapseButton.tooltip = "label.console.collapse_tooltip".S();
+            BindTooltip(_collapseButton, "label.console.collapse_tooltip");
             _collapseButton.clicked += ToggleCollapse;
             _errorPauseButton = root.Q<Button>("errorPauseButton")!;
-            _errorPauseButton.tooltip = "label.console.error_pause_tooltip".S();
+            BindTooltip(_errorPauseButton, "label.console.error_pause_tooltip");
             _errorPauseButton.clicked += ToggleErrorPause;
 
             _editorDropdownHost = root.Q<VisualElement>("editorDropdown")!;
@@ -484,14 +484,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             _settingsButton = root.Q<Button>("settingsButton")!;
             _settingsButton.text = L10n.Tr("Settings") + " \u25BE";
-            _settingsButton.tooltip = "label.console.settings_tooltip".S();
+            BindTooltip(_settingsButton, "label.console.settings_tooltip");
             _settingsButton.clicked += ShowSettingsMenu;
 
             var searchIcon = root.Q<Image>("searchIcon")!;
             searchIcon.image = EditorGUIUtility.IconContent("Search Icon").image;
             searchIcon.scaleMode = ScaleMode.ScaleToFit;
             _searchField = root.Q<TextField>("searchField")!;
-            _searchField.tooltip = "label.console.search_tooltip".S();
+            BindTooltip(_searchField, "label.console.search_tooltip");
             _searchField.RegisterValueChangedCallback(evt =>
             {
                 _searchText = evt.newValue ?? string.Empty;
@@ -500,7 +500,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             });
             _searchClearButton = root.Q<Button>("searchClearButton")!;
             AttachEmbeddedIcon(_searchClearButton, "clear", "utkp-console-embedded-icon");
-            _searchClearButton.tooltip = "label.console.search_clear_tooltip".S();
+            BindTooltip(_searchClearButton, "label.console.search_clear_tooltip");
             _searchClearButton.clicked += ClearSearchInput;
             _searchField.RegisterCallback<KeyDownEvent>(evt =>
             {
@@ -529,9 +529,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _logCountIcon.scaleMode = ScaleMode.ScaleToFit;
             _warningCountIcon.scaleMode = ScaleMode.ScaleToFit;
             _errorCountIcon.scaleMode = ScaleMode.ScaleToFit;
-            _logCountButton.tooltip = "label.console.log_filter_tooltip".S();
-            _warningCountButton.tooltip = "label.console.warning_filter_tooltip".S();
-            _errorCountButton.tooltip = "label.console.error_filter_tooltip".S();
+            BindTooltip(_logCountButton, "label.console.log_filter_tooltip");
+            BindTooltip(_warningCountButton, "label.console.warning_filter_tooltip");
+            BindTooltip(_errorCountButton, "label.console.error_filter_tooltip");
             _logCountButton.clicked += () => ToggleLogLevel(LogLevelLogFlag);
             _warningCountButton.clicked += () => ToggleLogLevel(LogLevelWarningFlag);
             _errorCountButton.clicked += () => ToggleLogLevel(LogLevelErrorFlag);
@@ -547,10 +547,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _detailSplitter = root.Q<VisualElement>("detailSplitter")!;
             _detailArea = root.Q<VisualElement>("detailArea")!;
             _detailCopyButton = root.Q<Button>("detailCopyButton")!;
-            _detailCopyButton.tooltip = "label.console.copy_log:tooltip".S();
+            UpdateHelper.Bind("label.console.copy_log",
+                (_, tooltip) => _detailCopyButton.tooltip = tooltip, _detailCopyButton);
             _detailCopyButton.clicked += CopySelectedLog;
             _detailOpenButton = root.Q<Button>("detailOpenButton")!;
-            _detailOpenButton.tooltip = "label.console.open_source:tooltip".S();
+            UpdateHelper.Bind("label.console.open_source",
+                (_, tooltip) => _detailOpenButton.tooltip = tooltip, _detailOpenButton);
             _detailOpenButton.clicked += OpenSelectedLogSource;
             _detailStatusLabel = root.Q<Label>("detailStatusLabel")!;
             _detailScroll = root.Q<ScrollView>("detailScroll")!;
@@ -624,22 +626,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RefreshLocalizationTexts()
         {
             if (_disposed) return;
-            _clearButton.tooltip = "label.console.clear_tooltip".S();
-            _clearMenuButton.tooltip = "label.console.clear_menu_tooltip".S();
-            _collapseButton.tooltip = "label.console.collapse_tooltip".S();
-            _errorPauseButton.tooltip = "label.console.error_pause_tooltip".S();
-            _settingsButton.tooltip = "label.console.settings_tooltip".S();
-            _searchField.tooltip = "label.console.search_tooltip".S();
-            _searchClearButton.tooltip = "label.console.search_clear_tooltip".S();
-            _logCountButton.tooltip = "label.console.log_filter_tooltip".S();
-            _warningCountButton.tooltip = "label.console.warning_filter_tooltip".S();
-            _errorCountButton.tooltip = "label.console.error_filter_tooltip".S();
-            _detailCopyButton.tooltip = "label.console.copy_log:tooltip".S();
-            _detailOpenButton.tooltip = "label.console.open_source:tooltip".S();
             ClearDetailFeedback();
             UpdateToolbarStates();
             ApplyFilter();
             _window.Repaint();
+        }
+
+        private static void BindTooltip(VisualElement element, string key)
+        {
+            UpdateHelper.Bind(key, (text, _) => element.tooltip = text, element);
         }
 
         internal static bool EnsureAttached(EditorWindow window)
@@ -1949,7 +1944,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 };
                 objectLabel.AddToClassList("utkp-console-context-label");
                 contextButton.Add(objectLabel);
-                contextButton.tooltip = "label.console.select_object_tooltip".S();
+                BindTooltip(contextButton, "label.console.select_object_tooltip");
                 contextButton.clicked += () => SelectAndPing(context);
                 _detailContent.Add(contextButton);
             }
