@@ -1,3 +1,4 @@
+#if UITP_LIL_EDITOR_TOOLBOX
 using System.Reflection;
 using HarmonyLib;
 using io.github.ykysnk.utils.Editor.Patches;
@@ -148,3 +149,4 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         }
     }
 }
+#endif

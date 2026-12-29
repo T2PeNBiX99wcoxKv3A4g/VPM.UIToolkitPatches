@@ -6,6 +6,7 @@ using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+#if UITP_LIL_EDITOR_TOOLBOX
 namespace io.github.ykysnk.UIToolkitPatches.Editor
 {
     /// <summary>
@@ -190,3 +191,30 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         }
     }
 }
+
+#else
+namespace io.github.ykysnk.UIToolkitPatches.Editor
+{
+    internal static class LilEditorToolboxProjectData
+    {
+        internal static void SyncAssetMarkerToolbar(bool rewriteActive)
+        {
+        }
+
+        internal static Dictionary<string, Texture> LoadIconOverlays() =>
+            new(StringComparer.Ordinal);
+
+        internal static string GetSelectedUnitypackageName() => string.Empty;
+
+        internal static List<string> LoadUnitypackageNames() => new() { "None" };
+
+        internal static bool SelectUnitypackage(string name) => false;
+
+        internal static void LoadUnitypackageHighlight(out string packageName, out HashSet<string> guids)
+        {
+            packageName = string.Empty;
+            guids = new HashSet<string>(StringComparer.Ordinal);
+        }
+    }
+}
+#endif

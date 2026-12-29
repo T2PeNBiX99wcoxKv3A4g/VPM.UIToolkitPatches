@@ -23,6 +23,26 @@
       "name": "jp.lilxyzw.editortoolbox",
       "expression": "0.0.0",
       "define": "UITP_LIL_EDITOR_TOOLBOX"
+    },
+    {
+      "name": "nadena.dev.modular-avatar",
+      "expression": "0.0.0",
+      "define": "UITP_MODULAR_AVATAR"
+    },
+    {
+      "name": "nadena.dev.ndmf",
+      "expression": "0.0.0",
+      "define": "UITP_NDMF"
+    },
+    {
+      "name": "com.mochie.shaders",
+      "expression": "0.0.0",
+      "define": "UITP_MOCHIE_SHADERS"
+    },
+    {
+      "name": "com.aiczk.asset-previewer",
+      "expression": "0.0.0",
+      "define": "UITP_ASSET_PREVIEWER"
     }
   ],
   "optionalUnityReferences": []

@@ -1,3 +1,4 @@
+#if UITP_ASSET_PREVIEWER
 using System;
 using System.Reflection;
 using HarmonyLib;
@@ -98,3 +99,4 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         }
     }
 }
+#endif

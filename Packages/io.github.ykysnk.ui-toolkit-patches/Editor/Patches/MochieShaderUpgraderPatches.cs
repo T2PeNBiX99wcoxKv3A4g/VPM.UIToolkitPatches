@@ -1,3 +1,4 @@
+#if UITP_MOCHIE_SHADERS
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -243,3 +244,4 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         }
     }
 }
+#endif

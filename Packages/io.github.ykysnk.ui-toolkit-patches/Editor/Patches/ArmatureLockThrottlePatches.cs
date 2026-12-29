@@ -1,3 +1,4 @@
+#if UITP_MODULAR_AVATAR
 using System.Reflection;
 using HarmonyLib;
 using io.github.ykysnk.utils.Editor.Patches;
@@ -62,3 +63,4 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         }
     }
 }
+#endif

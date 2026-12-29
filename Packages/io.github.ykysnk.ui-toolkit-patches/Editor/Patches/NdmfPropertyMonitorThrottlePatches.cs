@@ -1,3 +1,4 @@
+#if UITP_NDMF
 using System.Reflection;
 using System.Threading.Tasks;
 using HarmonyLib;
@@ -66,3 +67,4 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         }
     }
 }
+#endif
