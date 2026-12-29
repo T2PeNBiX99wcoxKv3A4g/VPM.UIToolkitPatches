@@ -431,3 +431,6 @@ msgstr "複製 Console 中目前顯示的所有日誌"
 
 msgid "label.console.select_object"
 msgstr "選取內容物件"
+
+msgid "label.project_favorite.root"
+msgstr "最愛"

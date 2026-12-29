@@ -104,17 +104,40 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if (_selectedGuids.Count == 0)
                 {
-                    selectionLabel.text = "label.project_tag.hint".S();
+                    UpdateHelper.Bind("label.project_tag.hint", (text, _) => selectionLabel.text = text,
+                        selectionLabel);
                 }
                 else if (_selectedGuids.Count == 1)
                 {
                     var path = AssetDatabase.GUIDToAssetPath(_selectedGuids[0]);
                     var name = System.IO.Path.GetFileName(path);
-                    selectionLabel.text = "label.asset_marker.selection.one".Sf(string.IsNullOrEmpty(name) ? path : name);
+                    var arg = string.IsNullOrEmpty(name) ? path : name;
+                    UpdateHelper.Bind("label.asset_marker.selection.one", (text, _) =>
+                    {
+                        try
+                        {
+                            selectionLabel.text = string.Format(text, arg);
+                        }
+                        catch (FormatException)
+                        {
+                            selectionLabel.text = text;
+                        }
+                    }, selectionLabel);
                 }
                 else
                 {
-                    selectionLabel.text = "label.asset_marker.selection.many".Sf(_selectedGuids.Count);
+                    var count = _selectedGuids.Count;
+                    UpdateHelper.Bind("label.asset_marker.selection.many", (text, _) =>
+                    {
+                        try
+                        {
+                            selectionLabel.text = string.Format(text, count);
+                        }
+                        catch (FormatException)
+                        {
+                            selectionLabel.text = text;
+                        }
+                    }, selectionLabel);
                 }
             }
 
@@ -188,10 +211,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                 var delete = new Button(() => DeleteTag(capturedTag.Id))
                 {
-                    text = "\u00D7",
-                    tooltip = "label.project_tag.delete_tooltip".S()
+                    text = "\u00D7"
                 };
                 delete.AddToClassList("utkp-tag-row-delete");
+                UpdateHelper.Bind("label.project_tag.delete_tooltip",
+                    (text, _) => delete.tooltip = text, delete);
                 delete.RegisterCallback<ClickEvent>(evt => evt.StopPropagation());
                 row.Add(delete);
 

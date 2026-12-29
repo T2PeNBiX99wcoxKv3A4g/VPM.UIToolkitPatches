@@ -131,14 +131,15 @@
   "unity:console.clear_on_build": "Clear on Build",
   "unity:console.clear_on_recompile": "Clear on Recompile",
   "label.preferences.console_callstack_mode_move_to_end": "Move hidden frames to end",
-  "label.console.copy_log": "Copy Log"
-  "label.console.copy_log:tooltip": "Copy the full log entry to the clipboard"
-  "label.console.open_source": "Open Source"
-  "label.console.open_source:tooltip": "Open the source file for this log entry"
-  "label.console.copied": "Copied"
-  "label.console.copy_message": "Copy Message"
-  "label.console.copy_message:tooltip": "Copy only the log message without timestamp or stack trace"
-  "label.console.copy_all_visible": "Copy Visible Logs"
-  "label.console.copy_all_visible:tooltip": "Copy all logs currently shown in the Console"
-  "label.console.select_object": "Select Context Object"
+  "label.console.copy_log": "Copy Log",
+  "label.console.copy_log:tooltip": "Copy the full log entry to the clipboard",
+  "label.console.open_source": "Open Source",
+  "label.console.open_source:tooltip": "Open the source file for this log entry",
+  "label.console.copied": "Copied",
+  "label.console.copy_message": "Copy Message",
+  "label.console.copy_message:tooltip": "Copy only the log message without timestamp or stack trace",
+  "label.console.copy_all_visible": "Copy Visible Logs",
+  "label.console.copy_all_visible:tooltip": "Copy all logs currently shown in the Console",
+  "label.console.select_object": "Select Context Object",
+  "label.project_favorite.root": "Favorites"
 }

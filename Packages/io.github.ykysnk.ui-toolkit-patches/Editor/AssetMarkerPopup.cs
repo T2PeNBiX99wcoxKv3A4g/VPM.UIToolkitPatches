@@ -116,17 +116,40 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if (_selectedGuids.Count == 0)
                 {
-                    selectionLabel.text = "label.asset_marker.hint".S();
+                    UpdateHelper.Bind("label.asset_marker.hint", (text, _) => selectionLabel.text = text,
+                        selectionLabel);
                 }
                 else if (_selectedGuids.Count == 1)
                 {
                     var path = AssetDatabase.GUIDToAssetPath(_selectedGuids[0]);
                     var name = System.IO.Path.GetFileName(path);
-                    selectionLabel.text = "label.asset_marker.selection.one".Sf(string.IsNullOrEmpty(name) ? path : name);
+                    var arg = string.IsNullOrEmpty(name) ? path : name;
+                    UpdateHelper.Bind("label.asset_marker.selection.one", (text, _) =>
+                    {
+                        try
+                        {
+                            selectionLabel.text = string.Format(text, arg);
+                        }
+                        catch (FormatException)
+                        {
+                            selectionLabel.text = text;
+                        }
+                    }, selectionLabel);
                 }
                 else
                 {
-                    selectionLabel.text = "label.asset_marker.selection.many".Sf(_selectedGuids.Count);
+                    var count = _selectedGuids.Count;
+                    UpdateHelper.Bind("label.asset_marker.selection.many", (text, _) =>
+                    {
+                        try
+                        {
+                            selectionLabel.text = string.Format(text, count);
+                        }
+                        catch (FormatException)
+                        {
+                            selectionLabel.text = text;
+                        }
+                    }, selectionLabel);
                 }
             }
 

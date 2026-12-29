@@ -431,3 +431,6 @@ msgstr "Console に現在表示されているすべてのログをコピー"
 
 msgid "label.console.select_object"
 msgstr "コンテキストオブジェクトを選択"
+
+msgid "label.project_favorite.root"
+msgstr "お気に入り"

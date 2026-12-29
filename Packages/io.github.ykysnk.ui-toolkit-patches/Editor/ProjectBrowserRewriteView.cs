@@ -215,6 +215,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _pendingNativeMenuPolling;
         private int _pendingContextMenuRepaints;
         private int _pendingContextMenuHandledFrame = -1;
+        private LocalizationHelper? _localizationHelper;
         private static readonly Color UnitypackageHighlightColor = new(1f, 0.95f, 0.5f, 0.2f);
 
         private delegate bool ImportLogCountsDelegate(GUID guid, out int errors, out int warnings);
@@ -653,6 +654,43 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             UpdateToolbarStates();
             RefreshTree();
             RefreshAssets();
+            SubscribeLocalization();
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localizationHelper != null) return;
+            _localizationHelper = LocalizationHelper.For(typeof(ProjectBrowserRewriteView));
+            _localizationHelper.OnLocalizationChanged += OnLocalizationChanged;
+            GlobalLocalization.OnLocalizationReload += OnLocalizationReload;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (_localizationHelper != null)
+            {
+                _localizationHelper.OnLocalizationChanged -= OnLocalizationChanged;
+                _localizationHelper = null;
+            }
+
+            GlobalLocalization.OnLocalizationReload -= OnLocalizationReload;
+        }
+
+        private void OnLocalizationChanged(string language) => RefreshLocalizationTexts();
+
+        private void OnLocalizationReload() => RefreshLocalizationTexts();
+
+        private void RefreshLocalizationTexts()
+        {
+            if (_disposed) return;
+            _assetMarkerButton.tooltip = "label.asset_marker.tooltip".S();
+            _projectTagButton.tooltip = "label.project_tag.button_tooltip".S();
+#if UITP_LIL_EDITOR_TOOLBOX
+            if (_unityPackageButton != null) _unityPackageButton.tooltip = "label.unitypackage.button_tooltip".S();
+#endif
+            RefreshTree();
+            RefreshAssets();
+            _window.Repaint();
         }
 
         internal static bool EnsureAttached(EditorWindow window)
@@ -789,6 +827,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CancelInlineRename();
             _pendingContextMenu = null;
             _disposed = true;
+            UnsubscribeLocalization();
             _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
             UnregisterRootDragCallbacks();
             if (_treeLineRefreshQueued)
@@ -812,6 +851,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _pendingContextMenu = null;
             _disposed = true;
             CancelInlineRename();
+            UnsubscribeLocalization();
             _window.rootVisualElement.UnregisterCallback<KeyDownEvent>(OnWindowKeyDown, TrickleDown.TrickleDown);
             UnregisterRootDragCallbacks();
             _searchSchedule?.Pause();
@@ -1453,7 +1493,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (node.IsFavoritesRoot)
             {
                 baseIcon = EditorGUIUtility.IconContent("Favorite")?.image;
-                label.text = "Favorites";
+                label.text = "label.project_favorite.root".S();
             }
             else if (node.IsTagsRoot)
             {

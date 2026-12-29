@@ -438,6 +438,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _pendingLogScrollActive;
         private bool _pendingLogScrollToBottom;
         private Vector2 _pendingLogScrollOffset;
+        private LocalizationHelper? _localizationHelper;
 
         private ConsoleRewriteView(EditorWindow window)
         {
@@ -593,7 +594,52 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay.schedule.Execute(PollLogs).Every(150);
             Application.logMessageReceived += OnLogMessageReceived;
             Application.logMessageReceivedThreaded += OnLogMessageReceivedThreaded;
+            SubscribeLocalization();
             ReloadLogs();
+        }
+
+        private void SubscribeLocalization()
+        {
+            if (_localizationHelper != null) return;
+            _localizationHelper = LocalizationHelper.For(typeof(ConsoleRewriteView));
+            _localizationHelper.OnLocalizationChanged += OnLocalizationChanged;
+            GlobalLocalization.OnLocalizationReload += OnLocalizationReload;
+        }
+
+        private void UnsubscribeLocalization()
+        {
+            if (_localizationHelper != null)
+            {
+                _localizationHelper.OnLocalizationChanged -= OnLocalizationChanged;
+                _localizationHelper = null;
+            }
+
+            GlobalLocalization.OnLocalizationReload -= OnLocalizationReload;
+        }
+
+        private void OnLocalizationChanged(string language) => RefreshLocalizationTexts();
+
+        private void OnLocalizationReload() => RefreshLocalizationTexts();
+
+        private void RefreshLocalizationTexts()
+        {
+            if (_disposed) return;
+            _clearButton.tooltip = "label.console.clear_tooltip".S();
+            _clearMenuButton.tooltip = "label.console.clear_menu_tooltip".S();
+            _collapseButton.tooltip = "label.console.collapse_tooltip".S();
+            _errorPauseButton.tooltip = "label.console.error_pause_tooltip".S();
+            _settingsButton.tooltip = "label.console.settings_tooltip".S();
+            _searchField.tooltip = "label.console.search_tooltip".S();
+            _searchClearButton.tooltip = "label.console.search_clear_tooltip".S();
+            _logCountButton.tooltip = "label.console.log_filter_tooltip".S();
+            _warningCountButton.tooltip = "label.console.warning_filter_tooltip".S();
+            _errorCountButton.tooltip = "label.console.error_filter_tooltip".S();
+            _detailCopyButton.tooltip = "label.console.copy_log:tooltip".S();
+            _detailOpenButton.tooltip = "label.console.open_source:tooltip".S();
+            ClearDetailFeedback();
+            UpdateToolbarStates();
+            ApplyFilter();
+            _window.Repaint();
         }
 
         internal static bool EnsureAttached(EditorWindow window)
@@ -701,6 +747,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             _disposed = true;
             _pendingLogScrollActive = false;
+            UnsubscribeLocalization();
             Application.logMessageReceived -= OnLogMessageReceived;
             Application.logMessageReceivedThreaded -= OnLogMessageReceivedThreaded;
 

@@ -131,14 +131,15 @@
   "unity:console.clear_on_build": "Clear on Build",
   "unity:console.clear_on_recompile": "Clear on Recompile",
   "label.preferences.console_callstack_mode_move_to_end": "非表示フレームを末尾へ移動",
-  "label.console.copy_log": "ログをコピー"
-  "label.console.copy_log:tooltip": "ログの全文をクリップボードにコピー"
-  "label.console.open_source": "ソースを開く"
-  "label.console.open_source:tooltip": "このログのソースファイルを開く"
-  "label.console.copied": "コピーしました"
-  "label.console.copy_message": "メッセージをコピー"
-  "label.console.copy_message:tooltip": "タイムスタンプとスタックトレースを含めず、ログメッセージのみをコピー"
-  "label.console.copy_all_visible": "表示中のログをコピー"
-  "label.console.copy_all_visible:tooltip": "Console に現在表示されているすべてのログをコピー"
-  "label.console.select_object": "コンテキストオブジェクトを選択"
+  "label.console.copy_log": "ログをコピー",
+  "label.console.copy_log:tooltip": "ログの全文をクリップボードにコピー",
+  "label.console.open_source": "ソースを開く",
+  "label.console.open_source:tooltip": "このログのソースファイルを開く",
+  "label.console.copied": "コピーしました",
+  "label.console.copy_message": "メッセージをコピー",
+  "label.console.copy_message:tooltip": "タイムスタンプとスタックトレースを含めず、ログメッセージのみをコピー",
+  "label.console.copy_all_visible": "表示中のログをコピー",
+  "label.console.copy_all_visible:tooltip": "Console に現在表示されているすべてのログをコピー",
+  "label.console.select_object": "コンテキストオブジェクトを選択",
+  "label.project_favorite.root": "お気に入り"
 }

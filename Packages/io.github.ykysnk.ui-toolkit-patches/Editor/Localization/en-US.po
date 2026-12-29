@@ -431,3 +431,6 @@ msgstr "Copy all logs currently shown in the Console"
 
 msgid "label.console.select_object"
 msgstr "Select Context Object"
+
+msgid "label.project_favorite.root"
+msgstr "Favorites"
