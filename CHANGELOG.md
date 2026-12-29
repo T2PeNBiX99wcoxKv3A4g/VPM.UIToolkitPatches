@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.9.0..0.10.0) - 2026-12-29
+
+### ⛰️  Features
+
+- Add color picker for new project tags - ([9f5ec03](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/9f5ec037181ac078cddd0356fcc247a7242905b7))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.10.0 - ([d5b0e2c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/d5b0e2c1b9bba4c0bfff0c3d4ad71c5cd794fd1f))
+
+### Action
+
+- Update `CHANGELOG.md` - ([a29eafe](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a29eafee62c275093c35eac659ff884ff4a335bc))
+
+
 ## [0.9.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.8.0..0.9.0) - 2026-12-29
 
 ### ⛰️  Features
