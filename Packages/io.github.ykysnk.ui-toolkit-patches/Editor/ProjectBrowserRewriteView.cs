@@ -1666,16 +1666,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _selectedInstanceId = 0;
             _treePaneActive = false;
             _selectedTreeFolder = string.Empty;
-            _syncingTreeSelection = true;
-            try
-            {
-                _folderTree.SetSelectionByIdWithoutNotify(Array.Empty<int>());
-            }
-            finally
-            {
-                _syncingTreeSelection = false;
-            }
-
             if (Selection.activeObject != null || Selection.objects.Length > 0)
                 Selection.objects = Array.Empty<Object>();
             UpdateRowSelection();
