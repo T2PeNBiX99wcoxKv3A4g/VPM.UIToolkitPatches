@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.12.0..0.12.1) - 2026-12-29
+
+### 🐛 Bug Fixes
+
+- Extend project browser hierarchy lines across leaf rows - ([8a89cef](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8a89cefc95e7008b5f7623e9c1b67fe978943212))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 0.12.1 - ([e41fdee](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e41fdee14f9fcf0cf554ab9eacf94e8d2dfeeb68))
+
+### Action
+
+- Update `CHANGELOG.md` - ([38d140a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/38d140adfed9c5b323880d38b9f22e17b2409ae5))
+
+
 ## [0.12.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.11.1..0.12.0) - 2026-12-29
 
 ### ⛰️  Features
