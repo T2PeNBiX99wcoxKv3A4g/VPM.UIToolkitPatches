@@ -1385,7 +1385,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void ShowClearMenu()
         {
             var menu = new GenericMenu();
-            menu.AddItem(new GUIContent(L10n.Tr("Clear")), false, ClearLogs);
             menu.AddItem(new GUIContent(L10n.Tr("Clear on Play")), ConsoleOptions.ClearOnPlay,
                 () => ConsoleOptions.ClearOnPlay = !ConsoleOptions.ClearOnPlay);
             menu.AddItem(new GUIContent(L10n.Tr("Clear on Build")), ConsoleOptions.ClearOnBuild,
