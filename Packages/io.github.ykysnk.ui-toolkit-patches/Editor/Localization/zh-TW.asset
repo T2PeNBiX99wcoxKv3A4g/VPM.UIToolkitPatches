@@ -437,6 +437,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.asset_marker.custom_tooltip
+    translate: "開啟顏色選擇器"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.asset_marker.apply
     translate: "套用"
     tooltip: 

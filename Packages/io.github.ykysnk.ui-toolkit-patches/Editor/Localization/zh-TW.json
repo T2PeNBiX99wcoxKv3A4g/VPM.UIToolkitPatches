@@ -77,6 +77,7 @@
   "label.asset_marker.selection.one": "已選取：{0}",
   "label.asset_marker.selection.many": "已選取 {0} 個資產",
   "label.asset_marker.custom": "自訂顏色",
+  "label.asset_marker.custom_tooltip": "開啟顏色選擇器",
   "label.asset_marker.apply": "套用",
   "label.asset_marker.remove": "移除標記",
   "label.language": "語言",

@@ -6,7 +6,7 @@
         <ui:VisualElement name="swatches" class="utkp-marker-swatches"/>
         <ui:VisualElement class="utkp-marker-custom-row">
             <ui:Label text="label.asset_marker.custom" class="utkp-marker-custom-label"/>
-            <ui:VisualElement name="customPreview" class="utkp-marker-custom-preview" picking-mode="Ignore"/>
+            <ui:VisualElement name="customPreview" class="utkp-marker-custom-preview"/>
             <ui:TextField name="customHex" max-length="7" class="utkp-marker-hex-field"/>
             <ui:Button name="applyCustomButton" text="label.asset_marker.apply" class="utkp-marker-button utkp-marker-apply"/>
         </ui:VisualElement>

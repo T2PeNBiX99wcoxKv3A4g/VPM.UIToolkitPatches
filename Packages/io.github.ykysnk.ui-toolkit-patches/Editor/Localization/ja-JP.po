@@ -240,6 +240,9 @@ msgstr "{0} 個のアセットを選択中"
 msgid "label.asset_marker.custom"
 msgstr "カスタムカラー"
 
+
+msgid "label.asset_marker.custom_tooltip"
+msgstr "カラーピッカーを開く"
 msgid "label.asset_marker.apply"
 msgstr "適用"
 

@@ -37,6 +37,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         };
 
         private static AssetMarkerPopup? _active;
+        private static readonly Type? ColorPickerType = ReflectionUtils.FindType("UnityEditor.ColorPicker");
         private readonly List<string> _selectedGuids = new();
         private readonly List<(Button Button, Color Color)> _swatches = new();
         private VisualElement? _root;
@@ -47,6 +48,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private Button? _removeButton;
         private readonly CancellationTokenSource _lifetimeCts = new();
         private bool _closing;
+        private bool _colorPickerOpen;
+        private bool _colorPickerOpenedByUs;
 
         internal static void Show(Rect screenRect)
         {
@@ -192,7 +195,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 ? new Color(currentColor.r, currentColor.g, currentColor.b, 1f)
                 : new Color32(0x61, 0xAF, 0xEF, 0xFF);
             _customPreview = popup.Q<VisualElement>("customPreview");
-            if (_customPreview != null) _customPreview.style.backgroundColor = _customPreviewColor;
+            if (_customPreview != null)
+            {
+                _customPreview.style.backgroundColor = _customPreviewColor;
+                _customPreview.pickingMode = PickingMode.Position;
+                _customPreview.SetEnabled(_selectedGuids.Count > 0);
+                _customPreview.RegisterCallback<ClickEvent>(evt =>
+                {
+                    evt.StopPropagation();
+                    OpenColorPicker();
+                });
+                UpdateHelper.Bind("label.asset_marker.custom_tooltip",
+                    (text, _) => _customPreview.tooltip = text, _customPreview);
+            }
+
             _customHex = popup.Q<TextField>("customHex");
             if (_customHex != null)
             {
@@ -297,13 +313,115 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             ClosePopup();
         }
 
+        private void OpenColorPicker()
+        {
+            if (_closing || _selectedGuids.Count == 0 || ColorPickerType == null) return;
+            _colorPickerOpen = true;
+            _colorPickerOpenedByUs = true;
+            EditorApplication.update -= OnColorPickerUpdate;
+            EditorApplication.update += OnColorPickerUpdate;
+            var initial = new Color(_customPreviewColor.r, _customPreviewColor.g, _customPreviewColor.b, 1f);
+            Action<Color> callback = OnColorPickerChanged;
+            try
+            {
+                if (Reflect.For(ColorPickerType).Method("Show", callback, initial, false, false).TryInvoke(out _))
+                    return;
+            }
+            catch (Exception)
+            {
+                // Fall back to the hex field only if the editor color picker is unavailable.
+            }
+
+            _colorPickerOpen = false;
+            _colorPickerOpenedByUs = false;
+            EditorApplication.update -= OnColorPickerUpdate;
+        }
+
+        private void OnColorPickerChanged(Color color)
+        {
+            if (_closing) return;
+            _customPreviewColor = new Color(color.r, color.g, color.b, 1f);
+            if (_customPreview != null) _customPreview.style.backgroundColor = _customPreviewColor;
+            if (_customHex != null)
+            {
+                _customHex.SetValueWithoutNotify(ToHex(_customPreviewColor));
+                _customHex.RemoveFromClassList("utkp-marker-input--invalid");
+            }
+
+            _root?.MarkDirtyRepaint();
+        }
+
+        private void OnColorPickerUpdate()
+        {
+            if (_closing)
+            {
+                EditorApplication.update -= OnColorPickerUpdate;
+                return;
+            }
+
+            if (!_colorPickerOpen)
+            {
+                EditorApplication.update -= OnColorPickerUpdate;
+                return;
+            }
+
+            if (IsColorPickerVisible()) return;
+
+            _colorPickerOpen = false;
+            _colorPickerOpenedByUs = false;
+            EditorApplication.update -= OnColorPickerUpdate;
+            if (!ReferenceEquals(EditorWindow.focusedWindow, this)) ClosePopup();
+        }
+
+        private static bool IsColorPickerVisible()
+        {
+            if (ColorPickerType == null) return false;
+            try
+            {
+                foreach (var obj in Resources.FindObjectsOfTypeAll(ColorPickerType))
+                {
+                    if (obj is EditorWindow window && window.titleContent.text != ColorPickerType.FullName)
+                        return true;
+                }
+            }
+            catch (Exception)
+            {
+                // Ignore transient editor window lookup failures.
+            }
+
+            return false;
+        }
+
+        private void CloseColorPickerIfOwned()
+        {
+            if (!_colorPickerOpenedByUs) return;
+            _colorPickerOpenedByUs = false;
+            if (ColorPickerType == null) return;
+            try
+            {
+                foreach (var obj in Resources.FindObjectsOfTypeAll(ColorPickerType))
+                {
+                    if (obj is EditorWindow window && window.titleContent.text != ColorPickerType.FullName)
+                        window.Close();
+                }
+            }
+            catch (Exception)
+            {
+                // The color picker may already be closed.
+            }
+        }
+
         private void OnLostFocus()
         {
-            if (!_closing) ClosePopup();
+            if (_closing) return;
+            if (_colorPickerOpen && IsColorPickerVisible()) return;
+            ClosePopup();
         }
 
         private void OnDisable()
         {
+            EditorApplication.update -= OnColorPickerUpdate;
+            _colorPickerOpen = false;
             if (_active == this) _active = null;
             try
             {
@@ -320,6 +438,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_closing) return;
             _closing = true;
+            _colorPickerOpen = false;
+            EditorApplication.update -= OnColorPickerUpdate;
+            CloseColorPickerIfOwned();
             if (_active == this) _active = null;
             Close();
         }

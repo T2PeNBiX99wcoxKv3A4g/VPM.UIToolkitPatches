@@ -77,6 +77,7 @@
   "label.asset_marker.selection.one": "選択中: {0}",
   "label.asset_marker.selection.many": "{0} 個のアセットを選択中",
   "label.asset_marker.custom": "カスタムカラー",
+  "label.asset_marker.custom_tooltip": "カラーピッカーを開く",
   "label.asset_marker.apply": "適用",
   "label.asset_marker.remove": "マーカーを削除",
   "label.language": "言語",

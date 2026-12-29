@@ -48,6 +48,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly List<VisualElement> _rows = new();
         private readonly CancellationTokenSource _lifetimeCts = new();
         private VisualElement? _root;
+        private VisualElement? _panel;
         private int _depth;
         private int _activeRowIndex = -1;
         private bool _shown;
@@ -232,7 +233,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             root.RegisterCallback<KeyDownEvent>(OnKeyDown);
 
             var panel = new VisualElement();
+            _panel = panel;
             panel.AddToClassList("uitk-patches-prefab-menu-window");
+            panel.AddToClassList("utkp-context-menu-panel");
+            panel.AddToClassList("utkp-context-menu-panel--entering");
             if (!EditorGUIUtility.isProSkin)
                 panel.AddToClassList("uitk-patches-prefab-menu-window--light");
             panel.style.flexDirection = FlexDirection.Column;
@@ -474,8 +478,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            if (_closing || _root == null || _root.panel == null) return;
-            if (!ReferenceEquals(EditorWindow.focusedWindow, this)) return;
+            if (_closing || _root == null || _panel == null) return;
+            _panel.RemoveFromClassList("utkp-context-menu-panel--entering");
+            if (_root.panel == null || !ReferenceEquals(EditorWindow.focusedWindow, this)) return;
             _root.Focus();
         }
 

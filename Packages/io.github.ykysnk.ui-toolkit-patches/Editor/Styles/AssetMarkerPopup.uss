@@ -77,6 +77,19 @@
     border-color: rgba(255, 255, 255, 0.28);
     border-radius: 3px;
     background-color: rgb(97, 175, 239);
+    transition-property: scale, border-color, opacity;
+    transition-duration: 0.1s;
+    transition-timing-function: ease-out;
+}
+.utkp-marker-custom-preview:hover {
+    border-color: rgba(255, 255, 255, 0.85);
+    scale: 1.1;
+}
+.utkp-marker-custom-preview:active {
+    scale: 0.96;
+}
+.utkp-marker-custom-preview:disabled {
+    opacity: 0.35;
 }
 .utkp-marker-hex-field {
     width: 82px;

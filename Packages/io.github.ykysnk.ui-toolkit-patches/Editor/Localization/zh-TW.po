@@ -240,6 +240,9 @@ msgstr "已選取 {0} 個資產"
 msgid "label.asset_marker.custom"
 msgstr "自訂顏色"
 
+
+msgid "label.asset_marker.custom_tooltip"
+msgstr "開啟顏色選擇器"
 msgid "label.asset_marker.apply"
 msgstr "套用"
 

@@ -240,6 +240,9 @@ msgstr "{0} assets selected"
 msgid "label.asset_marker.custom"
 msgstr "Custom color"
 
+
+msgid "label.asset_marker.custom_tooltip"
+msgstr "Open color picker"
 msgid "label.asset_marker.apply"
 msgstr "Apply"
 

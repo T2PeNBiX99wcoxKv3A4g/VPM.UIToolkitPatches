@@ -437,6 +437,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.asset_marker.custom_tooltip
+    translate: "カラーピッカーを開く"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.asset_marker.apply
     translate: "適用"
     tooltip: 
