@@ -309,6 +309,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public VisualElement? Row;
             private int _depth = -1;
             private int _fullUpToLevel = -1;
+            private float _branchEnd = -1f;
 
             public TreeRowLineState(VisualElement item, VisualElement row)
             {
@@ -316,10 +317,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 Row = row;
             }
 
-            public void Configure(int depth, int fullUpToLevel)
+            public void Configure(int depth, int fullUpToLevel, float branchEnd)
             {
                 _depth = depth;
                 _fullUpToLevel = fullUpToLevel;
+                _branchEnd = branchEnd;
                 _item.MarkDirtyRepaint();
             }
 
@@ -327,6 +329,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 _depth = -1;
                 _fullUpToLevel = -1;
+                _branchEnd = -1f;
                 _item.MarkDirtyRepaint();
             }
 
@@ -344,7 +347,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
 
                 var parentColumn = 8f + 15f * (_depth - 1);
-                var branchEnd = 15f * _depth - 2f;
+                var branchEnd = _branchEnd > 0f ? _branchEnd : 15f * _depth - 2f;
                 AddRect(rects, parentColumn, mid, Mathf.Max(1f, branchEnd - parentColumn), 1f);
                 if (rects.Count == 0) return;
 
@@ -5524,8 +5527,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var state = GetTreeLineState(row);
             if (state == null) return;
+            var hasSubFolders = GetSubFolders(path).Count > 0;
             var currentExpanded = node.TreeId > 0 && _folderTree.IsExpanded(node.TreeId) &&
-                                  GetSubFolders(path).Count > 0;
+                                  hasSubFolders;
             var deepestSiblingDepth = -1;
             if (!currentExpanded)
             {
@@ -5539,7 +5543,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             var fullUpToLevel = currentExpanded ? depth - 1 : deepestSiblingDepth - 1;
-            state.Configure(depth, fullUpToLevel);
+            // An expandable row has an arrow to keep clear, and its branch ends just before it. A leaf has no arrow,
+            // so the branch runs on through the reserved arrow column to the icon instead of leaving it blank.
+            var branchEnd = hasSubFolders ? 15f * depth + 2f : 15f * depth + 16f;
+            state.Configure(depth, fullUpToLevel, branchEnd);
         }
 
         private void ConfigureAssetTreeLine(VisualElement row, AssetTreeEntry entry)
@@ -5558,7 +5565,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var state = GetTreeLineState(row);
             if (state == null) return;
-            state.Configure(1, entry.IsLastSubAsset ? -1 : 0);
+            // Sub-assets have no children, so there is no arrow to clear and the branch reaches towards the icon.
+            state.Configure(1, entry.IsLastSubAsset ? -1 : 0, 15f + 14f);
         }
 
         private void ScheduleTreeLineRefresh()
