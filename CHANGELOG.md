@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.11.1..0.12.0) - 2026-12-29
+
+### ⛰️  Features
+
+- Add project browser zoom and keyboard navigation shortcuts - ([a8a3591](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a8a3591d045391a877d2a4d7205870ace431b0a3))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 0.12.0 - ([03c284c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/03c284cc064db23d393c913aa8c37c71aa595623))
+
+### Action
+
+- Update `CHANGELOG.md` - ([e36ed65](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e36ed656665bc29ec60daa12ac9c6eedf9f4d419))
+
+
 ## [0.11.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.11.0..0.11.1) - 2026-12-29
 
 ### 🐛 Bug Fixes
