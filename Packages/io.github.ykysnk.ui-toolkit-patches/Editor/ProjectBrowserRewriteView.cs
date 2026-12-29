@@ -3051,7 +3051,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ShowAssetsMenuDeferred(Vector2 position)
         {
-            RunAfterRepaint(() => ShowAssetsMenu(position));
+            _window.Repaint();
+            EditorApplication.delayCall += () =>
+            {
+                if (!_disposed) ShowAssetsMenu(position);
+            };
         }
 
         private void ShowCurrentFolderContextMenu(Vector2 position)
