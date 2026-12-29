@@ -3051,6 +3051,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ShowAssetsMenuDeferred(Vector2 position)
         {
+            if (!ReferenceEquals(EditorWindow.focusedWindow, _window)) _window.Focus();
             _window.Repaint();
             EditorApplication.delayCall += () =>
             {
