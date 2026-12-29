@@ -187,6 +187,16 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.optimize_mochie_shader_upgrader
+    translate: "Mochie Shader Upgrader を最適化"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.optimize_mochie_shader_upgrader:tooltip
+    translate: "Mochie's Unity Shaders がインストールされている場合、パッケージのインポートで全マテリアルスキャンが再実行されないようにし、マテリアルファイルをバックグラウンドで事前フィルタリングし、ブロッキングなスキャン／アップグレードのプログレスバーを Unity のバックグラウンド Progress API とキャンセルに置き換えます。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_project_browser
     translate: "Project \u30D6\u30E9\u30A6\u30B6\u3092\u66F8\u304D\u63DB\u3048\uFF08\u8A66\u9A13\u7248\uFF09"
     tooltip:

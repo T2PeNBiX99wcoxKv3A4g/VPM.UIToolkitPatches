@@ -37,6 +37,8 @@
   "label.preferences.speed_up_unity_search:tooltip": "Exclude serialized object properties from Unity's default Search index (p: property queries stop matching). The index becomes much smaller and faster to build and update; file, type, label, and folder searches keep working. Toggling rebuilds the Unity Search index in the background.",
   "label.preferences.fix_unity_search_folder_score": "Fix Unity Search Folder Error",
   "label.preferences.fix_unity_search_folder_score:tooltip": "Fix Unity Search throwing IndexOutOfRangeException when a filter-only query scores a folder path whose file name is empty (for example paths ending with '/'). This prevents 'Failed to get fetch Project provider items' and missing results in filter-only searches.",
+  "label.preferences.optimize_mochie_shader_upgrader": "Optimize Mochie Shader Upgrader",
+  "label.preferences.optimize_mochie_shader_upgrader:tooltip": "When Mochie's Unity Shaders is installed, stops package imports from retriggering the full-material scan, prefilters material files in the background, and replaces blocking scan/upgrade progress bars with Unity's background Progress API and cancellation.",
   "label.preferences.rewrite_project_browser": "Rewrite Project Browser (Trial)",
   "label.preferences.rewrite_project_browser:tooltip": "Replace the Project window's IMGUI content with a UI Toolkit view while keeping the native window host, toolbar extensions and project callbacks working. Turn off to restore the native Project window.",
   "label.preferences.project_browser_show_suffix": "Show File Suffix in Project Browser",

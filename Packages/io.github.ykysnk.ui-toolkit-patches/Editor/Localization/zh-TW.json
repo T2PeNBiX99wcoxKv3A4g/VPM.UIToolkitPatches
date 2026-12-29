@@ -37,6 +37,8 @@
   "label.preferences.speed_up_unity_search:tooltip": "從 Unity 預設 Search 索引中排除序列化物件屬性（p: 屬性查詢將不再符合）。索引會大幅變小，建置與更新更快；檔案、類型、標籤與資料夾搜尋仍可運作。切換此選項會在背景重建 Unity Search 索引。",
   "label.preferences.fix_unity_search_folder_score": "修復 Unity Search 資料夾錯誤",
   "label.preferences.fix_unity_search_folder_score:tooltip": "修復 Unity Search 在對檔案名稱為空的資料夾路徑（例如以 '/' 結尾的路徑）執行僅篩選條件查詢評分時拋出 IndexOutOfRangeException 的問題，避免「Failed to get fetch Project provider items」及僅篩選搜尋遺失結果。",
+  "label.preferences.optimize_mochie_shader_upgrader": "最佳化 Mochie Shader Upgrader",
+  "label.preferences.optimize_mochie_shader_upgrader:tooltip": "安裝 Mochie's Unity Shaders 時，避免套件匯入反覆觸發全市材質掃描，在背景預先篩選材質檔案，並以 Unity 的背景 Progress API 與取消功能取代阻塞式掃描／升級進度條。",
   "label.preferences.rewrite_project_browser": "重寫 Project 瀏覽器（試驗）",
   "label.preferences.rewrite_project_browser:tooltip": "以 UI Toolkit 取代 Project 視窗的 IMGUI 內容，同時保留原生視窗、工具列延伸與專案回呼。關閉即可還原原生 Project 視窗。",
   "label.preferences.project_browser_show_suffix": "在 Project 瀏覽器顯示檔案後綴",

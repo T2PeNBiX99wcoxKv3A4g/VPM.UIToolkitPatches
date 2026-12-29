@@ -120,6 +120,12 @@ msgstr "Fix Unity Search Folder Error"
 msgid "label.preferences.fix_unity_search_folder_score:tooltip"
 msgstr "Fix Unity Search throwing IndexOutOfRangeException when a filter-only query scores a folder path whose file name is empty (for example paths ending with '/'). This prevents 'Failed to get fetch Project provider items' and missing results in filter-only searches."
 
+msgid "label.preferences.optimize_mochie_shader_upgrader"
+msgstr "Optimize Mochie Shader Upgrader"
+
+msgid "label.preferences.optimize_mochie_shader_upgrader:tooltip"
+msgstr "When Mochie's Unity Shaders is installed, stops package imports from retriggering the full-material scan, prefilters material files in the background, and replaces blocking scan/upgrade progress bars with Unity's background Progress API and cancellation."
+
 msgid "label.preferences.rewrite_project_browser"
 msgstr "Rewrite Project Browser (Trial)"
 

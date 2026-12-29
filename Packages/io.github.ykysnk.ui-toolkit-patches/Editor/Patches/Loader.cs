@@ -28,6 +28,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             Run(ConsoleRewritePatches.Instance);
             Run(LilEditorToolboxHierarchyPatches.Instance);
             Run(LilEditorToolboxProjectPatches.Instance);
+            Run(MochieShaderUpgraderPatches.Instance);
         }
 
         public override void Unload(Harmony harmony)

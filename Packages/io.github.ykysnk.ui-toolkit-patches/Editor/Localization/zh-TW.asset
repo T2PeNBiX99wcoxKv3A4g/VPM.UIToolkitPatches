@@ -187,6 +187,16 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences.optimize_mochie_shader_upgrader
+    translate: "最佳化 Mochie Shader Upgrader"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.optimize_mochie_shader_upgrader:tooltip
+    translate: "安裝 Mochie's Unity Shaders 時，避免套件匯入反覆觸發全市材質掃描，在背景預先篩選材質檔案，並以 Unity 的背景 Progress API 與取消功能取代阻塞式掃描／升級進度條。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences.rewrite_project_browser
     translate: "\u91CD\u5BEB Project \u700F\u89BD\u5668\uFF08\u8A66\u9A57\uFF09"
     tooltip:

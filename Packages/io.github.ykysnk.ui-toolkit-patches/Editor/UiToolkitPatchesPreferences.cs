@@ -100,6 +100,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string OptimizeLilEditorToolboxPolygonCounterKey =
             "io.github.ykysnk.ui-toolkit-patches.optimize-lil-editor-toolbox-polygon-counter";
 
+        private const string OptimizeMochieShaderUpgraderKey =
+            "io.github.ykysnk.ui-toolkit-patches.optimize-mochie-shader-upgrader";
+
         private const int DefaultAutoCleanupIntervalSeconds = 120;
         internal const int MinAutoCleanupIntervalSeconds = 15;
         internal const int MaxAutoCleanupIntervalSeconds = 3600;
@@ -141,6 +144,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool _increaseAssetImportWorkers;
         private static int _assetImportWorkerCount;
         private static bool _optimizeLilEditorToolboxPolygonCounter;
+        private static bool _optimizeMochieShaderUpgrader;
 
         static UiToolkitPatchesPreferences()
         {
@@ -206,6 +210,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 MinAssetImportWorkerCount, MaxAssetImportWorkerCount);
             _optimizeLilEditorToolboxPolygonCounter =
                 EditorPrefs.GetBool(OptimizeLilEditorToolboxPolygonCounterKey, false);
+            _optimizeMochieShaderUpgrader =
+                EditorPrefs.GetBool(OptimizeMochieShaderUpgraderKey, false);
         }
 
         internal static bool OverrideStateMachineInspector
@@ -596,6 +602,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        internal static bool OptimizeMochieShaderUpgrader
+        {
+            get => _optimizeMochieShaderUpgrader;
+            set
+            {
+                if (_optimizeMochieShaderUpgrader == value) return;
+                _optimizeMochieShaderUpgrader = value;
+                EditorPrefs.SetBool(OptimizeMochieShaderUpgraderKey, value);
+                Loader.SyncPatches();
+            }
+        }
+
         [SettingsProvider]
         internal static SettingsProvider CreateSettingsProvider()
         {
@@ -611,7 +629,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     "Import Workers", "Asset Pipeline", "Polygon Counter", "Hierarchy",
                     "Project Browser", "Folder Overlay", "Hierarchy Lines", "Icon Overlay", "Asset Marker",
                     "Prefab Info", "Material", "Render Queue", "Shader", "Variant", "Unitypackage",
-                    "Console", "Log", "Logs", "Stack Trace", "lilEditorToolbox"
+                    "Console", "Log", "Logs", "Stack Trace", "lilEditorToolbox", "Mochie", "Shader Upgrader"
                 }
             };
         }

@@ -110,6 +110,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "fixUnitySearchFolderScore",
                 UiToolkitPatchesPreferences.FixUnitySearchFolderScore,
                 value => UiToolkitPatchesPreferences.FixUnitySearchFolderScore = value);
+            BindToggle(tree, "optimizeMochieShaderUpgrader",
+                UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader,
+                value => UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader = value);
             BindToggle(tree, "rewriteProjectBrowser",
                 UiToolkitPatchesPreferences.RewriteProjectBrowser,
                 value => UiToolkitPatchesPreferences.RewriteProjectBrowser = value);

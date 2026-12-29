@@ -141,6 +141,10 @@
                         <ui:Toggle name="fixUnitySearchFolderScore" text="label.preferences.fix_unity_search_folder_score" class="utkp-toggle"/>
                         <ui:Label text="label.preferences.fix_unity_search_folder_score:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="optimizeMochieShaderUpgrader" text="label.preferences.optimize_mochie_shader_upgrader" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.optimize_mochie_shader_upgrader:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 

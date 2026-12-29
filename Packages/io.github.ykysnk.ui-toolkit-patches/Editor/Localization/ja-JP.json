@@ -37,6 +37,8 @@
   "label.preferences.speed_up_unity_search:tooltip": "Unity の既定の Search インデックスからシリアライズされたオブジェクトプロパティを除外します（p: プロパティクエリは一致しなくなります）。インデックスは大幅に小さくなり、構築・更新が速くなります。ファイル、型、ラベル、フォルダの検索は引き続き動作します。切り替えると Unity Search インデックスがバックグラウンドで再構築されます。",
   "label.preferences.fix_unity_search_folder_score": "Unity Search のフォルダエラーを修正",
   "label.preferences.fix_unity_search_folder_score:tooltip": "ファイル名が空になるフォルダパス（末尾が '/' のパスなど）をフィルターのみのクエリが採点する際に、Unity Search が IndexOutOfRangeException を投げる問題を修正します。フィルターのみの検索で 'Failed to get fetch Project provider items' や結果欠落が発生するのを防ぎます。",
+  "label.preferences.optimize_mochie_shader_upgrader": "Mochie Shader Upgrader を最適化",
+  "label.preferences.optimize_mochie_shader_upgrader:tooltip": "Mochie's Unity Shaders がインストールされている場合、パッケージのインポートで全マテリアルスキャンが再実行されないようにし、マテリアルファイルをバックグラウンドで事前フィルタリングし、ブロッキングなスキャン／アップグレードのプログレスバーを Unity のバックグラウンド Progress API とキャンセルに置き換えます。",
   "label.preferences.rewrite_project_browser": "Project ブラウザを書き換え（試験版）",
   "label.preferences.rewrite_project_browser:tooltip": "Project ウィンドウの IMGUI 表示を UI Toolkit に置き換えます。ネイティブウィンドウ、ツールバー拡張、プロジェクトコールバックは維持されます。オフにすると元の Project ウィンドウに戻ります。",
   "label.preferences.project_browser_show_suffix": "Project ブラウザーに拡張子を表示",
