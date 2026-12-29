@@ -207,6 +207,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private object? _popupInputData;
         private Delegate? _popupSelectCallback;
         private Action? _pendingContextMenu;
+        private bool _pendingNativeMenu;
+        private Rect _pendingNativeMenuRect;
+        private string _pendingNativeMenuPath = string.Empty;
+        private double _pendingNativeMenuReadyAt;
+        private bool _pendingNativeMenuPainted;
+        private bool _pendingNativeMenuPolling;
         private int _pendingContextMenuRepaints;
         private int _pendingContextMenuHandledFrame = -1;
         private static readonly Color UnitypackageHighlightColor = new(1f, 0.95f, 0.5f, 0.2f);
@@ -3015,11 +3021,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             EditorGUIUtility.AddCursorRect(rect, MouseCursor.ResizeHorizontal);
         }
 
-        private void ShowAssetsMenu(Vector2 position)
-        {
-            EditorUtility.DisplayPopupMenu(new Rect(position.x, position.y, 0f, 0f), "Assets/", null);
-        }
-
         private void RunAfterRepaint(Action action)
         {
             // The native context menu blocks UI Toolkit repainting while it is open. Queue it for an IMGUI repaint
@@ -3051,12 +3052,67 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ShowAssetsMenuDeferred(Vector2 position)
         {
-            if (!ReferenceEquals(EditorWindow.focusedWindow, _window)) _window.Focus();
+            ShowNativeMenuDeferred(new Rect(position.x, position.y, 0f, 0f), "Assets/");
+        }
+
+        private void ShowNativeMenuDeferred(Rect panelRect, string menuPath)
+        {
+            // The native menu is async and blocks UI Toolkit repainting while open, so let the clicked row highlight
+            // repaint first. The screen position is computed explicitly because EditorUtility.DisplayPopupMenu
+            // converts GUI coordinates through the current GUIView, which is stale outside the window's own events.
+            _pendingNativeMenu = true;
+            _pendingNativeMenuRect = panelRect;
+            _pendingNativeMenuPath = menuPath;
+            _pendingNativeMenuReadyAt = EditorApplication.timeSinceStartup + 0.04;
+            _pendingNativeMenuPainted = false;
             _window.Repaint();
-            EditorApplication.delayCall += () =>
+            if (_pendingNativeMenuPolling) return;
+            _pendingNativeMenuPolling = true;
+            EditorApplication.delayCall += PollPendingNativeMenu;
+        }
+
+        private void PollPendingNativeMenu()
+        {
+            if (_disposed || !_pendingNativeMenu)
             {
-                if (!_disposed) ShowAssetsMenu(position);
-            };
+                _pendingNativeMenuPolling = false;
+                return;
+            }
+
+            var now = EditorApplication.timeSinceStartup;
+            if (now < _pendingNativeMenuReadyAt ||
+                (!_pendingNativeMenuPainted && now < _pendingNativeMenuReadyAt + 0.15))
+            {
+                _window.Repaint();
+                EditorApplication.delayCall += PollPendingNativeMenu;
+                return;
+            }
+
+            _pendingNativeMenu = false;
+            _pendingNativeMenuPolling = false;
+            var panelRect = _pendingNativeMenuRect;
+            var menuPath = _pendingNativeMenuPath;
+            var windowPosition = _window.position;
+            var screenRect = new Rect(windowPosition.x + panelRect.x, windowPosition.y + panelRect.y,
+                panelRect.width, panelRect.height);
+            Reflect.For(typeof(EditorUtility))
+                .Method("Internal_DisplayPopupMenu", screenRect, menuPath, null, 0, false)
+                .TryInvoke(out _);
+            ResetNativeMenuMouseState();
+        }
+
+        private void NotePendingNativeMenuRepaint()
+        {
+            if (!_pendingNativeMenu) return;
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+            _pendingNativeMenuPainted = true;
+        }
+
+        private static void ResetNativeMenuMouseState()
+        {
+            GUIUtility.hotControl = 0;
+            var toolsType = ReflectionUtils.FindType("UnityEditor.Tools");
+            if (toolsType != null) Reflect.For(toolsType).Field("s_ButtonDown").Set(-1);
         }
 
         private void ShowCurrentFolderContextMenu(Vector2 position)
@@ -3072,8 +3128,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void ShowCreateMenu()
         {
-            var bounds = _createButton.worldBound;
-            EditorUtility.DisplayPopupMenu(new Rect(bounds.x, bounds.y, bounds.width, bounds.height), "Assets/Create", null);
+            ShowNativeMenuDeferred(_createButton.worldBound, "Assets/Create");
         }
 
         private void OpenAdvancedSearch()
@@ -4355,6 +4410,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void DrawTreeExtensionCallbacks()
         {
             FlushPendingContextMenu();
+            NotePendingNativeMenuRepaint();
             if (_disposed) return;
             var onItem = EditorApplication.projectWindowItemOnGUI;
             var onInstance = EditorApplication.projectWindowItemInstanceOnGUI;
@@ -4398,6 +4454,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void DrawExtensionCallbacks()
         {
             FlushPendingContextMenu();
+            NotePendingNativeMenuRepaint();
             if (_disposed) return;
             var onItem = EditorApplication.projectWindowItemOnGUI;
             var onInstance = EditorApplication.projectWindowItemInstanceOnGUI;
