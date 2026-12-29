@@ -27,7 +27,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
 
         private static Rect GuiRectToScreen(Rect rect)
         {
-            var screen = GUIUtility.GUIToScreenPoint(new Vector2(rect.x, rect.y + rect.height));
+            var screen = GUIUtility.GUIToScreenPoint(new Vector2(rect.x, rect.y));
             return new Rect(screen.x, screen.y, 0f, 0f);
         }
 
@@ -95,11 +95,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             public override bool Enabled => UiToolkitPatchesPreferences.UseUIToolkitContextMenus && Target != null;
 
             [UsedImplicitly]
-            private static bool Prefix(Rect __0, string __1)
+            private static bool Prefix(Rect __0, string __1, MenuCommand __2)
             {
                 if (!UiToolkitPatchesPreferences.UseUIToolkitContextMenus) return true;
                 if (string.IsNullOrEmpty(__1)) return true;
-                return !ContextMenuWindow.ShowMenuPath(__1, GuiRectToScreen(__0));
+                return !ContextMenuWindow.ShowMenuPath(__1, GuiRectToScreen(__0), __2?.context);
             }
         }
 
@@ -115,12 +115,35 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             public override bool Enabled => UiToolkitPatchesPreferences.UseUIToolkitContextMenus && Target != null;
 
             [UsedImplicitly]
-            private static bool Prefix(Rect __0, string __1)
+            private static bool Prefix(Rect __0, string __1, UnityEngine.Object __2)
             {
                 if (!UiToolkitPatchesPreferences.UseUIToolkitContextMenus) return true;
                 if (string.IsNullOrEmpty(__1)) return true;
-                var screen = new Rect(__0.x, __0.y + __0.height, 0f, 0f);
-                return !ContextMenuWindow.ShowMenuPath(__1, screen);
+                var screen = new Rect(__0.x, __0.y, 0f, 0f);
+                return !ContextMenuWindow.ShowMenuPath(__1, screen, __2);
+            }
+        }
+
+        private sealed class ShowInternalCustomMenu : PatchMethod<ShowInternalCustomMenu>
+        {
+            private static readonly MethodInfo? Target = ReflectionUtils.FindMethod(typeof(EditorUtility),
+                "Internal_DisplayCustomMenu", typeof(Rect), typeof(string[]), typeof(bool[]), typeof(bool[]),
+                typeof(int[]), typeof(EditorUtility.SelectMenuItemFunction), typeof(object), typeof(bool), typeof(bool),
+                typeof(bool));
+
+            public override string QualifiedName => $"{ContextMenuPatches.Instance.QualifiedName}.internal-custom-menu";
+            public override string DisplayName => "UI Toolkit Patches / Internal Custom Menu";
+            public override MethodInfo? TargetMethod => Target;
+            public override bool Enabled => UiToolkitPatchesPreferences.UseUIToolkitContextMenus && Target != null;
+
+            [UsedImplicitly]
+            private static bool Prefix(Rect __0, string[] __1, bool[] __2, bool[] __3, int[] __4,
+                EditorUtility.SelectMenuItemFunction __5, object __6)
+            {
+                if (!UiToolkitPatchesPreferences.UseUIToolkitContextMenus) return true;
+                if (__1 == null || __1.Length == 0) return true;
+                var screen = new Rect(__0.x, __0.y, 0f, 0f);
+                return !ContextMenuWindow.ShowCustomMenu(__1, __2, __3, __4, __5, __6, screen);
             }
         }
     }
