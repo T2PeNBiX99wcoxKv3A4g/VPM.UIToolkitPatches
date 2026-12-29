@@ -22,6 +22,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const float BorderWidth = 1f;
         private const float MinWidth = 140f;
         private const float MaxWidth = 640f;
+        private const int CloseAnimationMs = 130;
 
         internal sealed class Entry
         {
@@ -38,6 +39,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         }
 
         private static readonly List<ContextMenuWindow> OpenWindows = new();
+        private static readonly List<ContextMenuWindow> ClosingWindows = new();
         private static ContextMenuWindow? _rootWindow;
         private static StyleSheet? _styleSheet;
         private static bool _styleSheetResolved;
@@ -53,6 +55,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private int _activeRowIndex = -1;
         private bool _shown;
         private bool _closing;
+        private bool _dismissing;
         private Vector2 _windowSize;
 
         internal static bool ShowGenericMenu(GenericMenu menu, Rect screenRect)
@@ -78,7 +81,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static bool Show(List<Entry>? entries, Rect screenRect)
         {
             if (entries == null || entries.Count == 0) return false;
-            CloseAll();
+            CloseAllImmediate();
             CancelFocusCheck();
 
             var window = CreateWindow(entries, 0);
@@ -161,23 +164,30 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             _focusCheckRetries = 0;
-            CloseAll();
+            CloseAllAnimated();
         }
 
-        private static void CloseAll()
+        private static void CloseAllImmediate()
         {
             if (_closingAll) return;
             CancelFocusCheck();
             _closingAll = true;
             try
             {
-                var windows = new List<ContextMenuWindow>(OpenWindows);
+                var windows = new List<ContextMenuWindow>();
+                foreach (var window in OpenWindows)
+                    if (window != null && !windows.Contains(window))
+                        windows.Add(window);
+                foreach (var window in ClosingWindows)
+                    if (window != null && !windows.Contains(window))
+                        windows.Add(window);
                 OpenWindows.Clear();
+                ClosingWindows.Clear();
                 _rootWindow = null;
                 foreach (var window in windows)
                 {
-                    if (window == null) continue;
                     window._closing = true;
+                    window._dismissing = true;
                     try
                     {
                         window.Close();
@@ -194,6 +204,71 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        private static void CloseAllAnimated()
+        {
+            if (_closingAll) return;
+            CancelFocusCheck();
+            var windows = new List<ContextMenuWindow>(OpenWindows);
+            OpenWindows.Clear();
+            _rootWindow = null;
+            foreach (var window in windows)
+            {
+                if (window == null) continue;
+                if (window._closing || window._dismissing || window._panel == null)
+                {
+                    window.CloseImmediate();
+                    continue;
+                }
+
+                window._dismissing = true;
+                window._panel.RemoveFromClassList("utkp-context-menu-panel--entering");
+                window._panel.AddToClassList("utkp-context-menu-panel--leaving");
+                ClosingWindows.Add(window);
+                window.FinalizeCloseAnimatedAsync().Forget();
+            }
+        }
+
+        private async UniTaskVoid FinalizeCloseAnimatedAsync()
+        {
+            try
+            {
+                await UniTask.Delay(CloseAnimationMs, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_closing) return;
+            _closing = true;
+            ClosingWindows.Remove(this);
+            try
+            {
+                Close();
+            }
+            catch (Exception)
+            {
+                // The window may already be destroyed.
+            }
+        }
+
+        private void CloseImmediate()
+        {
+            if (_closing) return;
+            _closing = true;
+            _dismissing = true;
+            OpenWindows.Remove(this);
+            ClosingWindows.Remove(this);
+            try
+            {
+                Close();
+            }
+            catch (Exception)
+            {
+                // The window may already be destroyed.
+            }
+        }
+
         private static void CloseWindowsDeeperThan(int depth, bool focusParent)
         {
             var toClose = new List<ContextMenuWindow>();
@@ -206,7 +281,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             foreach (var window in toClose) window.CloseWindowOnly();
-            if (focusParent && parent != null && parent._shown && !parent._closing) parent.Focus();
+            if (focusParent && parent != null && parent._shown && !parent._closing && !parent._dismissing)
+                parent.Focus();
         }
 
         private static StyleSheet? StyleSheet
@@ -366,7 +442,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void OnRowHover(int entryIndex)
         {
-            if (_closing || entryIndex < 0 || entryIndex >= _items.Count) return;
+            if (_closing || _dismissing || entryIndex < 0 || entryIndex >= _items.Count) return;
             var entry = _items[entryIndex];
             if (entry.Children != null && entry.Children.Count > 0)
             {
@@ -391,7 +467,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void OnRowClick(int entryIndex)
         {
-            if (_closing || entryIndex < 0 || entryIndex >= _items.Count) return;
+            if (_closing || _dismissing || entryIndex < 0 || entryIndex >= _items.Count) return;
             var entry = _items[entryIndex];
             if (!entry.Enabled) return;
             if (entry.Children != null && entry.Children.Count > 0)
@@ -401,7 +477,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             var action = entry.Action;
-            CloseAll();
+            CloseAllAnimated();
             if (action == null) return;
             try
             {
@@ -416,7 +492,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void OpenSubmenu(int entryIndex)
         {
-            if (_closing || entryIndex < 0 || entryIndex >= _items.Count) return;
+            if (_closing || _dismissing || entryIndex < 0 || entryIndex >= _items.Count) return;
             var entry = _items[entryIndex];
             if (entry.Children == null || entry.Children.Count == 0) return;
 
@@ -454,17 +530,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private void CloseWindowOnly()
         {
-            if (_closing) return;
-            _closing = true;
-            OpenWindows.Remove(this);
-            try
-            {
-                Close();
-            }
-            catch (Exception)
-            {
-                // The window may already be destroyed.
-            }
+            CloseImmediate();
         }
 
         private async UniTaskVoid FocusMenuAsync(VisualElement root)
@@ -478,7 +544,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            if (_closing || _root == null || _panel == null) return;
+            if (_closing || _dismissing || _root == null || _panel == null) return;
             _panel.RemoveFromClassList("utkp-context-menu-panel--entering");
             if (_root.panel == null || !ReferenceEquals(EditorWindow.focusedWindow, this)) return;
             _root.Focus();
@@ -489,19 +555,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (evt.keyCode == KeyCode.Escape)
             {
                 evt.StopPropagation();
-                CloseAll();
+                if (!_closing && !_dismissing) CloseAllAnimated();
             }
         }
 
         private void OnLostFocus()
         {
-            if (_closing || _closingAll) return;
+            if (_closing || _closingAll || _dismissing) return;
             ScheduleFocusCheck();
         }
 
         private void OnDisable()
         {
             OpenWindows.Remove(this);
+            ClosingWindows.Remove(this);
             if (ReferenceEquals(_rootWindow, this)) _rootWindow = null;
             try
             {
@@ -513,7 +580,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 // Already disposed.
             }
 
-            if (!_closingAll && !_closing && _depth == 0) CloseAll();
+            if (!_closingAll && !_closing && _depth == 0) CloseAllImmediate();
         }
 
         private static List<Entry>? BuildFromGenericMenu(GenericMenu menu)

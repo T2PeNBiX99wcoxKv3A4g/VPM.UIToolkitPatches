@@ -463,6 +463,11 @@
     translate: 0 5px;
 }
 
+.utkp-context-menu-panel--leaving {
+    opacity: 0;
+    translate: 0 4px;
+}
+
 .uitk-patches-prefab-menu-window__item {
     height: 24px;
     flex-shrink: 0;

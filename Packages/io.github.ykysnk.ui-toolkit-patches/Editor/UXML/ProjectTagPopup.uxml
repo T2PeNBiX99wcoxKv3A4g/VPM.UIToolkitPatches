@@ -9,7 +9,7 @@
         <ui:Label text="label.project_tag.new" class="utkp-tag-section utkp-tag-section--new"/>
         <ui:VisualElement class="utkp-tag-new-row">
             <ui:TextField name="newTagName" max-length="32" class="utkp-tag-name-field"/>
-            <uie:ColorField name="newTagColorPicker" class="utkp-tag-color-field"/>
+            <ui:VisualElement name="newTagColorPreview" class="utkp-tag-color-preview"/>
             <ui:TextField name="newTagColorHex" max-length="7" class="utkp-tag-hex-field"/>
             <ui:Button name="addTagButton" text="label.project_tag.add" class="utkp-tag-add-button"/>
         </ui:VisualElement>

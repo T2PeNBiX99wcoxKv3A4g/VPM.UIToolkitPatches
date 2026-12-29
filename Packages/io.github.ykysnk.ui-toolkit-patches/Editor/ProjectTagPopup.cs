@@ -8,7 +8,6 @@ using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
-using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -25,17 +24,19 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const float PopupHeight = 326f;
 
         private static ProjectTagPopup? _active;
+        private static readonly Type? ColorPickerType = ReflectionUtils.FindType("UnityEditor.ColorPicker");
         private readonly List<string> _selectedGuids = new();
         private VisualElement? _root;
         private ScrollView? _tagList;
         private Label? _emptyTagsLabel;
-        private ColorField? _newColorPicker;
+        private VisualElement? _newColorPreview;
         private TextField? _newName;
         private TextField? _newHex;
         private Color _newColor;
         private readonly CancellationTokenSource _lifetimeCts = new();
-        private bool _suppressLostFocusOnce;
         private bool _closing;
+        private bool _colorPickerOpen;
+        private bool _colorPickerOpenedByUs;
 
         internal static void Show(Rect screenRect)
         {
@@ -150,16 +151,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _emptyTagsLabel = popup.Q<Label>("emptyTagsLabel");
 
             _newColor = new Color32(0x61, 0xAF, 0xEF, 0xFF);
-            _newColorPicker = popup.Q<ColorField>("newTagColorPicker");
-            if (_newColorPicker != null)
+            _newColorPreview = popup.Q<VisualElement>("newTagColorPreview");
+            if (_newColorPreview != null)
             {
-                _newColorPicker.showAlpha = false;
-                _newColorPicker.SetValueWithoutNotify(_newColor);
-                _newColorPicker.RegisterValueChangedCallback(evt => OnColorPicked(evt.newValue));
-                _newColorPicker.RegisterCallback<PointerDownEvent>(
-                    _ => _suppressLostFocusOnce = true, TrickleDown.TrickleDown);
+                _newColorPreview.style.backgroundColor = _newColor;
+                _newColorPreview.pickingMode = PickingMode.Position;
+                _newColorPreview.RegisterCallback<ClickEvent>(evt =>
+                {
+                    evt.StopPropagation();
+                    OpenColorPicker();
+                });
                 UpdateHelper.Bind("label.project_tag.color_tooltip",
-                    (text, _) => _newColorPicker.tooltip = text, _newColorPicker);
+                    (text, _) => _newColorPreview.tooltip = text, _newColorPreview);
             }
 
             _newName = popup.Q<TextField>("newTagName");
@@ -278,16 +281,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             _newHex.RemoveFromClassList("utkp-tag-hex-invalid");
             _newColor = color;
-            _newColorPicker?.SetValueWithoutNotify(color);
+            if (_newColorPreview != null) _newColorPreview.style.backgroundColor = color;
         }
 
         private void OnColorPicked(Color color)
         {
+            if (_closing) return;
             color.a = 1f;
             _newColor = color;
-            if (_newHex == null) return;
-            _newHex.SetValueWithoutNotify(ToHex(color));
-            _newHex.RemoveFromClassList("utkp-tag-hex-invalid");
+            if (_newColorPreview != null) _newColorPreview.style.backgroundColor = color;
+            if (_newHex != null)
+            {
+                _newHex.SetValueWithoutNotify(ToHex(color));
+                _newHex.RemoveFromClassList("utkp-tag-hex-invalid");
+            }
+
+            _root?.MarkDirtyRepaint();
         }
 
         private void AddNewTag()
@@ -327,20 +336,101 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             ClosePopup();
         }
 
-        private void OnLostFocus()
+        private void OpenColorPicker()
         {
-            if (_closing) return;
-            if (_suppressLostFocusOnce)
+            if (_closing || ColorPickerType == null) return;
+            _colorPickerOpen = true;
+            _colorPickerOpenedByUs = true;
+            EditorApplication.update -= OnColorPickerUpdate;
+            EditorApplication.update += OnColorPickerUpdate;
+            var initial = new Color(_newColor.r, _newColor.g, _newColor.b, 1f);
+            Action<Color> callback = OnColorPicked;
+            try
             {
-                _suppressLostFocusOnce = false;
+                if (Reflect.For(ColorPickerType).Method("Show", callback, initial, false, false).TryInvoke(out _))
+                    return;
+            }
+            catch (Exception)
+            {
+                // Fall back to the hex field only if the editor color picker is unavailable.
+            }
+
+            _colorPickerOpen = false;
+            _colorPickerOpenedByUs = false;
+            EditorApplication.update -= OnColorPickerUpdate;
+        }
+
+        private void OnColorPickerUpdate()
+        {
+            if (_closing)
+            {
+                EditorApplication.update -= OnColorPickerUpdate;
                 return;
             }
 
+            if (!_colorPickerOpen)
+            {
+                EditorApplication.update -= OnColorPickerUpdate;
+                return;
+            }
+
+            if (IsColorPickerVisible()) return;
+
+            _colorPickerOpen = false;
+            _colorPickerOpenedByUs = false;
+            EditorApplication.update -= OnColorPickerUpdate;
+            if (!ReferenceEquals(EditorWindow.focusedWindow, this)) ClosePopup();
+        }
+
+        private static bool IsColorPickerVisible()
+        {
+            if (ColorPickerType == null) return false;
+            try
+            {
+                foreach (var obj in Resources.FindObjectsOfTypeAll(ColorPickerType))
+                {
+                    if (obj is EditorWindow window && window.titleContent.text != ColorPickerType.FullName)
+                        return true;
+                }
+            }
+            catch (Exception)
+            {
+                // Ignore transient editor window lookup failures.
+            }
+
+            return false;
+        }
+
+        private void CloseColorPickerIfOwned()
+        {
+            if (!_colorPickerOpenedByUs) return;
+            _colorPickerOpenedByUs = false;
+            if (ColorPickerType == null) return;
+            try
+            {
+                foreach (var obj in Resources.FindObjectsOfTypeAll(ColorPickerType))
+                {
+                    if (obj is EditorWindow window && window.titleContent.text != ColorPickerType.FullName)
+                        window.Close();
+                }
+            }
+            catch (Exception)
+            {
+                // The color picker may already be closed.
+            }
+        }
+
+        private void OnLostFocus()
+        {
+            if (_closing) return;
+            if (_colorPickerOpen && IsColorPickerVisible()) return;
             ClosePopup();
         }
 
         private void OnDisable()
         {
+            EditorApplication.update -= OnColorPickerUpdate;
+            _colorPickerOpen = false;
             if (_active == this) _active = null;
             try
             {
@@ -357,6 +447,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_closing) return;
             _closing = true;
+            _colorPickerOpen = false;
+            EditorApplication.update -= OnColorPickerUpdate;
+            CloseColorPickerIfOwned();
             if (_active == this) _active = null;
             Close();
         }
