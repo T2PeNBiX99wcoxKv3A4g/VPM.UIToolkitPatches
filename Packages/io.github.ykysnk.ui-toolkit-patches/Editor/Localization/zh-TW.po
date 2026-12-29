@@ -401,3 +401,33 @@ msgstr "Clear on Recompile"
 
 msgid "label.preferences.console_callstack_mode_move_to_end"
 msgstr "將隱藏影格移到最後"
+
+msgid "label.console.copy_log"
+msgstr "複製日誌"
+
+msgid "label.console.copy_log:tooltip"
+msgstr "將完整日誌內容複製到剪貼簿"
+
+msgid "label.console.open_source"
+msgstr "開啟原始碼"
+
+msgid "label.console.open_source:tooltip"
+msgstr "開啟此日誌對應的原始碼檔案"
+
+msgid "label.console.copied"
+msgstr "已複製"
+
+msgid "label.console.copy_message"
+msgstr "複製訊息"
+
+msgid "label.console.copy_message:tooltip"
+msgstr "只複製日誌訊息，不含時間戳與堆疊"
+
+msgid "label.console.copy_all_visible"
+msgstr "複製目前顯示的日誌"
+
+msgid "label.console.copy_all_visible:tooltip"
+msgstr "複製 Console 中目前顯示的所有日誌"
+
+msgid "label.console.select_object"
+msgstr "選取內容物件"

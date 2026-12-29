@@ -130,5 +130,15 @@
   "unity:console.clear_on_play": "Clear on Play",
   "unity:console.clear_on_build": "Clear on Build",
   "unity:console.clear_on_recompile": "Clear on Recompile",
-  "label.preferences.console_callstack_mode_move_to_end": "將隱藏影格移到最後"
+  "label.preferences.console_callstack_mode_move_to_end": "將隱藏影格移到最後",
+  "label.console.copy_log": "複製日誌"
+  "label.console.copy_log:tooltip": "將完整日誌內容複製到剪貼簿"
+  "label.console.open_source": "開啟原始碼"
+  "label.console.open_source:tooltip": "開啟此日誌對應的原始碼檔案"
+  "label.console.copied": "已複製"
+  "label.console.copy_message": "複製訊息"
+  "label.console.copy_message:tooltip": "只複製日誌訊息，不含時間戳與堆疊"
+  "label.console.copy_all_visible": "複製目前顯示的日誌"
+  "label.console.copy_all_visible:tooltip": "複製 Console 中目前顯示的所有日誌"
+  "label.console.select_object": "選取內容物件"
 }

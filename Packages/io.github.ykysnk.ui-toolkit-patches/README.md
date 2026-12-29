@@ -164,12 +164,17 @@ Performance and memory options (all disabled by default):
   in the scrolling list show the native icon, a duplicate count bubble
   when Collapse is active and up to the configured number of single-line clipped message/stack lines. Log order is
   chronological by latest occurrence: whenever a new log arrives, including an identical duplicate, its entry moves to
-  the bottom and its timestamp updates, whether Collapse is on or off. The resizable bottom detail panel shows the full
-  selected log with wrap, multi-line text selection/copy and clickable file-path hyperlinks (compiler messages and
-  stack frames open at the recorded line); hyperlinks are only present in the detail panel. Single-clicking a log block
-  selects it and, when the log was
-  created with an object context, selects and pings that object; if there is no context it only selects the block.
-  Double-clicking a log block opens its source file. The callstack strip mode has three choices: None leaves the
+  the bottom and its timestamp updates, whether Collapse is on or off. The resizable bottom detail panel has a toolbar
+  with Copy Log and Open Source buttons (with copied feedback), shows the full selected log with wrap, multi-line text
+  selection/copy and clickable file-path hyperlinks (compiler messages and stack frames open at the recorded line);
+  hyperlinks are only present in the detail panel. Right-clicking a log block opens a menu to copy the full log, copy
+  only its message, open its source file, or select/ping its context object; right-clicking empty list space can copy
+  all currently visible logs or clear the Console. Single-clicking a log block selects it and, when the log was created
+  with an object context, selects and pings that object; if there is no context it only selects the block.
+  Double-clicking a log block opens its source file. The list follows new logs when already at the bottom and preserves
+  the scroll position when scrolled up. Ctrl+F focuses the search field, Escape clears it, and when a log block is
+  selected the Up/Down arrows move the selection, Enter opens its source and Ctrl+C copies the selected log. The
+  callstack strip mode has three choices: None leaves the
   stack untouched; Strip logging callstack removes frames whose methods are marked with `HideInCallstack` or
   `StackTraceHidden` (Unity-like stripping extended to both attributes); Move hidden frames to end (default) keeps
   those frames but moves them after the visible callstack so the real call site stays first while hidden frames remain

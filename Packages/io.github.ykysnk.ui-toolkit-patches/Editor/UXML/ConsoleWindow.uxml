@@ -39,9 +39,17 @@
             <ui:VisualElement name="detailSplitter" class="utkp-console-detail-splitter">
                 <ui:VisualElement class="utkp-console-detail-splitter-line" picking-mode="Ignore"/>
             </ui:VisualElement>
-            <ui:ScrollView name="detailScroll" class="utkp-console-detail" mode="Vertical">
-                <ui:VisualElement name="detailContent" class="utkp-console-detail-content"/>
-            </ui:ScrollView>
+            <ui:VisualElement name="detailArea" class="utkp-console-detail-area">
+                <ui:VisualElement name="detailToolbar" class="utkp-console-detail-toolbar">
+                    <ui:Button name="detailCopyButton" text="label.console.copy_log" class="utkp-console-detail-button" focusable="false"/>
+                    <ui:Button name="detailOpenButton" text="label.console.open_source" class="utkp-console-detail-button" focusable="false"/>
+                    <ui:VisualElement class="utkp-console-toolbar-spacer"/>
+                    <ui:Label name="detailStatusLabel" class="utkp-console-detail-status" picking-mode="Ignore"/>
+                </ui:VisualElement>
+                <ui:ScrollView name="detailScroll" class="utkp-console-detail" mode="Vertical">
+                    <ui:VisualElement name="detailContent" class="utkp-console-detail-content"/>
+                </ui:ScrollView>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

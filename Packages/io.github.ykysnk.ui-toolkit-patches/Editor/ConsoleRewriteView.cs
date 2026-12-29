@@ -121,6 +121,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static readonly Regex TimestampPrefixRegex = new(
             @"^\[(?<time>\d{1,2}:\d{2}:\d{2})\]\s?",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex RichTextTagRegex = new(
+            @"</?(?:color|b|i|u|s|size|material|quad|a|link)\b[^>]*>",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
         private static List<(string TypeName, string MethodName)>? _hiddenFrameMatchers;
 
@@ -390,6 +393,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly VisualElement _logRows;
         private readonly Label _emptyLabel;
         private readonly VisualElement _detailSplitter;
+        private readonly VisualElement _detailArea;
+        private readonly Button _detailCopyButton;
+        private readonly Button _detailOpenButton;
+        private readonly Label _detailStatusLabel;
         private readonly ScrollView _detailScroll;
         private readonly VisualElement _detailContent;
         private readonly IMGUIContainer _cursorOverlay;
@@ -427,6 +434,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private int _pendingMenuRepaints;
         private Font? _monospaceFont;
         private bool _monospaceFontResolved;
+        private int _detailFeedbackVersion;
+        private bool _pendingLogScrollActive;
+        private bool _pendingLogScrollToBottom;
+        private Vector2 _pendingLogScrollOffset;
 
         private ConsoleRewriteView(EditorWindow window)
         {
@@ -489,13 +500,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _searchClearButton = root.Q<Button>("searchClearButton")!;
             AttachEmbeddedIcon(_searchClearButton, "clear", "utkp-console-embedded-icon");
             _searchClearButton.tooltip = "label.console.search_clear_tooltip".S();
-            _searchClearButton.clicked += () =>
+            _searchClearButton.clicked += ClearSearchInput;
+            _searchField.RegisterCallback<KeyDownEvent>(evt =>
             {
-                _searchField.SetValueWithoutNotify(string.Empty);
-                _searchText = string.Empty;
-                UpdateToolbarStates();
-                ApplyFilter();
-            };
+                if (evt.keyCode != KeyCode.Escape || string.IsNullOrEmpty(_searchField.value)) return;
+                ClearSearchInput();
+                evt.StopPropagation();
+                evt.PreventDefault();
+            }, TrickleDown.TrickleDown);
 
             _infoIcon = ResolveSeverityIcon(4);
             _warnIcon = ResolveSeverityIcon(128);
@@ -532,6 +544,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _logScroll.contentContainer.style.width = Length.Percent(100);
             _logRows.style.width = Length.Percent(100);
             _detailSplitter = root.Q<VisualElement>("detailSplitter")!;
+            _detailArea = root.Q<VisualElement>("detailArea")!;
+            _detailCopyButton = root.Q<Button>("detailCopyButton")!;
+            _detailCopyButton.tooltip = "label.console.copy_log:tooltip".S();
+            _detailCopyButton.clicked += CopySelectedLog;
+            _detailOpenButton = root.Q<Button>("detailOpenButton")!;
+            _detailOpenButton.tooltip = "label.console.open_source:tooltip".S();
+            _detailOpenButton.clicked += OpenSelectedLogSource;
+            _detailStatusLabel = root.Q<Label>("detailStatusLabel")!;
             _detailScroll = root.Q<ScrollView>("detailScroll")!;
             _detailContent = root.Q<VisualElement>("detailContent")!;
             _detailScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
@@ -539,7 +559,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _detailScroll.contentContainer.style.width = Length.Percent(100);
             _detailContent.style.width = Length.Percent(100);
             _detailHeight = ConsoleOptions.DetailHeight;
-            _detailScroll.style.height = _detailHeight;
+            _detailArea.style.height = _detailHeight;
+            _logScroll.RegisterCallback<ContextClickEvent>(evt =>
+            {
+                if (evt.button != 1) return;
+                ShowLogListContextMenu();
+                evt.StopPropagation();
+            });
+            _overlay.RegisterCallback<KeyDownEvent>(OnOverlayKeyDown);
+            _overlay.focusable = true;
 
             _cursorOverlay = new IMGUIContainer(DrawDetailSplitterCursor)
             {
@@ -672,6 +700,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             if (_disposed) return;
             _disposed = true;
+            _pendingLogScrollActive = false;
             Application.logMessageReceived -= OnLogMessageReceived;
             Application.logMessageReceivedThreaded -= OnLogMessageReceivedThreaded;
 
@@ -1365,6 +1394,265 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _searchClearButton.EnableInClassList("utkp-console-hidden", string.IsNullOrEmpty(_searchField.value));
         }
 
+        private void ClearSearchInput()
+        {
+            if (_disposed) return;
+            _searchField.SetValueWithoutNotify(string.Empty);
+            _searchText = string.Empty;
+            UpdateToolbarStates();
+            ApplyFilter();
+        }
+
+        private void OnOverlayKeyDown(KeyDownEvent evt)
+        {
+            if (_disposed) return;
+            if ((evt.ctrlKey || evt.commandKey) && evt.keyCode == KeyCode.F)
+            {
+                _searchField.Focus();
+                _searchField.SelectAll();
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return;
+            }
+
+            var focusedElement = _window.rootVisualElement.focusController?.focusedElement;
+            if (!ReferenceEquals(focusedElement, _overlay)) return;
+            if (evt.keyCode == KeyCode.UpArrow)
+            {
+                SelectRelativeItem(-1);
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return;
+            }
+
+            if (evt.keyCode == KeyCode.DownArrow)
+            {
+                SelectRelativeItem(1);
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return;
+            }
+
+            if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter)
+            {
+                if (_selectedItem == null) return;
+                OpenEntryFile(_selectedItem);
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return;
+            }
+
+            if ((evt.ctrlKey || evt.commandKey) && evt.keyCode == KeyCode.C && _selectedItem != null)
+            {
+                CopySelectedLog();
+                evt.StopPropagation();
+                evt.PreventDefault();
+                return;
+            }
+
+            if (evt.keyCode == KeyCode.Escape && !string.IsNullOrEmpty(_searchText))
+            {
+                ClearSearchInput();
+                evt.StopPropagation();
+                evt.PreventDefault();
+            }
+        }
+
+        private void SelectRelativeItem(int delta)
+        {
+            if (_filteredItems.Count == 0) return;
+            var currentIndex = _selectedItem != null ? _filteredItems.IndexOf(_selectedItem) : -1;
+            var nextIndex = currentIndex < 0
+                ? (delta >= 0 ? 0 : _filteredItems.Count - 1)
+                : Mathf.Clamp(currentIndex + delta, 0, _filteredItems.Count - 1);
+            if (nextIndex == currentIndex) return;
+            var row = _logRows.Children().ElementAtOrDefault(nextIndex);
+            if (row == null) return;
+            SelectItem(_filteredItems[nextIndex], row, false);
+            _logScroll.ScrollTo(row);
+        }
+
+        private void OpenSelectedLogSource()
+        {
+            if (_selectedItem != null) OpenEntryFile(_selectedItem);
+        }
+
+        private void CopySelectedLog()
+        {
+            if (_selectedItem == null) return;
+            CopyLogText(_selectedItem);
+        }
+
+        private static string StripRichTextTags(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('<') < 0) return text;
+            return RichTextTagRegex.Replace(text, string.Empty);
+        }
+
+        private static string GetLogCopyText(ConsoleLogItem item)
+        {
+            var text = !string.IsNullOrEmpty(item.Formatted)
+                ? item.Formatted
+                : string.Join("\n", item.Lines);
+            return StripRichTextTags(text);
+        }
+
+        private void CopyLogText(ConsoleLogItem item)
+        {
+            if (item == null) return;
+            CopyToClipboard(GetLogCopyText(item));
+        }
+
+        private static string GetLogMessageText(ConsoleLogItem item)
+        {
+            if (item == null) return string.Empty;
+            var text = !string.IsNullOrEmpty(item.RawMessage)
+                ? item.RawMessage
+                : item.Lines.Count > 0 ? item.Lines[0] : string.Empty;
+            return StripRichTextTags(text);
+        }
+
+        private void CopyLogMessage(ConsoleLogItem item)
+        {
+            if (item == null) return;
+            CopyToClipboard(GetLogMessageText(item));
+        }
+
+        private void CopyVisibleLogs()
+        {
+            if (_filteredItems.Count == 0) return;
+            var builder = new StringBuilder();
+            for (var i = 0; i < _filteredItems.Count; i++)
+            {
+                if (i > 0) builder.Append("\n\n");
+                var item = _filteredItems[i];
+                builder.Append(GetLogCopyText(item));
+            }
+
+            CopyToClipboard(builder.ToString());
+        }
+
+        private void CopyToClipboard(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            try
+            {
+                GUIUtility.systemCopyBuffer = text;
+                ShowDetailFeedback("label.console.copied".S());
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(ConsoleRewriteView), "Failed to copy Console text: " + exception.Message);
+            }
+        }
+
+        private void ShowDetailFeedback(string text)
+        {
+            if (_disposed || _detailStatusLabel == null) return;
+            _detailFeedbackVersion++;
+            var version = _detailFeedbackVersion;
+            _detailStatusLabel.text = text;
+            _detailStatusLabel.schedule.Execute(() =>
+            {
+                if (_disposed || version != _detailFeedbackVersion) return;
+                _detailStatusLabel.text = string.Empty;
+            }).StartingIn(1600);
+        }
+
+        private void ClearDetailFeedback()
+        {
+            _detailFeedbackVersion++;
+            if (_detailStatusLabel != null) _detailStatusLabel.text = string.Empty;
+        }
+
+        private static bool HasSourceReference(ConsoleLogItem item)
+        {
+            if (item == null) return false;
+            if (!string.IsNullOrEmpty(item.File)) return true;
+            foreach (var line in item.Lines)
+            {
+                if (TryFindFileReference(line, out _, out _, out _, out _, out _)) return true;
+            }
+
+            return false;
+        }
+
+        private void UpdateDetailActions(ConsoleLogItem? item)
+        {
+            if (_detailCopyButton != null) _detailCopyButton.SetEnabled(item != null);
+            if (_detailOpenButton != null) _detailOpenButton.SetEnabled(item != null && HasSourceReference(item));
+        }
+
+        private void ShowLogContextMenu(ConsoleLogItem item)
+        {
+            if (item == null) return;
+            var menu = new GenericMenu();
+            menu.AddItem(new GUIContent("label.console.copy_log".S()), false, () => CopyLogText(item));
+            menu.AddItem(new GUIContent("label.console.copy_message".S()), false, () => CopyLogMessage(item));
+            if (HasSourceReference(item))
+                menu.AddItem(new GUIContent("label.console.open_source".S()), false, () => OpenEntryFile(item));
+            if (item.Context != null)
+                menu.AddItem(new GUIContent("label.console.select_object".S()), false, () => SelectAndPing(item.Context));
+            ShowNativeMenu(menu);
+        }
+
+        private void ShowLogListContextMenu()
+        {
+            var menu = new GenericMenu();
+            if (_filteredItems.Count > 0)
+            {
+                menu.AddItem(new GUIContent("label.console.copy_all_visible".S()), false, CopyVisibleLogs);
+                menu.AddSeparator(string.Empty);
+            }
+
+            menu.AddItem(new GUIContent(L10n.Tr("Clear")), false, ClearLogs);
+            ShowNativeMenu(menu);
+        }
+
+        private bool IsLogScrollAtBottom()
+        {
+            if (_logScroll == null) return true;
+            var contentHeight = _logScroll.contentContainer.layout.height;
+            var viewportHeight = _logScroll.layout.height;
+            if (float.IsNaN(contentHeight) || float.IsNaN(viewportHeight) ||
+                contentHeight <= 0f || viewportHeight <= 0f)
+                return true;
+            if (contentHeight <= viewportHeight + 1f) return true;
+            return _logScroll.scrollOffset.y >= contentHeight - viewportHeight - 24f;
+        }
+
+        private void RequestLogScroll(bool toBottom, Vector2 offset)
+        {
+            var wasActive = _pendingLogScrollActive;
+            _pendingLogScrollActive = true;
+            _pendingLogScrollToBottom = toBottom;
+            _pendingLogScrollOffset = offset;
+            if (_logScroll == null) return;
+            if (!wasActive)
+                _logScroll.contentContainer.RegisterCallback<GeometryChangedEvent>(OnLogContentGeometryChanged);
+            _logScroll.schedule.Execute(ApplyPendingLogScroll).StartingIn(50);
+        }
+
+        private void OnLogContentGeometryChanged(GeometryChangedEvent evt)
+        {
+            ApplyPendingLogScroll();
+        }
+
+        private void ApplyPendingLogScroll()
+        {
+            if (_disposed || !_pendingLogScrollActive || _logScroll == null) return;
+            var contentHeight = _logScroll.contentContainer.layout.height;
+            var viewportHeight = _logScroll.layout.height;
+            if (float.IsNaN(contentHeight) || float.IsNaN(viewportHeight) ||
+                contentHeight <= 0f || viewportHeight <= 0f)
+                return;
+            _logScroll.scrollOffset = _pendingLogScrollToBottom
+                ? new Vector2(0f, Mathf.Max(0f, contentHeight - viewportHeight))
+                : new Vector2(0f, _pendingLogScrollOffset.y);
+            _pendingLogScrollActive = false;
+            _logScroll.contentContainer.UnregisterCallback<GeometryChangedEvent>(OnLogContentGeometryChanged);
+        }
+
         private void ApplyFilter()
         {
             if (_disposed) return;
@@ -1401,6 +1689,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             _selectedRow = null;
+            var followTail = IsLogScrollAtBottom();
+            var previousOffset = _logScroll.scrollOffset;
+            var hadRows = _logRows.childCount > 0;
             _logRows.Clear();
             foreach (var item in _filteredItems)
             {
@@ -1420,12 +1711,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 ? "label.console.empty".S()
                 : "label.console.no_results".S();
             RenderDetail(_selectedItem);
+            RequestLogScroll(!hadRows || followTail, previousOffset);
         }
 
         private VisualElement MakeLogRow()
         {
             var row = new VisualElement();
             row.AddToClassList("utkp-console-row");
+            row.RegisterCallback<ContextClickEvent>(evt =>
+            {
+                if (evt.button != 1 || row.userData is not ConsoleLogItem item) return;
+                evt.StopPropagation();
+                if (!ReferenceEquals(_selectedItem, item)) SelectItem(item, row, false);
+                ShowLogContextMenu(item);
+            });
             row.RegisterCallback<ClickEvent>(evt =>
             {
                 if (evt.button != 0 || row.userData is not ConsoleLogItem item) return;
@@ -1482,7 +1781,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private void SelectItem(ConsoleLogItem item, VisualElement row)
+        private void SelectItem(ConsoleLogItem item, VisualElement row, bool pingContext = true)
         {
             if (_selectedRow != null) _selectedRow.RemoveFromClassList("utkp-console-row--selected");
             _selectedItem = item;
@@ -1491,7 +1790,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _selectedKey = item.Key;
             row.AddToClassList("utkp-console-row--selected");
             RenderDetail(item);
-            if (item.Context != null) SelectAndPing(item.Context);
+            _overlay.Focus();
+            if (pingContext && item.Context != null) SelectAndPing(item.Context);
         }
 
         private void OpenEntryFile(ConsoleLogItem item)
@@ -1514,8 +1814,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void RenderDetail(ConsoleLogItem? item)
         {
             if (_detailContent == null) return;
+            var itemChanged = !ReferenceEquals(_renderedDetailItem, item);
             _detailContent.Clear();
             _detailLinks.Clear();
+            UpdateDetailActions(item);
+            if (itemChanged) ClearDetailFeedback();
             if (item == null)
             {
                 _renderedDetailItem = null;
@@ -1569,7 +1872,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 // Text selection may be unavailable on older editor versions.
             }
 
-            if (!ReferenceEquals(_renderedDetailItem, item))
+            if (itemChanged)
             {
                 _renderedDetailItem = item;
                 _detailScroll.scrollOffset = Vector2.zero;
@@ -1892,7 +2195,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 var delta = evt.position.y - _detailDragStartY;
                 _detailHeight = ClampDetailHeight(_detailDragStartHeight - delta);
-                _detailScroll.style.height = _detailHeight;
+                _detailArea.style.height = _detailHeight;
                 _detailHovered = true;
                 _window.Repaint();
                 return;

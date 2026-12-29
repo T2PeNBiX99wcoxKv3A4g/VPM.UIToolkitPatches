@@ -401,3 +401,33 @@ msgstr "Clear on Recompile"
 
 msgid "label.preferences.console_callstack_mode_move_to_end"
 msgstr "Move hidden frames to end"
+
+msgid "label.console.copy_log"
+msgstr "Copy Log"
+
+msgid "label.console.copy_log:tooltip"
+msgstr "Copy the full log entry to the clipboard"
+
+msgid "label.console.open_source"
+msgstr "Open Source"
+
+msgid "label.console.open_source:tooltip"
+msgstr "Open the source file for this log entry"
+
+msgid "label.console.copied"
+msgstr "Copied"
+
+msgid "label.console.copy_message"
+msgstr "Copy Message"
+
+msgid "label.console.copy_message:tooltip"
+msgstr "Copy only the log message without timestamp or stack trace"
+
+msgid "label.console.copy_all_visible"
+msgstr "Copy Visible Logs"
+
+msgid "label.console.copy_all_visible:tooltip"
+msgstr "Copy all logs currently shown in the Console"
+
+msgid "label.console.select_object"
+msgstr "Select Context Object"

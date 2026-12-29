@@ -657,5 +657,55 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.console.copy_log
+    translate: "Copy Log"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_log:tooltip
+    translate: "Copy the full log entry to the clipboard"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.open_source
+    translate: "Open Source"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.open_source:tooltip
+    translate: "Open the source file for this log entry"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copied
+    translate: "Copied"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_message
+    translate: "Copy Message"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_message:tooltip
+    translate: "Copy only the log message without timestamp or stack trace"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_all_visible
+    translate: "Copy Visible Logs"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_all_visible:tooltip
+    translate: "Copy all logs currently shown in the Console"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.select_object
+    translate: "Select Context Object"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: fd51324995198ec46b11661c162264bf, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 790682e78ecb72e46b6e93244e8238e4, type: 3}

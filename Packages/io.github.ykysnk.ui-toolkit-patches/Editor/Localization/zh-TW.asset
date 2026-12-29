@@ -657,5 +657,55 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.console.copy_log
+    translate: "複製日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_log:tooltip
+    translate: "將完整日誌內容複製到剪貼簿"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.open_source
+    translate: "開啟原始碼"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.open_source:tooltip
+    translate: "開啟此日誌對應的原始碼檔案"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copied
+    translate: "已複製"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_message
+    translate: "複製訊息"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_message:tooltip
+    translate: "只複製日誌訊息，不含時間戳與堆疊"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_all_visible
+    translate: "複製目前顯示的日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_all_visible:tooltip
+    translate: "複製 Console 中目前顯示的所有日誌"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.select_object
+    translate: "選取內容物件"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 19b49f28f17957c4f915f4b1c8c4d208, type: 3}
   poFile: {fileID: 9010515335742159986, guid: e5d0c914c2da00e43a161162f23c7421, type: 3}

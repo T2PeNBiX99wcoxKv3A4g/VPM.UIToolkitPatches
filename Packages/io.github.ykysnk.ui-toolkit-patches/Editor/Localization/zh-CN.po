@@ -401,3 +401,33 @@ msgstr "Clear on Recompile"
 
 msgid "label.preferences.console_callstack_mode_move_to_end"
 msgstr "将隐藏帧移到末尾"
+
+msgid "label.console.copy_log"
+msgstr "复制日志"
+
+msgid "label.console.copy_log:tooltip"
+msgstr "将完整日志内容复制到剪贴板"
+
+msgid "label.console.open_source"
+msgstr "打开源文件"
+
+msgid "label.console.open_source:tooltip"
+msgstr "打开此日志对应的源文件"
+
+msgid "label.console.copied"
+msgstr "已复制"
+
+msgid "label.console.copy_message"
+msgstr "复制消息"
+
+msgid "label.console.copy_message:tooltip"
+msgstr "只复制日志消息，不含时间戳和堆栈"
+
+msgid "label.console.copy_all_visible"
+msgstr "复制当前显示的日志"
+
+msgid "label.console.copy_all_visible:tooltip"
+msgstr "复制 Console 中当前显示的所有日志"
+
+msgid "label.console.select_object"
+msgstr "选择上下文对象"

@@ -401,3 +401,33 @@ msgstr "Clear on Recompile"
 
 msgid "label.preferences.console_callstack_mode_move_to_end"
 msgstr "非表示フレームを末尾へ移動"
+
+msgid "label.console.copy_log"
+msgstr "ログをコピー"
+
+msgid "label.console.copy_log:tooltip"
+msgstr "ログの全文をクリップボードにコピー"
+
+msgid "label.console.open_source"
+msgstr "ソースを開く"
+
+msgid "label.console.open_source:tooltip"
+msgstr "このログのソースファイルを開く"
+
+msgid "label.console.copied"
+msgstr "コピーしました"
+
+msgid "label.console.copy_message"
+msgstr "メッセージをコピー"
+
+msgid "label.console.copy_message:tooltip"
+msgstr "タイムスタンプとスタックトレースを含めず、ログメッセージのみをコピー"
+
+msgid "label.console.copy_all_visible"
+msgstr "表示中のログをコピー"
+
+msgid "label.console.copy_all_visible:tooltip"
+msgstr "Console に現在表示されているすべてのログをコピー"
+
+msgid "label.console.select_object"
+msgstr "コンテキストオブジェクトを選択"

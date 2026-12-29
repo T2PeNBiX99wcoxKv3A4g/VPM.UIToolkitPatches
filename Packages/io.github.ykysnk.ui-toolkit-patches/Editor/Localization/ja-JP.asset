@@ -657,5 +657,55 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.console.copy_log
+    translate: "ログをコピー"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_log:tooltip
+    translate: "ログの全文をクリップボードにコピー"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.open_source
+    translate: "ソースを開く"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.open_source:tooltip
+    translate: "このログのソースファイルを開く"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copied
+    translate: "コピーしました"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_message
+    translate: "メッセージをコピー"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_message:tooltip
+    translate: "タイムスタンプとスタックトレースを含めず、ログメッセージのみをコピー"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_all_visible
+    translate: "表示中のログをコピー"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.copy_all_visible:tooltip
+    translate: "Console に現在表示されているすべてのログをコピー"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.console.select_object
+    translate: "コンテキストオブジェクトを選択"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 15ef9cab57fc1734b8da7073c4d74c00, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 040f23fe5fe70c347bb1a6947f2cce66, type: 3}
