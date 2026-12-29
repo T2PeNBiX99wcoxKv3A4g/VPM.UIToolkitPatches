@@ -54,6 +54,15 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             }
         }
 
+        private static class ProjectComponentSkipPatch
+        {
+            [UsedImplicitly]
+            private static bool Prefix()
+            {
+                return !UiToolkitPatchesPreferences.RewriteProjectBrowser;
+            }
+        }
+
         private abstract class SkipProjectComponent<T> : PatchMethod<T> where T : PatchMethod<T>, new()
         {
             protected abstract string ComponentName { get; }
@@ -72,14 +81,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
 
             public override MethodInfo? TargetMethod => FindTarget();
 
+            // A Prefix declared on this generic base class resolves to an open generic method through reflection,
+            // which Harmony cannot unpatch. Share one closed non-generic prefix instead.
+            public override MethodInfo? TargetPrefix =>
+                ReflectionUtils.FindMethod(typeof(ProjectComponentSkipPatch), "Prefix");
+
             public override bool Enabled =>
                 UiToolkitPatchesPreferences.RewriteProjectBrowser && FindTarget() != null;
-
-            [UsedImplicitly]
-            private static bool Prefix()
-            {
-                return !UiToolkitPatchesPreferences.RewriteProjectBrowser;
-            }
         }
 
         [UsedImplicitly]
