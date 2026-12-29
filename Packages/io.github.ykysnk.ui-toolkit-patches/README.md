@@ -208,11 +208,10 @@ Performance and memory options (all disabled by default):
   `mesh.triangles` array allocations with a per-frame cached subtree index count. Active child handling matches
   Unity's default `GetComponentsInChildren` behavior and the same polygon count/label is drawn, while large Hierarchy
   repaints avoid repeatedly walking every descendant for each visible row.
-- **Optimize Mochie Shader Upgrader** (default off): when Mochie's Unity Shaders is installed, stops package imports
-  from mistaking the main `MochieShaderMaterialAutoUpgrade.cs` file for an upgrade-list change and retriggering the
-  project-wide scan, prefilters material files by shader GUID, variant parent and version stamp in the background before
-  loading only candidate Materials, and replaces the blocking EditorUtility scan/upgrade progress bars with Unity's
-  background Progress API and cancellation for the material and animation-clip upgrader flows.
+- **Optimize Mochie Shader Upgrader** (default off): when Mochie's Unity Shaders is installed, prefilters material
+  files by shader GUID, variant parent and version stamp in the background before loading only candidate Materials,
+  and replaces the blocking EditorUtility scan/upgrade progress bars with Unity's background Progress API and
+  cancellation for the material and animation-clip upgrader flows.
 
 When all options are off, the package stops its maintenance/limiter loops entirely and caches the hot preference
 values, so it adds no per-frame EditorPrefs or update callback overhead.

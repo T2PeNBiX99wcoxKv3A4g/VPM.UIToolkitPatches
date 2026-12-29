@@ -1,7 +1,6 @@
 #if UITP_MOCHIE_SHADERS
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
@@ -14,8 +13,7 @@ using UnityEngine;
 namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
 {
     /// <summary>
-    ///     Optional fixes for Mochie Shader Upgrader: prevent the main upgrader source file from retriggering the
-    ///     project-wide scan on every package reimport, scan only candidate materials, and report progress with the
+    ///     Optional fixes for Mochie Shader Upgrader: scan only candidate materials and report progress with the
     ///     non-modal Unity Progress API instead of blocking EditorUtility progress bars.
     /// </summary>
     internal sealed class MochieShaderUpgraderPatches : Patch<MochieShaderUpgraderPatches>
@@ -40,30 +38,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             if (type == null) return null;
             return ReflectionUtils.GetDeclaredMethods(type).FirstOrDefault(method => method.Name == name) ??
                    ReflectionUtils.FindMethod(type, name);
-        }
-
-        private sealed class ExcludeMainUpgradeSource : PatchMethod<ExcludeMainUpgradeSource>
-        {
-            private static readonly MethodInfo? Target = FindMethod(
-                ReflectionUtils.FindType(ImporterTypeName), "IsUpgradeList");
-
-            public override string QualifiedName => $"{MochieShaderUpgraderPatches.Instance.QualifiedName}.exclude-main-upgrade-source";
-            public override string DisplayName => "UI Toolkit Patches / Mochie upgrade trigger";
-            public override MethodInfo? TargetMethod => Target;
-            public override bool Enabled =>
-                UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader && Target != null;
-
-            [UsedImplicitly]
-            private static bool Prefix(string __0, ref bool __result)
-            {
-                if (!UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader) return true;
-                if (string.IsNullOrEmpty(__0)) return true;
-                if (!string.Equals(Path.GetFileName(__0), MochieShaderUpgradeRunner.UpgradeListFileName,
-                        StringComparison.OrdinalIgnoreCase))
-                    return true;
-                __result = false;
-                return false;
-            }
         }
 
         private sealed class RunProjectUpgradeInBackground : PatchMethod<RunProjectUpgradeInBackground>

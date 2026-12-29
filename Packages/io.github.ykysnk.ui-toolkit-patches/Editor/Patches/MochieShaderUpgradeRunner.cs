@@ -24,7 +24,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
     /// </summary>
     internal static class MochieShaderUpgradeRunner
     {
-        internal const string UpgradeListFileName = "MochieShaderMaterialAutoUpgrade.cs";
         internal const string ProjectUpgradeSessionKey = "Mochie.ShaderUpgrader.ProjectUpgradePending";
 
         private const string ProgressTitle = "Mochie Shader Upgrader";
