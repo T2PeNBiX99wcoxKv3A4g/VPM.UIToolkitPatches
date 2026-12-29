@@ -37,25 +37,19 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             internal List<Entry>? Children;
         }
 
-        private sealed class Panel
-        {
-            internal VisualElement Element = null!;
-            internal List<Entry> Entries = new();
-            internal List<VisualElement> Rows = new();
-            internal float Width;
-            internal float Height;
-            internal int Depth;
-            internal int ActiveRowIndex = -1;
-        }
-
-        private static ContextMenuWindow? _active;
+        private static readonly List<ContextMenuWindow> OpenWindows = new();
+        private static ContextMenuWindow? _rootWindow;
         private static StyleSheet? _styleSheet;
         private static bool _styleSheetResolved;
+        private static bool _closingAll;
+        private static int _focusCheckRetries;
 
-        private readonly List<Panel> _panels = new();
+        private readonly List<Entry> _items = new();
+        private readonly List<VisualElement> _rows = new();
         private readonly CancellationTokenSource _lifetimeCts = new();
-        private VisualElement? _panelRow;
         private VisualElement? _root;
+        private int _depth;
+        private int _activeRowIndex = -1;
         private bool _shown;
         private bool _closing;
         private Vector2 _windowSize;
@@ -73,24 +67,51 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return Show(entries, screenRect);
         }
 
+        internal static bool ShowCustomMenu(string[] options, bool[]? enabled, bool[]? separator, int[]? selected,
+            EditorUtility.SelectMenuItemFunction? callback, object? userData, Rect screenRect)
+        {
+            var entries = BuildFromCustomMenu(options, enabled, separator, selected, callback, userData);
+            return Show(entries, screenRect);
+        }
+
         private static bool Show(List<Entry>? entries, Rect screenRect)
         {
             if (entries == null || entries.Count == 0) return false;
-            CloseActive();
+            CloseAll();
+            CancelFocusCheck();
 
+            var window = CreateWindow(entries, 0);
+            OpenWindows.Add(window);
+            _rootWindow = window;
+            if (!TryShowWindow(window, screenRect))
+            {
+                window._closing = true;
+                OpenWindows.Remove(window);
+                if (ReferenceEquals(_rootWindow, window)) _rootWindow = null;
+                DestroyImmediate(window);
+                return false;
+            }
+
+            window._shown = true;
+            return true;
+        }
+
+        private static ContextMenuWindow CreateWindow(List<Entry> entries, int depth)
+        {
             var window = CreateInstance<ContextMenuWindow>();
             window.titleContent = GUIContent.none;
             window.hideFlags = HideFlags.DontSave;
             window.wantsMouseMove = true;
+            window._depth = depth;
             window.Build(entries);
+            return window;
+        }
 
+        private static bool TryShowWindow(ContextMenuWindow window, Rect screenRect)
+        {
             var locationType = ReflectionUtils.FindType("UnityEditor.PopupLocation");
             var showModeType = ReflectionUtils.FindType("UnityEditor.ShowMode");
-            if (locationType == null || showModeType == null)
-            {
-                DestroyImmediate(window);
-                return false;
-            }
+            if (locationType == null || showModeType == null) return false;
 
             try
             {
@@ -100,32 +121,91 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 locations.SetValue(Enum.Parse(locationType, "AboveAlignLeft"), 2);
                 locations.SetValue(Enum.Parse(locationType, "AboveAlignRight"), 3);
                 var mode = Enum.Parse(showModeType, "PopupMenu");
-                if (!Reflect.For(window)
+                if (Reflect.For(window)
                         .Method("ShowAsDropDown", screenRect, window._windowSize, locations, mode, true)
                         .TryInvoke(out _))
-                {
-                    DestroyImmediate(window);
-                    return false;
-                }
-
-                _active = window;
-                window._shown = true;
-                return true;
+                    return true;
             }
             catch (Exception exception)
             {
                 Utils.LogWarning(nameof(ContextMenuWindow),
                     "Failed to show UI Toolkit context menu: " + (exception.InnerException ?? exception).Message);
-                if (ReferenceEquals(_active, window)) _active = null;
-                DestroyImmediate(window);
-                return false;
+            }
+
+            return false;
+        }
+
+        private static void CancelFocusCheck()
+        {
+            EditorApplication.delayCall -= DelayedFocusCheck;
+            _focusCheckRetries = 0;
+        }
+
+        private static void ScheduleFocusCheck()
+        {
+            EditorApplication.delayCall -= DelayedFocusCheck;
+            EditorApplication.delayCall += DelayedFocusCheck;
+        }
+
+        private static void DelayedFocusCheck()
+        {
+            if (OpenWindows.Count == 0) return;
+            var focused = EditorWindow.focusedWindow;
+            if (focused is ContextMenuWindow window && OpenWindows.Contains(window)) return;
+            if (focused == null && _focusCheckRetries < 2)
+            {
+                _focusCheckRetries++;
+                EditorApplication.delayCall += DelayedFocusCheck;
+                return;
+            }
+
+            _focusCheckRetries = 0;
+            CloseAll();
+        }
+
+        private static void CloseAll()
+        {
+            if (_closingAll) return;
+            CancelFocusCheck();
+            _closingAll = true;
+            try
+            {
+                var windows = new List<ContextMenuWindow>(OpenWindows);
+                OpenWindows.Clear();
+                _rootWindow = null;
+                foreach (var window in windows)
+                {
+                    if (window == null) continue;
+                    window._closing = true;
+                    try
+                    {
+                        window.Close();
+                    }
+                    catch (Exception)
+                    {
+                        // The window may already be destroyed during a domain reload.
+                    }
+                }
+            }
+            finally
+            {
+                _closingAll = false;
             }
         }
 
-        private static void CloseActive()
+        private static void CloseWindowsDeeperThan(int depth, bool focusParent)
         {
-            var active = _active;
-            if (active != null) active.CloseMenu();
+            var toClose = new List<ContextMenuWindow>();
+            ContextMenuWindow? parent = null;
+            foreach (var window in OpenWindows)
+            {
+                if (window == null) continue;
+                if (window._depth == depth) parent = window;
+                else if (window._depth > depth) toClose.Add(window);
+            }
+
+            foreach (var window in toClose) window.CloseWindowOnly();
+            if (focusParent && parent != null && parent._shown && !parent._closing) parent.Focus();
         }
 
         private static StyleSheet? StyleSheet
@@ -143,34 +223,22 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var root = rootVisualElement;
             _root = root;
-            root.style.flexDirection = FlexDirection.Row;
-            root.style.alignItems = Align.FlexStart;
+            root.style.flexDirection = FlexDirection.Column;
             root.style.backgroundColor = new Color(0f, 0f, 0f, 0f);
             var sheet = StyleSheet;
             if (sheet != null) root.styleSheets.Add(sheet);
 
             root.focusable = true;
             root.RegisterCallback<KeyDownEvent>(OnKeyDown);
-            _panelRow = new VisualElement();
-            _panelRow.style.flexDirection = FlexDirection.Row;
-            _panelRow.style.alignItems = Align.FlexStart;
-            root.Add(_panelRow);
 
-            AddPanel(entries, 0);
-            RecalculateSize();
-            FocusMenuAsync(root).Forget();
-        }
-
-        private Panel AddPanel(List<Entry> entries, int depth)
-        {
-            var panel = new Panel { Entries = entries, Depth = depth };
-            panel.Element = new VisualElement();
-            panel.Element.AddToClassList("uitk-patches-prefab-menu-window");
+            var panel = new VisualElement();
+            panel.AddToClassList("uitk-patches-prefab-menu-window");
             if (!EditorGUIUtility.isProSkin)
-                panel.Element.AddToClassList("uitk-patches-prefab-menu-window--light");
-            panel.Element.style.flexDirection = FlexDirection.Column;
-            panel.Element.style.flexGrow = 0f;
-            panel.Element.style.flexShrink = 0f;
+                panel.AddToClassList("uitk-patches-prefab-menu-window--light");
+            panel.style.flexDirection = FlexDirection.Column;
+            panel.style.flexGrow = 0f;
+            panel.style.flexShrink = 0f;
+            root.Add(panel);
 
             var width = MinWidth;
             var height = 0f;
@@ -186,8 +254,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     separator.style.marginBottom = 3f;
                     separator.style.backgroundColor = new Color(1f, 1f, 1f, EditorGUIUtility.isProSkin ? 0.18f : 0.14f);
                     separator.pickingMode = PickingMode.Ignore;
-                    panel.Element.Add(separator);
-                    panel.Rows.Add(separator);
+                    panel.Add(separator);
                     height += SeparatorHeight;
                     continue;
                 }
@@ -243,17 +310,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     row.Add(arrow);
                 }
 
-                var rowIndex = panel.Rows.Count;
-                panel.Rows.Add(row);
-                panel.Element.Add(row);
+                var rowIndex = _items.Count;
+                _items.Add(entry);
+                _rows.Add(row);
+                panel.Add(row);
 
                 if (entry.Enabled)
                 {
-                    row.RegisterCallback<PointerEnterEvent>(_ => OnRowHover(panel, rowIndex));
+                    row.RegisterCallback<PointerEnterEvent>(_ => OnRowHover(rowIndex));
                     row.RegisterCallback<ClickEvent>(evt =>
                     {
                         evt.StopPropagation();
-                        OnRowClick(panel, rowIndex);
+                        OnRowClick(rowIndex);
                     });
                 }
 
@@ -284,56 +352,52 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 height += ItemHeight;
             }
 
-            panel.Width = Mathf.Min(Mathf.Ceil(width), MaxWidth) + WindowPadding * 2f + BorderWidth * 2f;
-            panel.Height = Mathf.Ceil(height) + WindowPadding * 2f + BorderWidth * 2f;
-            panel.Element.style.width = panel.Width;
-            panel.Element.style.height = panel.Height;
-            _panels.Add(panel);
-            _panelRow!.Add(panel.Element);
-            return panel;
+            var panelWidth = Mathf.Min(Mathf.Ceil(width), MaxWidth) + WindowPadding * 2f + BorderWidth * 2f;
+            var panelHeight = Mathf.Ceil(height) + WindowPadding * 2f + BorderWidth * 2f;
+            panel.style.width = panelWidth;
+            panel.style.height = panelHeight;
+            _windowSize = new Vector2(panelWidth, panelHeight);
+            FocusMenuAsync(root).Forget();
         }
 
-        private void OnRowHover(Panel panel, int entryIndex)
+        private void OnRowHover(int entryIndex)
         {
-            if (_closing || entryIndex < 0 || entryIndex >= panel.Entries.Count) return;
-            var entry = panel.Entries[entryIndex];
-            if (entry.Separator) return;
+            if (_closing || entryIndex < 0 || entryIndex >= _items.Count) return;
+            var entry = _items[entryIndex];
             if (entry.Children != null && entry.Children.Count > 0)
             {
-                OpenSubmenu(panel, entryIndex);
+                OpenSubmenu(entryIndex);
             }
             else
             {
-                ClosePanelsAfter(panel);
-                SetActiveRow(panel, -1);
+                CloseWindowsDeeperThan(_depth, true);
+                SetActiveRow(-1);
             }
         }
 
-        private void SetActiveRow(Panel panel, int entryIndex)
+        private void SetActiveRow(int entryIndex)
         {
-            if (panel.ActiveRowIndex == entryIndex) return;
-            if (panel.ActiveRowIndex >= 0 && panel.ActiveRowIndex < panel.Rows.Count)
-                panel.Rows[panel.ActiveRowIndex].RemoveFromClassList(
-                    "uitk-patches-prefab-menu-window__item--selected");
-            panel.ActiveRowIndex = entryIndex;
-            if (panel.ActiveRowIndex >= 0 && panel.ActiveRowIndex < panel.Rows.Count)
-                panel.Rows[panel.ActiveRowIndex].AddToClassList(
-                    "uitk-patches-prefab-menu-window__item--selected");
+            if (_activeRowIndex == entryIndex) return;
+            if (_activeRowIndex >= 0 && _activeRowIndex < _rows.Count)
+                _rows[_activeRowIndex].RemoveFromClassList("uitk-patches-prefab-menu-window__item--selected");
+            _activeRowIndex = entryIndex;
+            if (_activeRowIndex >= 0 && _activeRowIndex < _rows.Count)
+                _rows[_activeRowIndex].AddToClassList("uitk-patches-prefab-menu-window__item--selected");
         }
 
-        private void OnRowClick(Panel panel, int entryIndex)
+        private void OnRowClick(int entryIndex)
         {
-            if (_closing || entryIndex < 0 || entryIndex >= panel.Entries.Count) return;
-            var entry = panel.Entries[entryIndex];
-            if (entry.Separator || !entry.Enabled) return;
+            if (_closing || entryIndex < 0 || entryIndex >= _items.Count) return;
+            var entry = _items[entryIndex];
+            if (!entry.Enabled) return;
             if (entry.Children != null && entry.Children.Count > 0)
             {
-                OpenSubmenu(panel, entryIndex);
+                OpenSubmenu(entryIndex);
                 return;
             }
 
             var action = entry.Action;
-            CloseMenu();
+            CloseAll();
             if (action == null) return;
             try
             {
@@ -346,60 +410,57 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private void OpenSubmenu(Panel panel, int entryIndex)
+        private void OpenSubmenu(int entryIndex)
         {
-            var panelIndex = _panels.IndexOf(panel);
-            if (panelIndex < 0) return;
-            ClosePanelsAfter(panel);
-            var entry = panel.Entries[entryIndex];
-            if (entry.Children == null || entry.Children.Count == 0)
+            if (_closing || entryIndex < 0 || entryIndex >= _items.Count) return;
+            var entry = _items[entryIndex];
+            if (entry.Children == null || entry.Children.Count == 0) return;
+
+            CloseWindowsDeeperThan(_depth, false);
+            SetActiveRow(entryIndex);
+
+            var child = CreateWindow(entry.Children, _depth + 1);
+            var parentRect = position;
+            var rowRect = _rows[entryIndex].worldBound;
+            var screen = Screen.currentResolution;
+            var x = parentRect.x + parentRect.width;
+            var y = parentRect.y + rowRect.yMin;
+            var screenWidth = screen.width > 0 ? screen.width : 1920f;
+            var screenHeight = screen.height > 0 ? screen.height : 1080f;
+
+            if (x + child._windowSize.x > screenWidth && parentRect.x - child._windowSize.x >= 0f)
+                x = parentRect.x - child._windowSize.x;
+            if (x + child._windowSize.x > screenWidth)
+                x = Mathf.Max(0f, screenWidth - child._windowSize.x);
+            if (y + child._windowSize.y > screenHeight)
+                y = Mathf.Max(0f, screenHeight - child._windowSize.y);
+
+            OpenWindows.Add(child);
+            if (!TryShowWindow(child, new Rect(x, y, 0f, 0f)))
             {
-                SetActiveRow(panel, -1);
+                child._closing = true;
+                OpenWindows.Remove(child);
+                DestroyImmediate(child);
+                SetActiveRow(-1);
                 return;
             }
 
-            SetActiveRow(panel, entryIndex);
-            AddPanel(entry.Children, panel.Depth + 1);
-            RecalculateSize();
-            ApplyWindowSize();
+            child._shown = true;
         }
 
-        private void ClosePanelsAfter(Panel panel)
+        private void CloseWindowOnly()
         {
-            var index = _panels.IndexOf(panel);
-            if (index < 0) return;
-            for (var i = _panels.Count - 1; i > index; i--)
+            if (_closing) return;
+            _closing = true;
+            OpenWindows.Remove(this);
+            try
             {
-                _panels[i].Element.RemoveFromHierarchy();
-                _panels.RemoveAt(i);
+                Close();
             }
-
-            RecalculateSize();
-            ApplyWindowSize();
-        }
-
-        private void ApplyWindowSize()
-        {
-            if (!_shown) return;
-            var rect = position;
-            rect.width = _windowSize.x;
-            rect.height = _windowSize.y;
-            minSize = _windowSize;
-            maxSize = _windowSize;
-            position = rect;
-        }
-
-        private void RecalculateSize()
-        {
-            var width = 0f;
-            var height = 0f;
-            foreach (var panel in _panels)
+            catch (Exception)
             {
-                width += panel.Width;
-                height = Mathf.Max(height, panel.Height);
+                // The window may already be destroyed.
             }
-
-            _windowSize = new Vector2(Mathf.Ceil(width), Mathf.Ceil(height));
         }
 
         private async UniTaskVoid FocusMenuAsync(VisualElement root)
@@ -414,6 +475,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             if (_closing || _root == null || _root.panel == null) return;
+            if (!ReferenceEquals(EditorWindow.focusedWindow, this)) return;
             _root.Focus();
         }
 
@@ -422,18 +484,20 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (evt.keyCode == KeyCode.Escape)
             {
                 evt.StopPropagation();
-                CloseMenu();
+                CloseAll();
             }
         }
 
         private void OnLostFocus()
         {
-            if (!_closing) CloseMenu();
+            if (_closing || _closingAll) return;
+            ScheduleFocusCheck();
         }
 
         private void OnDisable()
         {
-            if (ReferenceEquals(_active, this)) _active = null;
+            OpenWindows.Remove(this);
+            if (ReferenceEquals(_rootWindow, this)) _rootWindow = null;
             try
             {
                 _lifetimeCts.Cancel();
@@ -443,14 +507,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 // Already disposed.
             }
-        }
 
-        private void CloseMenu()
-        {
-            if (_closing) return;
-            _closing = true;
-            if (ReferenceEquals(_active, this)) _active = null;
-            Close();
+            if (!_closingAll && !_closing && _depth == 0) CloseAll();
         }
 
         private static List<Entry>? BuildFromGenericMenu(GenericMenu menu)
@@ -501,13 +559,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             return root;
-        }
-
-        internal static bool ShowCustomMenu(string[] options, bool[]? enabled, bool[]? separator, int[]? selected,
-            EditorUtility.SelectMenuItemFunction? callback, object? userData, Rect screenRect)
-        {
-            var entries = BuildFromCustomMenu(options, enabled, separator, selected, callback, userData);
-            return Show(entries, screenRect);
         }
 
         private static List<Entry>? BuildFromCustomMenu(string[]? options, bool[]? enabled, bool[]? separator,
