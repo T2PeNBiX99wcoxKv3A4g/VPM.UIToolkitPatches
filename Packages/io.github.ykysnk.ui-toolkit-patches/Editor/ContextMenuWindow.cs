@@ -97,6 +97,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             window._shown = true;
+            if (window._root != null) window.FocusMenuAsync(window._root).Forget();
             return true;
         }
 
@@ -221,6 +222,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
 
                 window._dismissing = true;
+                window._panel.RemoveFromClassList("uitk-patches-prefab-menu-window--entering");
                 window._panel.RemoveFromClassList("utkp-context-menu-panel--entering");
                 window._panel.AddToClassList("utkp-context-menu-panel--leaving");
                 ClosingWindows.Add(window);
@@ -312,7 +314,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _panel = panel;
             panel.AddToClassList("uitk-patches-prefab-menu-window");
             panel.AddToClassList("utkp-context-menu-panel");
-            panel.AddToClassList("utkp-context-menu-panel--entering");
+            panel.AddToClassList("uitk-patches-prefab-menu-window--entering");
             if (!EditorGUIUtility.isProSkin)
                 panel.AddToClassList("uitk-patches-prefab-menu-window--light");
             panel.style.flexDirection = FlexDirection.Column;
@@ -437,7 +439,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             panel.style.width = panelWidth;
             panel.style.height = panelHeight;
             _windowSize = new Vector2(panelWidth, panelHeight);
-            FocusMenuAsync(root).Forget();
         }
 
         private void OnRowHover(int entryIndex)
@@ -526,6 +527,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             child._shown = true;
+            if (child._root != null) child.FocusMenuAsync(child._root).Forget();
         }
 
         private void CloseWindowOnly()
@@ -545,6 +547,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             if (_closing || _dismissing || _root == null || _panel == null) return;
+            _panel.RemoveFromClassList("uitk-patches-prefab-menu-window--entering");
             _panel.RemoveFromClassList("utkp-context-menu-panel--entering");
             if (_root.panel == null || !ReferenceEquals(EditorWindow.focusedWindow, this)) return;
             _root.Focus();
