@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.11.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.10.0..0.11.0) - 2026-12-29
+
+### ⛰️  Features
+
+- Add context menu close animation and square tag color picker - ([8f68775](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8f6877570ceff8e418f6cd259948dfba37e45e88))
+- Animate context menus and add marker color picker - ([a790b35](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a790b35751b76aa157bb0e5df87976f9093e312c))
+- Add UI Toolkit context menu option - ([cdc1667](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/cdc1667e0d7860aa6de23eeb68ba58e45afcb4f3))
+- Optimize Mochie shader upgrader background workflow - ([49777ae](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/49777aee3e8518e7fea026900f61900b91f8131a))
+
+### 🐛 Bug Fixes
+
+- Play context menu transition after window is shown - ([f5c1e1e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f5c1e1eedec1c8fbffda496937e629e61497f54c))
+- Keep console detail visible and add log font size - ([c421d83](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c421d83f094f57a20318043bf09ecc0669b0d6d2))
+- Render context submenus as separate tight windows - ([1c802d2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/1c802d2154919735c5cfd5adc90796c1bcd830d7))
+- Improve UI Toolkit context menus - ([84a2060](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/84a20601a373de0b85413fcdd3964031d54d17d2))
+- Align Mochie shader upgrader patch prefilter and cache refresh - ([9f5ba51](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/9f5ba5193f9a5bf2752b36354a0455b80b159e2c))
+- Use a closed prefix for lilEditorToolbox component patches - ([e611fd0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e611fd0fdde3b50b3c96d7c20b8e6be10c2a42a9))
+
+### 🚜 Refactor
+
+- Drop main upgrade file exclusion from Mochie patches - ([375b060](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/375b0606fbf7d84964369a7b35cf605da856f818))
+- Move Mochie upgrader option to editor performance - ([b2c064c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b2c064ca9b0fbacdc94d962a030495b4dda37dd3))
+- Guard third-party patches with package defines - ([5b236b8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/5b236b8ac7754cea7433d1e2a0107d5acfe0a227))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 0.11.0 - ([ec6b5ff](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ec6b5ffdf7b0ac916b824cfdf0b36f4750a80bab))
+- Update project manifest and settings - ([2e7a16e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/2e7a16e13d6f04da1373db146490ac7784d491ea))
+
+### Action
+
+- Update `CHANGELOG.md` - ([4623400](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/4623400b9fc6594c7321a77eb8767bff4b3178bd))
+
+
 ## [0.10.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.9.0..0.10.0) - 2026-12-29
 
 ### ⛰️  Features
