@@ -1,5 +1,93 @@
 # Changelog
 
+## [0.9.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.8.0..0.9.0) - 2026-12-29
+
+### ⛰️  Features
+
+- Add project browser history, width persistence and search shortcuts - ([b84869a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b84869a86a58fff6569a19195d6c53c930e8d94c))
+- Add console detail actions and log navigation - ([01cb355](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/01cb355a1041b5b3d2396e8c94a5d3d2a6fb6594))
+- Restore project row transitions with context-menu snap - ([7e6cfbf](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7e6cfbf02b96ece7109632a19c63b3e9a475b45f))
+- Add three-mode callstack stripping for console - ([a5bee6c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a5bee6c12461c2c694378888501a0d9c7303555e))
+- Add console preferences sync and smarter log ordering - ([699cfef](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/699cfef9b4bd22107b32b6595b3767987bafddb2))
+- Rewrite console window in UI Toolkit and polish project browser - ([75e1d1f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/75e1d1f735e807f40eabf7e117f8cc1e492e2a52))
+- Add project favorites, tags, and unitypackage toolbar button - ([25f0bff](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/25f0bff72fa0b6e3bc10d335598ef1a44fd90748))
+- Add external drag import, inline rename, and polish project visuals - ([ef3fa32](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ef3fa32d79c7b16f9c57e9c10c3847004ed595f3))
+- Add own asset marker toolbar and refine project hierarchy lines - ([75fccfa](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/75fccfad081ab08a6c9d4d458d011a2f11430521))
+- Port lilEditorToolbox project extensions into UI Toolkit project browser - ([b549de5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b549de5af7595f1c4ab1b1bed741d4e0ab47fef2))
+- Add asset import worker option and cache hierarchy polygon counter - ([8bb93eb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8bb93eb712b174ed7923445e17adafd24d67453d))
+- Add project browser subassets, breadcrumb menus, stable sorting and search styling - ([de4c9df](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/de4c9df956b87d0ccb03a9f5b0d6a12970be722e))
+- Use native project menus, package names, saved tree expansion, and drag tray support - ([c757508](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c757508f78a31b63cf99f7843006638b5d34bbc6))
+- Suppress lilEditorToolbox extension suffix in rewritten project browser - ([f56d7ef](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f56d7ef21ca07edc1d5c82d929cf90530410e077))
+- Add project preferences section and suffix toggle - ([38c0c2c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/38c0c2cb45a84e436eec2ec7353feca3ba49a008))
+- Improve Project Browser search, favorites, and grid previews - ([f2185c3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f2185c382fbf8299fb3c4fa33c804db965b4c643))
+- Add Favorites, tree extension hooks, and empty folder icons - ([b8662cf](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b8662cf60e7e82701b97815a5371cfdc6f44a1f1))
+- Add native row stripes and Project Browser drag drop - ([d92288a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/d92288aec216417b6e06dc907cac3cd4b0f6d46b))
+- Complete Project Browser trial toolbar and context menu - ([05bcf32](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/05bcf32e9137a82c02d0a8d346e574780f82bfe8))
+- Add experimental UI Toolkit Project Browser rewrite - ([c16aabf](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c16aabf858eb8581b92911ea384161dc7e3880e8))
+
+### 🐛 Bug Fixes
+
+- Refresh localized project texts on language change - ([e1a41c4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e1a41c46edde8c1219430f3daf3d9a585b1a7f4c))
+- Restore selected highlight on alternating project rows - ([4418210](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/44182102047f6d7a9842e6ffcef7ff6dcee2f090))
+- Remove hover highlight from project blank area - ([4cbafe8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/4cbafe8659d88c658272cce1bb9093d9c14c1743))
+- Clear folder tree highlight when clicking asset blank area - ([dc00c0f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/dc00c0fcdd56bc0745089e03e287314cb26d4e13))
+- Ignore stale drag candidates on asset blank area - ([ac390dd](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ac390dd5ed4b451a0cafa1a08764f59d4841bf79))
+- Remove project row background transitions causing stale selections - ([461e186](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/461e1861d458f74bdc0f7121fd50d175c3a5a386))
+- Snap project row highlight when selection changes - ([91c4ffb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/91c4ffbbf507bf9aaaaa844e7642bf16f67afa41))
+- Position and repaint project asset context menu - ([e792f70](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e792f70d8ebb7037c31d4554891d15557629192a))
+- Focus project window before positioning asset context menu - ([dbdbd59](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/dbdbd590297028d527ce6354de3e46fc74539cb0))
+- Open project context menu for already selected assets - ([52d3e1d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/52d3e1d7c31de9aa6940bf23cf5537c58d28c820))
+- Smooth project hover transition colors - ([fcf18d7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/fcf18d716866928a15169d8e80f939c936677fa9))
+- Polish project selection, transitions, console sync and copy - ([2b7051c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/2b7051cc3f3b3e383f0ff71f535eef1146ac0902))
+- Polish console rewrite with detail pane, limits, and settings - ([d786a0f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/d786a0f55c6ad36775653d56d34d056d9654cc51))
+- Use Unity localization strings for Console toolbar text - ([7da9665](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7da9665640b864ddfbcc726d1110d69dc6be20a5))
+- Receive OS file drag events on the project window root - ([f9fa726](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f9fa7269a2cf1f1dcdc6b3e883a49b2f10ec22e0))
+- Restore downward tree guide lines and respect delete and focus states - ([0a628fa](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/0a628fab4ad1bab5e06006da1873ae2147ef0db0))
+- Show folder tree selection on alternating rows and drop trailing breadcrumb arrow - ([2b77f12](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/2b77f123dc38b5a083ce275a83e47b4ba9345f3d))
+- Restore search icon crispness and shift lil search badges after location - ([23e796c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/23e796cf1fb7a07bc5735f70bb7c285e02eac1fd))
+- Shrink search field and separate browse and search icon sizes - ([5aedf6d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/5aedf6d79512fed50c3ee41e9eb5e077a76cc867))
+- Integrate project browser search box and select rows on any context click - ([179e069](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/179e06991569a1a70ddbc4d057d1417074271947))
+- Polish project browser toolbar, subasset lines, context selection, and stripes - ([3fd802e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/3fd802edecab5c68a2cafec492a9dbb099a56a2a))
+- Align tree hierarchy callbacks and persist favorites expansion - ([acf3ec9](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/acf3ec9d3b73278f5f58cb2d8b844c6bc2ed358e))
+- Rebuild tree views after replacing root items - ([9dadd6d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/9dadd6d17a0a4e5f4903512a43e5039a6a51bb78))
+- Render project browser assets with TreeView and stabilize hidden packages - ([acf177e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/acf177e67b9c3b67b8643a2bf9e8da3726065bdd))
+- Align project browser asset suffix and hide empty label - ([614bf7e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/614bf7eea125eed6ec657304d041fb1f7ce14ee2))
+- Let pointer events reach project browser tree and assets - ([4959611](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/495961167b16391ae20fa66ea5e47e467cc28889))
+- Flatten cloned UXML roots before inserting editor views - ([e40d47f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e40d47f1ab59acde1ec5913656d8b2fd5df62f8a))
+- Frame Project Browser toolbar buttons and add grid mode - ([6a35aa8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/6a35aa8204d4e9820cbd3c43501c52bdd65d93f9))
+- Use UI Toolkit TreeView and polish Project Browser toolbar - ([ae040fb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ae040fbc878c048f11ded014e599536e6ae778b2))
+
+### 🚜 Refactor
+
+- Migrate editor async work to UniTask - ([a21e53f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a21e53fd72a797588dde6443cb6f673247f08677))
+- Use UpdateHelper for localized tooltips - ([7684b5a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7684b5ac00e861b0ed02b168026b71fba7f23efe))
+- Move project browser and popup styling to UXML and USS - ([4ed58ad](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/4ed58adaba8f19fc266df2f52840dfd1d43cf1b4))
+- Move remaining editor views to UXML templates - ([1524ddc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/1524ddc93bdacc8ce4409d159150cd9f65298249))
+- Load editor UI assets by GUID and embed styles in UXML - ([3ab4418](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/3ab44182870759f8412c7ee498e3fbfea847905d))
+
+### ⚡ Performance
+
+- Scan hidden console frames incrementally - ([b6e2073](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b6e2073c23f738642d570bf9e995993aee14c6fd))
+- Optimize Unity Search index and fix folder scoring - ([90081ab](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/90081ab0aa8aeb5d6c138b04a316b3e788749fc5))
+- Fix Asset Previewer project window repaint loop - ([0517852](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/05178521fafadafb59f266cf0f12c536d535ad81))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.9.0 - ([59a233e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/59a233ef1789e5014457d2581a374449c314e956))
+- Track EditorToolbox asset marker data - ([27fec8e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/27fec8e6a20d4852caafc18d43d0a42325597dfa))
+- Update Unity MCP dependency and project settings - ([522220c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/522220c087300bd2050b8bca26f672d9e48a5f51))
+- Update Unity MCP scripting define version - ([ac0feec](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ac0feec6729f8f7b0ca830f81f2602cc14e5fde0))
+- Update project dependency versions - ([a5f0ede](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a5f0ede57946e2501b31cd9bc42f217afab4bcbd))
+
+### ◀️ Revert
+
+- Clear folder tree highlight when clicking asset blank area - ([a2072eb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a2072eb108af0c8f11206f374d809ff3f4240fbd))
+
+### Action
+
+- Update `CHANGELOG.md` - ([32a6eb4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/32a6eb494184bd5c1b2003eeb451db5c344a4a89))
+
+
 ## [0.8.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.7.1..0.8.0) - 2026-12-26
 
 ### ⛰️  Features
