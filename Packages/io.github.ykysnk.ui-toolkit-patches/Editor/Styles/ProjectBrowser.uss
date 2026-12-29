@@ -44,11 +44,13 @@
 .utkp-pb-tree-host { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
 .utkp-pb-treeview { flex-grow: 1; flex-shrink: 1; overflow: hidden; background-color: rgb(51, 51, 51); }
 .utkp-pb-treeview .unity-collection-view__item { background-color: rgb(51, 51, 51); transition-property: background-color; transition-duration: 0.12s; transition-timing-function: ease-out; }
-.utkp-pb-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
+.utkp-pb-treeview .unity-collection-view__item.unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-treeview .unity-collection-view__item:hover { background-color: rgb(64, 64, 64); }
-.utkp-pb-treeview .unity-collection-view__item--alternative-background:hover { background-color: rgb(68, 68, 68); }
+.utkp-pb-treeview .unity-collection-view__item.unity-collection-view__item--alternative-background:hover { background-color: rgb(68, 68, 68); }
 .utkp-pb-treeview .unity-collection-view__item--selected,
 .utkp-pb-treeview .unity-collection-view__item--selected:hover { background-color: rgb(44, 93, 135); }
+.utkp-pb-treeview .unity-collection-view__background-fill,
+.utkp-pb-asset-treeview .unity-collection-view__background-fill { display: none; }
 .utkp-pb-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-splitter { width: 5px; flex-shrink: 0; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0); }
@@ -108,9 +110,9 @@
 .utkp-pb-asset-tree-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-asset-treeview { flex-grow: 1; flex-shrink: 1; background-color: rgb(51, 51, 51); }
 .utkp-pb-asset-treeview .unity-collection-view__item { background-color: rgb(51, 51, 51); transition-property: background-color; transition-duration: 0.12s; transition-timing-function: ease-out; }
-.utkp-pb-asset-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
+.utkp-pb-asset-treeview .unity-collection-view__item.unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-asset-treeview .unity-collection-view__item:hover { background-color: rgb(64, 64, 64); }
-.utkp-pb-asset-treeview .unity-collection-view__item--alternative-background:hover { background-color: rgb(68, 68, 68); }
+.utkp-pb-asset-treeview .unity-collection-view__item.unity-collection-view__item--alternative-background:hover { background-color: rgb(68, 68, 68); }
 .utkp-pb-asset-treeview .unity-collection-view__item--selected,
 .utkp-pb-asset-treeview .unity-collection-view__item--selected:hover { background-color: rgb(44, 93, 135); }
 .utkp-pb--unfocused .utkp-pb-treeview .unity-collection-view__item--selected,
