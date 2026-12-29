@@ -125,7 +125,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             @"</?(?:color|b|i|u|s|size|material|quad|a|link)\b[^>]*>",
             RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
-        private static List<(string TypeName, string MethodName)>? _hiddenFrameMatchers;
+        private static readonly List<(string TypeName, string MethodName)> HiddenFrameMatchers = new();
+        private static readonly HashSet<string> HiddenFrameMatcherKeys = new(StringComparer.Ordinal);
+        private static readonly Queue<Assembly> HiddenFrameScanAssemblies = new();
+        private static bool _hiddenFrameScanStarted;
+        private static bool _hiddenFrameScanComplete;
+        private static bool _hiddenFrameMatchersChanged;
+        private static Type[] _hiddenFrameScanTypes = Array.Empty<Type>();
+        private static int _hiddenFrameScanTypeIndex;
+        private static Type? _hideInCallstackAttribute;
+        private static Type? _stackTraceHiddenAttribute;
 
         /// <summary>
         ///     Console options stored per user in EditorPrefs, or read from / written to Unity's native Console
@@ -597,6 +606,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             Application.logMessageReceived += OnLogMessageReceived;
             Application.logMessageReceivedThreaded += OnLogMessageReceivedThreaded;
             SubscribeLocalization();
+            EnsureHiddenFrameScan();
             ReloadLogs();
         }
 
@@ -2023,28 +2033,28 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return builder.ToString();
         }
 
-        private static List<(string TypeName, string MethodName)> GetHiddenFrameMatchers()
+        private static void AddHiddenFrameMatcher(MethodInfo? method)
         {
-            if (_hiddenFrameMatchers != null) return _hiddenFrameMatchers;
-            var matchers = new List<(string TypeName, string MethodName)>();
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            void AddMethod(MethodInfo? method)
-            {
-                var declaringType = method?.DeclaringType;
-                if (method == null || declaringType == null) return;
-                var typeName = declaringType.Name;
-                if (string.IsNullOrEmpty(typeName) || string.IsNullOrEmpty(method.Name)) return;
-                if (!seen.Add(typeName + ":" + method.Name)) return;
-                matchers.Add((typeName, method.Name));
-            }
+            var declaringType = method?.DeclaringType;
+            if (method == null || declaringType == null) return;
+            var typeName = declaringType.Name;
+            if (string.IsNullOrEmpty(typeName) || string.IsNullOrEmpty(method.Name)) return;
+            if (!HiddenFrameMatcherKeys.Add(typeName + ":" + method.Name)) return;
+            HiddenFrameMatchers.Add((typeName, method.Name));
+            _hiddenFrameMatchersChanged = true;
+        }
 
+        private static void EnsureHiddenFrameScan()
+        {
+            if (_hiddenFrameScanStarted) return;
+            _hiddenFrameScanStarted = true;
             try
             {
                 if (ConsoleWindowType != null &&
                     Reflect.For(ConsoleWindowType).Field("s_MethodsToHideInCallstack")
                         .TryGet<IEnumerable<MethodInfo>>(out var nativeMethods) && nativeMethods != null)
                 {
-                    foreach (var method in nativeMethods) AddMethod(method);
+                    foreach (var method in nativeMethods) AddHiddenFrameMatcher(method);
                 }
             }
             catch (Exception)
@@ -2052,50 +2062,146 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 // Fall through to attribute scanning below.
             }
 
-            var hideAttribute = ReflectionUtils.FindType("UnityEngine.HideInCallstackAttribute");
-            var stackTraceHiddenAttribute = ReflectionUtils.FindType("System.Diagnostics.StackTraceHiddenAttribute");
-            if (hideAttribute != null || stackTraceHiddenAttribute != null)
+            _hideInCallstackAttribute = ReflectionUtils.FindType("UnityEngine.HideInCallstackAttribute");
+            _stackTraceHiddenAttribute = ReflectionUtils.FindType("System.Diagnostics.StackTraceHiddenAttribute");
+            _hiddenFrameMatchersChanged = false;
+            if (_hideInCallstackAttribute == null && _stackTraceHiddenAttribute == null)
+            {
+                _hiddenFrameScanComplete = true;
+                return;
+            }
+
+            try
             {
                 foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
                 {
-                    Type[] types;
-                    try
-                    {
-                        if (assembly.IsDynamic) continue;
-                        types = assembly.GetTypes();
-                    }
-                    catch (ReflectionTypeLoadException exception)
-                    {
-                        types = exception.Types.Where(type => type != null).Cast<Type>().ToArray();
-                    }
-                    catch (Exception)
-                    {
-                        continue;
-                    }
-
-                    foreach (var type in types)
-                    {
-                        if (type == null) continue;
-                        try
-                        {
-                            foreach (var method in ReflectionUtils.GetDeclaredMethods(type))
-                            {
-                                if ((hideAttribute != null && method.IsDefined(hideAttribute, false)) ||
-                                    (stackTraceHiddenAttribute != null &&
-                                     method.IsDefined(stackTraceHiddenAttribute, false)))
-                                    AddMethod(method);
-                            }
-                        }
-                        catch (Exception)
-                        {
-                            // Ignore types whose methods cannot be inspected.
-                        }
-                    }
+                    if (assembly.IsDynamic) continue;
+                    HiddenFrameScanAssemblies.Enqueue(assembly);
                 }
             }
+            catch (Exception)
+            {
+                // Ignore assembly enumeration failures.
+            }
 
-            _hiddenFrameMatchers = matchers;
-            return matchers;
+            if (HiddenFrameScanAssemblies.Count == 0)
+            {
+                _hiddenFrameScanComplete = true;
+                return;
+            }
+
+            EditorApplication.update -= StepHiddenFrameScan;
+            EditorApplication.delayCall += StartHiddenFrameScanUpdates;
+        }
+
+        private static void StartHiddenFrameScanUpdates()
+        {
+            EditorApplication.update -= StepHiddenFrameScan;
+            EditorApplication.update += StepHiddenFrameScan;
+        }
+
+        private static void StepHiddenFrameScan()
+        {
+            if (_hiddenFrameScanComplete)
+            {
+                EditorApplication.update -= StepHiddenFrameScan;
+                return;
+            }
+
+            var startedAt = EditorApplication.timeSinceStartup;
+            while (EditorApplication.timeSinceStartup - startedAt < 0.002)
+            {
+                if (_hiddenFrameScanTypeIndex < _hiddenFrameScanTypes.Length)
+                {
+                    var type = _hiddenFrameScanTypes[_hiddenFrameScanTypeIndex++];
+                    ScanTypeForHiddenFrames(type);
+                    continue;
+                }
+
+                if (HiddenFrameScanAssemblies.Count == 0)
+                {
+                    _hiddenFrameScanComplete = true;
+                    EditorApplication.update -= StepHiddenFrameScan;
+                    _hiddenFrameScanTypes = Array.Empty<Type>();
+                    _hiddenFrameScanTypeIndex = 0;
+                    if (_hiddenFrameMatchersChanged)
+                    {
+                        _hiddenFrameMatchersChanged = false;
+                        ReloadAllViewsForHiddenFrameMatchers();
+                    }
+
+                    return;
+                }
+
+                var assembly = HiddenFrameScanAssemblies.Dequeue();
+                try
+                {
+                    _hiddenFrameScanTypes = assembly.GetTypes();
+                }
+                catch (ReflectionTypeLoadException exception)
+                {
+                    _hiddenFrameScanTypes = exception.Types.Where(type => type != null).Cast<Type>().ToArray();
+                }
+                catch (Exception)
+                {
+                    _hiddenFrameScanTypes = Array.Empty<Type>();
+                }
+
+                _hiddenFrameScanTypeIndex = 0;
+            }
+        }
+
+        private static void ScanTypeForHiddenFrames(Type type)
+        {
+            if (type == null) return;
+            MethodInfo[] methods;
+            try
+            {
+                methods = type.GetMethods(BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic |
+                                          BindingFlags.Instance | BindingFlags.Static);
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            foreach (var method in methods)
+            {
+                try
+                {
+                    if ((_hideInCallstackAttribute != null && method.IsDefined(_hideInCallstackAttribute, false)) ||
+                        (_stackTraceHiddenAttribute != null && method.IsDefined(_stackTraceHiddenAttribute, false)))
+                        AddHiddenFrameMatcher(method);
+                }
+                catch (Exception)
+                {
+                    // Ignore types whose methods cannot be inspected.
+                }
+            }
+        }
+
+        private static void ReloadAllViewsForHiddenFrameMatchers()
+        {
+            if (Views.Count == 0) return;
+            foreach (var view in Views.Values.ToList())
+            {
+                if (view._disposed) continue;
+                try
+                {
+                    view.ReloadLogs();
+                    view._window.Repaint();
+                }
+                catch (Exception)
+                {
+                    // Keep the Console usable if one view cannot reload.
+                }
+            }
+        }
+
+        private static List<(string TypeName, string MethodName)> GetHiddenFrameMatchers()
+        {
+            EnsureHiddenFrameScan();
+            return HiddenFrameMatchers;
         }
 
         private static bool LineMatchesHiddenFrame(string line, List<(string TypeName, string MethodName)> matchers)
