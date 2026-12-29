@@ -5,6 +5,8 @@
   "label.preferences.override_prefab_overrides_window:tooltip": "Unity 標準の Prefab Overrides ウィンドウと比較ビューを UI Toolkit ビューに置き換えます。オフにすると標準のウィンドウに戻ります。",
   "label.preferences.override_native_dialogs": "Unity 標準ダイアログを置き換え",
   "label.preferences.override_native_dialogs:tooltip": "Unity 標準の EditorUtility ダイアログをブロック式のカスタム UI Toolkit ダイアログに置き換えます。オフにすると標準ダイアログに戻ります。",
+  "label.preferences.use_ui_toolkit_context_menus": "UI Toolkit のコンテキストメニューを使用",
+  "label.preferences.use_ui_toolkit_context_menus:tooltip": "Unity の GenericMenu とメニューパスによるコンテキストポップアップを UI Toolkit のメニューに置き換えます。ネイティブのオブジェクトコンテキストメニューとメインメニューバーのドロップダウンは対象外です。",
   "label.preferences.auto_cleanup_unused_assets": "未使用アセットを自動アンロード",
   "label.preferences.auto_cleanup_unused_assets:tooltip": "エディターがアイドルの間に、参照されなくなったアセットのアンロードを定期的に実行します。シーンやマテリアルを閲覧しても大きなテクスチャやメッシュがメモリに残り続けるのを防ぎます。コンパイル中、インポート中、再生中、ビルド中はスキップします。",
   "label.preferences.auto_cleanup_interval": "クリーンアップ間隔（秒）",

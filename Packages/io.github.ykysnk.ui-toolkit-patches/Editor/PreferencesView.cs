@@ -55,6 +55,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "overrideNativeDialogs",
                 UiToolkitPatchesPreferences.OverrideNativeDialogs,
                 value => UiToolkitPatchesPreferences.OverrideNativeDialogs = value);
+            BindToggle(tree, "useUIToolkitContextMenus",
+                UiToolkitPatchesPreferences.UseUIToolkitContextMenus,
+                value => UiToolkitPatchesPreferences.UseUIToolkitContextMenus = value);
 
             var cleanupToggle = tree.Q<Toggle>("autoCleanupUnusedAssets")!;
             var cleanupOptions = tree.Q<VisualElement>("cleanupOptions")!;

@@ -32,6 +32,16 @@ MonoBehaviour:
     tooltip: "\u4F7F\u7528\u963B\u585E\u5F0F\u81EA\u8A02 UI Toolkit \u5C0D\u8A71\u6846\u53D6\u4EE3 Unity \u539F\u751F EditorUtility \u5C0D\u8A71\u6846\u3002\u95DC\u9589\u5F8C\u5C07\u986F\u793A\u539F\u751F\u5C0D\u8A71\u6846\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.preferences.use_ui_toolkit_context_menus
+    translate: "使用 UI Toolkit 內容選單"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.use_ui_toolkit_context_menus:tooltip
+    translate: "將 Unity 的 GenericMenu 與選單路徑內容彈出選單替換為 UI Toolkit 選單。原生物件內容選單和主選單列下拉選單不受影響。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences.auto_cleanup_unused_assets
     translate: "\u81EA\u52D5\u5378\u8F09\u672A\u4F7F\u7528\u8CC7\u6E90"
     tooltip:

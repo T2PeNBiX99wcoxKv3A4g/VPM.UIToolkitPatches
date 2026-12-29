@@ -24,6 +24,12 @@ msgstr "Override Native Unity Dialogs"
 msgid "label.preferences.override_native_dialogs:tooltip"
 msgstr "Replace Unity's native EditorUtility dialogs with the blocking custom UI Toolkit dialog. Turn this off to show the native dialogs."
 
+
+msgid "label.preferences.use_ui_toolkit_context_menus"
+msgstr "Use UI Toolkit Context Menus"
+
+msgid "label.preferences.use_ui_toolkit_context_menus:tooltip"
+msgstr "Replace Unity GenericMenu and menu-path context popups with UI Toolkit menus. Native object context menus and main menu bar dropdowns are not affected."
 msgid "label.preferences.auto_cleanup_unused_assets"
 msgstr "Auto Unload Unused Assets"
 

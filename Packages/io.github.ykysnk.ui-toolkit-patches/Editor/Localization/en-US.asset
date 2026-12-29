@@ -32,6 +32,16 @@ MonoBehaviour:
     tooltip: Replace Unity's native EditorUtility dialogs with the blocking custom UI Toolkit dialog. Turn this off to show the native dialogs.
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.preferences.use_ui_toolkit_context_menus
+    translate: "Use UI Toolkit Context Menus"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.use_ui_toolkit_context_menus:tooltip
+    translate: "Replace Unity GenericMenu and menu-path context popups with UI Toolkit menus. Native object context menus and main menu bar dropdowns are not affected."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences.auto_cleanup_unused_assets
     translate: "Auto Unload Unused Assets"
     tooltip:

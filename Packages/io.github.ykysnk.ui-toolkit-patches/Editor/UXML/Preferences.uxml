@@ -25,6 +25,10 @@
                         <ui:Toggle name="overrideNativeDialogs" text="label.preferences.override_native_dialogs" class="utkp-toggle"/>
                         <ui:Label text="label.preferences.override_native_dialogs:tooltip" class="utkp-row__hint"/>
                     </ui:VisualElement>
+                    <ui:VisualElement class="utkp-row utkp-row--divided">
+                        <ui:Toggle name="useUIToolkitContextMenus" text="label.preferences.use_ui_toolkit_context_menus" class="utkp-toggle"/>
+                        <ui:Label text="label.preferences.use_ui_toolkit_context_menus:tooltip" class="utkp-row__hint"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 

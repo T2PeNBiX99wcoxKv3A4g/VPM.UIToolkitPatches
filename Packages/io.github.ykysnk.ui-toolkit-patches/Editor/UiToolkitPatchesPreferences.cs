@@ -16,6 +16,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const string OverrideNativeDialogsKey =
             "io.github.ykysnk.ui-toolkit-patches.override-native-dialogs";
 
+        private const string UseUIToolkitContextMenusKey =
+            "io.github.ykysnk.ui-toolkit-patches.use-ui-toolkit-context-menus";
+
         private const string AutoCleanupUnusedAssetsKey =
             "io.github.ykysnk.ui-toolkit-patches.auto-cleanup-unused-assets";
 
@@ -243,6 +246,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 if (EditorPrefs.GetBool(OverrideNativeDialogsKey, false) == value) return;
                 EditorPrefs.SetBool(OverrideNativeDialogsKey, value);
+                Loader.SyncPatches();
+            }
+        }
+
+        internal static bool UseUIToolkitContextMenus
+        {
+            get => EditorPrefs.GetBool(UseUIToolkitContextMenusKey, false);
+            set
+            {
+                if (EditorPrefs.GetBool(UseUIToolkitContextMenusKey, false) == value) return;
+                EditorPrefs.SetBool(UseUIToolkitContextMenusKey, value);
                 Loader.SyncPatches();
             }
         }

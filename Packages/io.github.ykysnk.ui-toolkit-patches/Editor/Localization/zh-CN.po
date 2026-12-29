@@ -24,6 +24,12 @@ msgstr "覆盖 Unity 原生对话框"
 msgid "label.preferences.override_native_dialogs:tooltip"
 msgstr "使用阻塞式自定义 UI Toolkit 对话框替代 Unity 原生 EditorUtility 对话框。关闭后将显示原生对话框。"
 
+
+msgid "label.preferences.use_ui_toolkit_context_menus"
+msgstr "使用 UI Toolkit 上下文菜单"
+
+msgid "label.preferences.use_ui_toolkit_context_menus:tooltip"
+msgstr "将 Unity 的 GenericMenu 和菜单路径上下文弹出菜单替换为 UI Toolkit 菜单。原生对象上下文菜单和主菜单栏下拉菜单不受影响。"
 msgid "label.preferences.auto_cleanup_unused_assets"
 msgstr "自动卸载未使用资源"
 

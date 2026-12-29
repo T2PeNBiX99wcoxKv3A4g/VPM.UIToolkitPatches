@@ -32,6 +32,16 @@ MonoBehaviour:
     tooltip: "Unity \u6A19\u6E96\u306E EditorUtility \u30C0\u30A4\u30A2\u30ED\u30B0\u3092\u30D6\u30ED\u30C3\u30AF\u5F0F\u306E\u30AB\u30B9\u30BF\u30E0 UI Toolkit \u30C0\u30A4\u30A2\u30ED\u30B0\u306B\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002\u30AA\u30D5\u306B\u3059\u308B\u3068\u6A19\u6E96\u30C0\u30A4\u30A2\u30ED\u30B0\u306B\u623B\u308A\u307E\u3059\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.preferences.use_ui_toolkit_context_menus
+    translate: "UI Toolkit のコンテキストメニューを使用"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences.use_ui_toolkit_context_menus:tooltip
+    translate: "Unity の GenericMenu とメニューパスによるコンテキストポップアップを UI Toolkit のメニューに置き換えます。ネイティブのオブジェクトコンテキストメニューとメインメニューバーのドロップダウンは対象外です。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences.auto_cleanup_unused_assets
     translate: "\u672A\u4F7F\u7528\u30A2\u30BB\u30C3\u30C8\u3092\u81EA\u52D5\u30A2\u30F3\u30ED\u30FC\u30C9"
     tooltip:

@@ -24,6 +24,12 @@ msgstr "Unity 標準ダイアログを置き換え"
 msgid "label.preferences.override_native_dialogs:tooltip"
 msgstr "Unity 標準の EditorUtility ダイアログをブロック式のカスタム UI Toolkit ダイアログに置き換えます。オフにすると標準ダイアログに戻ります。"
 
+
+msgid "label.preferences.use_ui_toolkit_context_menus"
+msgstr "UI Toolkit のコンテキストメニューを使用"
+
+msgid "label.preferences.use_ui_toolkit_context_menus:tooltip"
+msgstr "Unity の GenericMenu とメニューパスによるコンテキストポップアップを UI Toolkit のメニューに置き換えます。ネイティブのオブジェクトコンテキストメニューとメインメニューバーのドロップダウンは対象外です。"
 msgid "label.preferences.auto_cleanup_unused_assets"
 msgstr "未使用アセットを自動アンロード"
 
