@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.11.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.11.0..0.11.1) - 2026-12-29
+
+### 🐛 Bug Fixes
+
+- Remove duplicate clear item from console menu - ([36f325f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/36f325fb79cc740487f25b6eac787a82c952f63d))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 0.11.1 - ([9288eff](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/9288eff4bc3478fefc7c21696f55ff0866d6dd86))
+
+### Action
+
+- Update `CHANGELOG.md` - ([c4b8144](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c4b8144e73884202d106132b453c3c60dba92f77))
+
+
 ## [0.11.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.10.0..0.11.0) - 2026-12-29
 
 ### ⛰️  Features
