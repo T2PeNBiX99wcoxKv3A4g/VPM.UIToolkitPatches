@@ -230,9 +230,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             {
                 var shaderName = info.name;
                 if (string.IsNullOrEmpty(shaderName)) continue;
-                if (!shaderName.StartsWith("Mochie/", StringComparison.Ordinal) &&
-                    !shaderName.StartsWith("Hidden/Mochie/", StringComparison.Ordinal))
-                    continue;
+                var steps = GetVersionSteps(versionedType, shaderName);
+                if (steps.Length == 0) continue;
 
                 var shader = Shader.Find(shaderName);
                 if (shader == null) continue;
@@ -240,9 +239,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 if (string.IsNullOrEmpty(shaderPath)) continue;
                 var shaderGuid = AssetDatabase.AssetPathToGUID(shaderPath);
                 if (string.IsNullOrEmpty(shaderGuid)) continue;
-
-                var steps = GetVersionSteps(versionedType, shader.name);
-                if (steps.Length == 0) continue;
                 var currentVersion = GetCurrentVersion(shader);
                 if (!currentVersion.HasValue) continue;
                 map.VersionedByGuid[shaderGuid] = new VersionedShaderInfo(steps, currentVersion.Value);

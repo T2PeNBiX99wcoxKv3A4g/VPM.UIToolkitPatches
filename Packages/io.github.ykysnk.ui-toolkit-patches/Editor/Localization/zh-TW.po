@@ -124,7 +124,7 @@ msgid "label.preferences.optimize_mochie_shader_upgrader"
 msgstr "最佳化 Mochie Shader Upgrader"
 
 msgid "label.preferences.optimize_mochie_shader_upgrader:tooltip"
-msgstr "安裝 Mochie's Unity Shaders 時，避免套件匯入反覆觸發全市材質掃描，在背景預先篩選材質檔案，並以 Unity 的背景 Progress API 與取消功能取代阻塞式掃描／升級進度條。"
+msgstr "安裝 Mochie's Unity Shaders 時，先依 shader GUID、變體 parent 與版本標記預先篩選材質檔案，再載入候選材質，並以 Unity 的背景 Progress API 與取消功能取代阻塞式掃描／升級進度條。"
 
 msgid "label.preferences.rewrite_project_browser"
 msgstr "重寫 Project 瀏覽器（試驗）"

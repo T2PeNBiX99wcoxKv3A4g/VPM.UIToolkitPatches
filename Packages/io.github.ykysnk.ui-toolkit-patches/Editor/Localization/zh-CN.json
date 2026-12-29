@@ -38,7 +38,7 @@
   "label.preferences.fix_unity_search_folder_score": "修复 Unity Search 文件夹错误",
   "label.preferences.fix_unity_search_folder_score:tooltip": "修复 Unity Search 在对文件名为空的文件夹路径（例如以 '/' 结尾的路径）执行仅过滤条件查询评分时抛出 IndexOutOfRangeException 的问题，避免“Failed to get fetch Project provider items”及仅过滤搜索丢失结果。",
   "label.preferences.optimize_mochie_shader_upgrader": "优化 Mochie Shader Upgrader",
-  "label.preferences.optimize_mochie_shader_upgrader:tooltip": "安装 Mochie's Unity Shaders 时，阻止套件导入反复触发全材质扫描，在后台预筛选材质文件，并用 Unity 的后台 Progress API 与取消功能替代阻塞式扫描／升级进度条。",
+  "label.preferences.optimize_mochie_shader_upgrader:tooltip": "安装 Mochie's Unity Shaders 时，先按 shader GUID、变体 parent 与版本标记预筛选材质文件，再载入候选材质，并用 Unity 的后台 Progress API 与取消功能替代阻塞式扫描／升级进度条。",
   "label.preferences.rewrite_project_browser": "重写 Project 浏览器（试验）",
   "label.preferences.rewrite_project_browser:tooltip": "使用 UI Toolkit 替换 Project 窗口的 IMGUI 内容，同时保留原生窗口、工具栏扩展和项目回调。关闭即可恢复原生 Project 窗口。",
   "label.preferences.project_browser_show_suffix": "在 Project 浏览器中显示文件后缀",

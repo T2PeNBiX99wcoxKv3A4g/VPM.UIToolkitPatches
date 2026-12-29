@@ -124,7 +124,7 @@ msgid "label.preferences.optimize_mochie_shader_upgrader"
 msgstr "Mochie Shader Upgrader を最適化"
 
 msgid "label.preferences.optimize_mochie_shader_upgrader:tooltip"
-msgstr "Mochie's Unity Shaders がインストールされている場合、パッケージのインポートで全マテリアルスキャンが再実行されないようにし、マテリアルファイルをバックグラウンドで事前フィルタリングし、ブロッキングなスキャン／アップグレードのプログレスバーを Unity のバックグラウンド Progress API とキャンセルに置き換えます。"
+msgstr "Mochie's Unity Shaders がインストールされている場合、マテリアルファイルを shader GUID、バリアントの parent、バージョンスタンプで事前にフィルタリングしてから候補のマテリアルを読み込み、ブロッキングなスキャン／アップグレードのプログレスバーを Unity のバックグラウンド Progress API とキャンセルに置き換えます。"
 
 msgid "label.preferences.rewrite_project_browser"
 msgstr "Project ブラウザを書き換え（試験版）"

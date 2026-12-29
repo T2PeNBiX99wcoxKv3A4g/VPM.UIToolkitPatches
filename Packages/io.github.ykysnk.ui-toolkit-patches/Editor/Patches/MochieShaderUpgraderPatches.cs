@@ -62,6 +62,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
 
                 MochieShaderUpgradeRunner.RemovePendingUpgradeCallback();
                 SessionState.EraseBool(MochieShaderUpgradeRunner.ProjectUpgradeSessionKey);
+                MochieShaderUpgradeRunner.ResetCaches();
                 MochieShaderUpgradeRunner.StartProjectUpgrade();
                 return false;
             }

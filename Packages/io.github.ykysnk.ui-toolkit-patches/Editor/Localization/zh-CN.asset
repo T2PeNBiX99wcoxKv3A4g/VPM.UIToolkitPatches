@@ -193,7 +193,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.optimize_mochie_shader_upgrader:tooltip
-    translate: "安装 Mochie's Unity Shaders 时，阻止套件导入反复触发全材质扫描，在后台预筛选材质文件，并用 Unity 的后台 Progress API 与取消功能替代阻塞式扫描／升级进度条。"
+    translate: "安装 Mochie's Unity Shaders 时，先按 shader GUID、变体 parent 与版本标记预筛选材质文件，再载入候选材质，并用 Unity 的后台 Progress API 与取消功能替代阻塞式扫描／升级进度条。"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

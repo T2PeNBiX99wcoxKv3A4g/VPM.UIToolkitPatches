@@ -193,7 +193,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences.optimize_mochie_shader_upgrader:tooltip
-    translate: "When Mochie's Unity Shaders is installed, stops package imports from retriggering the full-material scan, prefilters material files in the background, and replaces blocking scan/upgrade progress bars with Unity's background Progress API and cancellation."
+    translate: "When Mochie's Unity Shaders is installed, prefilters material files by shader GUID, variant parent and version stamp before loading candidate materials, and replaces blocking scan/upgrade progress bars with Unity's background Progress API and cancellation."
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
