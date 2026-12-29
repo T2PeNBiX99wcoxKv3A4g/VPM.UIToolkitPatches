@@ -110,9 +110,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "fixUnitySearchFolderScore",
                 UiToolkitPatchesPreferences.FixUnitySearchFolderScore,
                 value => UiToolkitPatchesPreferences.FixUnitySearchFolderScore = value);
-            BindToggle(tree, "optimizeMochieShaderUpgrader",
-                UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader,
-                value => UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader = value);
             BindToggle(tree, "rewriteProjectBrowser",
                 UiToolkitPatchesPreferences.RewriteProjectBrowser,
                 value => UiToolkitPatchesPreferences.RewriteProjectBrowser = value);
@@ -203,6 +200,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             BindToggle(tree, "optimizeLilEditorToolboxPolygonCounter",
                 UiToolkitPatchesPreferences.OptimizeLilEditorToolboxPolygonCounter,
                 value => UiToolkitPatchesPreferences.OptimizeLilEditorToolboxPolygonCounter = value);
+            BindToggle(tree, "optimizeMochieShaderUpgrader",
+                UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader,
+                value => UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader = value);
         }
 
         private static void BindConsoleOptions(VisualElement tree)
