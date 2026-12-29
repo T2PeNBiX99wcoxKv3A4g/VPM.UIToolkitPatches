@@ -47,8 +47,8 @@
 .utkp-pb-treeview .unity-collection-view__item.unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-treeview .unity-collection-view__item:hover { background-color: rgb(64, 64, 64); }
 .utkp-pb-treeview .unity-collection-view__item.unity-collection-view__item--alternative-background:hover { background-color: rgb(68, 68, 68); }
-.utkp-pb-treeview .unity-collection-view__item--selected,
-.utkp-pb-treeview .unity-collection-view__item--selected:hover { background-color: rgb(44, 93, 135); }
+.utkp-pb-treeview .unity-collection-view__item.unity-collection-view__item--selected,
+.utkp-pb-treeview .unity-collection-view__item.unity-collection-view__item--selected:hover { background-color: rgb(44, 93, 135); }
 .utkp-pb-treeview .unity-collection-view__background-fill,
 .utkp-pb-asset-treeview .unity-collection-view__background-fill { display: none; }
 .utkp-pb-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -113,8 +113,8 @@
 .utkp-pb-asset-treeview .unity-collection-view__item.unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-asset-treeview .unity-collection-view__item:hover { background-color: rgb(64, 64, 64); }
 .utkp-pb-asset-treeview .unity-collection-view__item.unity-collection-view__item--alternative-background:hover { background-color: rgb(68, 68, 68); }
-.utkp-pb-asset-treeview .unity-collection-view__item--selected,
-.utkp-pb-asset-treeview .unity-collection-view__item--selected:hover { background-color: rgb(44, 93, 135); }
+.utkp-pb-asset-treeview .unity-collection-view__item.unity-collection-view__item--selected,
+.utkp-pb-asset-treeview .unity-collection-view__item.unity-collection-view__item--selected:hover { background-color: rgb(44, 93, 135); }
 .utkp-pb--unfocused .utkp-pb-treeview .unity-collection-view__item--selected,
 .utkp-pb--unfocused .utkp-pb-treeview .unity-collection-view__item--selected:hover,
 .utkp-pb--unfocused .utkp-pb-asset-treeview .unity-collection-view__item--selected,
