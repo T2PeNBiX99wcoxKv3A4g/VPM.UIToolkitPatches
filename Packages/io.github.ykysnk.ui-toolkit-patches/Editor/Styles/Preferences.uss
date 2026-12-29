@@ -205,6 +205,9 @@
 
 .utkp-dropdown {
     margin: 3px 0 5px 0;
+    transition-property: background-color, border-color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .utkp-dropdown .unity-base-field__label {

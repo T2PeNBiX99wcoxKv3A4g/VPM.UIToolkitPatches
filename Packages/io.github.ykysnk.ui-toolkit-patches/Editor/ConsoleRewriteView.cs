@@ -217,66 +217,53 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
             }
 
+            // These four are always synchronized with Unity's native Console settings.
             internal static bool ClearOnPlay
             {
-                get => SyncWithUnity ? NativeFlag(ClearOnPlayFlag) : EditorPrefs.GetBool(Prefix + "clear-on-play", true);
+                get => NativeFlag(ClearOnPlayFlag);
                 set
                 {
                     if (value == ClearOnPlay) return;
-                    if (SyncWithUnity) SetNative(ClearOnPlayFlag, value);
-                    else EditorPrefs.SetBool(Prefix + "clear-on-play", value);
+                    SetNative(ClearOnPlayFlag, value);
                     NotifyOptionsChanged();
                 }
             }
 
             internal static bool ClearOnBuild
             {
-                get => SyncWithUnity ? NativeFlag(ClearOnBuildFlag) : EditorPrefs.GetBool(Prefix + "clear-on-build", true);
+                get => NativeFlag(ClearOnBuildFlag);
                 set
                 {
                     if (value == ClearOnBuild) return;
-                    if (SyncWithUnity) SetNative(ClearOnBuildFlag, value);
-                    else EditorPrefs.SetBool(Prefix + "clear-on-build", value);
+                    SetNative(ClearOnBuildFlag, value);
                     NotifyOptionsChanged();
                 }
             }
 
             internal static bool ClearOnRecompile
             {
-                get => SyncWithUnity
-                    ? NativeFlag(ClearOnRecompileFlag)
-                    : EditorPrefs.GetBool(Prefix + "clear-on-recompile", true);
+                get => NativeFlag(ClearOnRecompileFlag);
                 set
                 {
                     if (value == ClearOnRecompile) return;
-                    if (SyncWithUnity) SetNative(ClearOnRecompileFlag, value);
-                    else EditorPrefs.SetBool(Prefix + "clear-on-recompile", value);
+                    SetNative(ClearOnRecompileFlag, value);
                     NotifyOptionsChanged();
                 }
             }
 
             internal static bool ErrorPause
             {
-                get => SyncWithUnity
-                    ? (GetConsoleErrorPause != null ? GetConsoleErrorPause() : NativeFlag(ErrorPauseFlag))
-                    : EditorPrefs.GetBool(Prefix + "error-pause", false);
+                get => GetConsoleErrorPause != null ? GetConsoleErrorPause() : NativeFlag(ErrorPauseFlag);
                 set
                 {
                     if (value == ErrorPause) return;
-                    if (SyncWithUnity)
+                    try
                     {
-                        try
-                        {
-                            SetConsoleErrorPause?.Invoke(value);
-                        }
-                        catch (Exception)
-                        {
-                            // Error pause can be unavailable outside play mode.
-                        }
+                        SetConsoleErrorPause?.Invoke(value);
                     }
-                    else
+                    catch (Exception)
                     {
-                        EditorPrefs.SetBool(Prefix + "error-pause", value);
+                        // Error pause can be unavailable outside play mode.
                     }
 
                     NotifyOptionsChanged();
@@ -421,6 +408,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private volatile bool _logsDirty = true;
         private bool _disposed;
         private ConsoleLogItem? _selectedItem;
+        private ConsoleLogItem? _renderedDetailItem;
         private VisualElement? _selectedRow;
         private int _selectedGlobalLineIndex = -1;
         private string _selectedKey = string.Empty;
@@ -431,9 +419,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _detailHovered;
         private float _detailDragStartY;
         private float _detailDragStartHeight;
-        private int _savedNativeFlags = -1;
-        private bool? _savedErrorPause;
-        private bool _independentOverridesApplied;
         private bool _hasLoadedLogs;
         private int _previousMaxGlobalLineIndex = -1;
         private readonly Dictionary<int, string> _timestampsByGlobalIndex = new();
@@ -455,13 +440,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _overlay = template;
             var root = _overlay;
             root.UILocalize(false);
-
-            CaptureNativeSettings();
-            if (!ConsoleOptions.SyncWithUnity)
-            {
-                _independentOverridesApplied = true;
-                ApplyIndependentNativeOverrides();
-            }
 
             _clearButton = root.Q<Button>("clearButton")!;
             _clearButton.tooltip = "label.console.clear_tooltip".S();
@@ -696,7 +674,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _disposed = true;
             Application.logMessageReceived -= OnLogMessageReceived;
             Application.logMessageReceivedThreaded -= OnLogMessageReceivedThreaded;
-            if (_independentOverridesApplied) RestoreNativeSettings();
 
             if (Views.TryGetValue(_window, out var view) && ReferenceEquals(view, this)) Views.Remove(_window);
             if (removeOverlay)
@@ -746,76 +723,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private void CaptureNativeSettings()
-        {
-            try
-            {
-                _savedNativeFlags = GetConsoleFlags != null ? GetConsoleFlags() : -1;
-            }
-            catch (Exception)
-            {
-                _savedNativeFlags = -1;
-            }
-
-            try
-            {
-                _savedErrorPause = GetConsoleErrorPause != null ? GetConsoleErrorPause() : null;
-            }
-            catch (Exception)
-            {
-                _savedErrorPause = null;
-            }
-        }
-
-        private void RestoreNativeSettings()
-        {
-            try
-            {
-                if (_savedErrorPause.HasValue && SetConsoleErrorPause != null)
-                    SetConsoleErrorPause(_savedErrorPause.Value);
-                if (_savedNativeFlags >= 0 && SetConsoleFlags != null)
-                    SetConsoleFlags(_savedNativeFlags);
-            }
-            catch (Exception)
-            {
-                // Restoring native Console settings is best-effort.
-            }
-        }
-
-        private void ApplyIndependentNativeOverrides()
-        {
-            SetNativeConsoleFlag(ClearOnPlayFlag, ConsoleOptions.ClearOnPlay);
-            SetNativeConsoleFlag(ClearOnBuildFlag, ConsoleOptions.ClearOnBuild);
-            SetNativeConsoleFlag(ClearOnRecompileFlag, ConsoleOptions.ClearOnRecompile);
-            try
-            {
-                SetConsoleErrorPause?.Invoke(ConsoleOptions.ErrorPause);
-            }
-            catch (Exception)
-            {
-                // Ignore unavailable error pause state.
-            }
-        }
-
-        private void ReconcileNativeOverrides()
-        {
-            if (ConsoleOptions.SyncWithUnity)
-            {
-                if (!_independentOverridesApplied) return;
-                RestoreNativeSettings();
-                _independentOverridesApplied = false;
-                return;
-            }
-
-            if (!_independentOverridesApplied)
-            {
-                CaptureNativeSettings();
-                _independentOverridesApplied = true;
-            }
-
-            ApplyIndependentNativeOverrides();
-        }
-
         private static string GetOptionsSignature()
         {
             return string.Join("|",
@@ -843,7 +750,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnOptionsChanged()
         {
             if (_disposed) return;
-            ReconcileNativeOverrides();
             _logsDirty = true;
             ReloadLogs();
             UpdateToolbarStates();
@@ -853,14 +759,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void PollLogs()
         {
             if (_disposed || LogEntriesType == null) return;
-            if (ConsoleOptions.SyncWithUnity)
+            var signature = GetOptionsSignature();
+            if (!string.Equals(signature, _lastOptionsSignature, StringComparison.Ordinal))
             {
-                var signature = GetOptionsSignature();
-                if (!string.Equals(signature, _lastOptionsSignature, StringComparison.Ordinal))
-                {
-                    OnOptionsChanged();
-                    return;
-                }
+                OnOptionsChanged();
+                return;
             }
 
             var count = -1;
@@ -1613,12 +1516,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_detailContent == null) return;
             _detailContent.Clear();
             _detailLinks.Clear();
-            if (item == null) return;
+            if (item == null)
+            {
+                _renderedDetailItem = null;
+                return;
+            }
 
+            var builder = new StringBuilder();
+            var hasAnyLink = false;
             foreach (var rawLine in item.Lines)
             {
-                var lineText = rawLine;
-                var hasLink = false;
+                if (builder.Length > 0) builder.Append('\n');
                 if (TryFindFileReference(rawLine, out var path, out var lineNumber, out var column, out var start,
                         out var length))
                 {
@@ -1626,25 +1534,45 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     var index = _detailLinks.Count;
                     _detailLinks.Add(new DetailLink(openPath, lineNumber, column));
                     var matched = rawLine.Substring(start, length);
-                    lineText = rawLine.Substring(0, start) + "<a href=\"" + index + "\"><color=#6CB6FF>" + matched +
-                               "</color></a>" + rawLine.Substring(start + length);
-                    hasLink = true;
+                    builder.Append(rawLine, 0, start);
+                    builder.Append("<a href=\"").Append(index).Append("\"><color=#6CB6FF>").Append(matched)
+                        .Append("</color></a>");
+                    builder.Append(rawLine, start + length, rawLine.Length - start - length);
+                    hasAnyLink = true;
                 }
-
-                lineText = InsertWrapOpportunities(lineText);
-                var label = new Label(lineText)
+                else
                 {
-                    pickingMode = hasLink ? PickingMode.Position : PickingMode.Ignore,
-                    enableRichText = true
-                };
-                label.AddToClassList("utkp-console-detail-line");
-                ApplyMonospace(label);
-                if (hasLink)
-                {
-                    label.RegisterCallback<PointerUpLinkTagEvent>(OnDetailLinkUp);
+                    builder.Append(rawLine);
                 }
+            }
 
-                _detailContent.Add(label);
+            var label = new Label(builder.ToString())
+            {
+                pickingMode = PickingMode.Position,
+                enableRichText = true,
+                focusable = true
+            };
+            label.AddToClassList("utkp-console-detail-line");
+            ApplyMonospace(label);
+            if (hasAnyLink) label.RegisterCallback<PointerUpLinkTagEvent>(OnDetailLinkUp);
+            _detailContent.Add(label);
+            try
+            {
+                label.selection.isSelectable = true;
+                label.selection.selectionColor = new Color(0.18f, 0.36f, 0.56f, 0.85f);
+                label.selection.cursorColor = Color.white;
+                label.selection.doubleClickSelectsWord = true;
+                label.selection.tripleClickSelectsLine = true;
+            }
+            catch (Exception)
+            {
+                // Text selection may be unavailable on older editor versions.
+            }
+
+            if (!ReferenceEquals(_renderedDetailItem, item))
+            {
+                _renderedDetailItem = item;
+                _detailScroll.scrollOffset = Vector2.zero;
             }
 
             if (item.Context != null)
@@ -1680,6 +1608,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnDetailLinkUp(PointerUpLinkTagEvent evt)
         {
             if (evt.button != 0) return;
+            if (evt.target is TextElement textElement && textElement.selection != null &&
+                textElement.selection.HasSelection()) return;
             if (!int.TryParse(evt.linkID, out var index) || index < 0 || index >= _detailLinks.Count) return;
             var link = _detailLinks[index];
             OpenFileAtLine(link.Path, link.Line, link.Column);

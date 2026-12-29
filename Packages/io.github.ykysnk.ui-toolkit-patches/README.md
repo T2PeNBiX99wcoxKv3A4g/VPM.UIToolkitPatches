@@ -144,16 +144,18 @@ Performance and memory options (all disabled by default):
   folders can be renamed inline with F2 or the native `Assets/Rename` context-menu command; Enter opens the selected
   asset, and Delete / Ctrl+D / Ctrl+C / Ctrl+X / Ctrl+V use Unity's native asset commands. When YKYToolkit is installed,
   Delete is routed to its Delete Selected command first so its custom delete dialog and protections apply. Selected
-  rows keep a neutral inactive highlight when the Project window is not focused. Turn off to restore the native Project
-  window.
+  rows keep a neutral inactive highlight when the Project window is not focused. Clicking a blank area in the asset
+  list clears the current file or folder selection, and interactive Project Browser and Console controls use USS
+  background/color transitions for hover and selection changes. Turn off to restore the native Project window.
 - **Show File Suffix in Project Browser** (default on): appends the file extension (for example `.cs`, `.prefab`,
   `.asset`) to asset names in the rewritten Project Browser; turn it off to show names without extensions.
 - **Rewrite Console Window (Trial)** (default off): replaces Unity's native Console window content with a UI Toolkit
-  view while keeping the native Console window, tab and log store. Console options are stored in EditorPrefs
-  independently from Unity's native Console settings; enabling Sync with Unity Console Settings makes the other
-  options read from and write to Unity's native flags and `ConsoleWindowLogLineCount` instead, and independent
-  overrides are restored when the view closes. The callstack strip mode is always independent from Unity's boolean
-  setting. The toolbar carries Clear with a dropdown (Clear on Play, Clear on Build, Clear on Recompile), Collapse,
+  view while keeping the native Console window, tab and log store. Clear on Play, Clear on Build, Clear on Recompile and
+  Error Pause always read from and write to Unity's native Console settings. The remaining options are stored in
+  EditorPrefs independently; enabling Sync with Unity Console Settings makes those options read from and write to
+  Unity's native flags and `ConsoleWindowLogLineCount` instead. The callstack strip mode is always independent from
+  Unity's boolean setting. The toolbar carries Clear with a dropdown (Clear on Play, Clear on Build, Clear on Recompile),
+  Collapse,
   Error Pause, the native Editor / player connection dropdown, a Settings menu, a search field and clickable
   info/warning/error counters. The Settings menu and the Preferences Console section expose the same options: Sync
   with Unity Console Settings, Collapse, Show Timestamp, Strip logging callstack mode (None, Strip logging callstack,
@@ -163,8 +165,9 @@ Performance and memory options (all disabled by default):
   when Collapse is active and up to the configured number of single-line clipped message/stack lines. Log order is
   chronological by latest occurrence: whenever a new log arrives, including an identical duplicate, its entry moves to
   the bottom and its timestamp updates, whether Collapse is on or off. The resizable bottom detail panel shows the full
-  selected log with wrap and clickable file-path hyperlinks (compiler messages and stack frames open at the recorded
-  line); hyperlinks are only present in the detail panel. Single-clicking a log block selects it and, when the log was
+  selected log with wrap, multi-line text selection/copy and clickable file-path hyperlinks (compiler messages and
+  stack frames open at the recorded line); hyperlinks are only present in the detail panel. Single-clicking a log block
+  selects it and, when the log was
   created with an object context, selects and pings that object; if there is no context it only selects the block.
   Double-clicking a log block opens its source file. The callstack strip mode has three choices: None leaves the
   stack untouched; Strip logging callstack removes frames whose methods are marked with `HideInCallstack` or

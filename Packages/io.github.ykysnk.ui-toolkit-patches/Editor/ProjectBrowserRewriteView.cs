@@ -573,6 +573,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _assetTreeHost.Add(_assetTree);
             ApplyTreeBackgroundPreference();
             _assetTreeHost.RegisterCallback<ContextClickEvent>(OnAssetTreeContextClick, TrickleDown.TrickleDown);
+            _assetTreeHost.RegisterCallback<PointerDownEvent>(OnAssetAreaPointerDown, TrickleDown.TrickleDown);
             _folderTree.RegisterCallback<ContextClickEvent>(OnFolderTreeContextClick, TrickleDown.TrickleDown);
             _folderTree.RegisterCallback<PointerUpEvent>(_ => ScheduleTreeLineRefresh());
             _folderTree.RegisterCallback<KeyDownEvent>(_ => ScheduleTreeLineRefresh());
@@ -592,6 +593,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 evt.StopPropagation();
                 ShowCurrentFolderContextMenu(evt.mousePosition);
             });
+            _assetScroll.RegisterCallback<PointerDownEvent>(OnAssetAreaPointerDown, TrickleDown.TrickleDown);
 
             _bottomPathIcon = root.Q<Image>("bottomPathIcon")!;
             _bottomPathIcon.scaleMode = ScaleMode.ScaleToFit;
@@ -1611,6 +1613,59 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 ShowTreeContextMenu(row, node, evt.mousePosition);
                 return;
             }
+        }
+
+        private void OnAssetAreaPointerDown(PointerDownEvent evt)
+        {
+            if (evt.button != 0) return;
+            if (IsAssetAreaInteractiveTarget(evt.target as VisualElement)) return;
+            ClearAssetSelection();
+        }
+
+        private static bool IsAssetAreaInteractiveTarget(VisualElement? target)
+        {
+            var current = target;
+            while (current != null)
+            {
+                if (current.ClassListContains("utkp-pb-asset-tree-row") ||
+                    current.ClassListContains("utkp-pb-row") ||
+                    current.ClassListContains("utkp-pb-grid-cell"))
+                    return true;
+                var classes = current.GetClasses();
+                foreach (var cls in classes)
+                {
+                    if (cls.Contains("scroller")) return true;
+                    if (cls.Contains("foldout")) return true;
+                    if (cls.Contains("unity-toggle")) return true;
+                    if (cls == "unity-tree-view__item" || cls == "unity-collection-view__item" ||
+                        cls == "unity-tree-view__item-content" || cls == "unity-list-view__item" ||
+                        cls == "unity-list-view__item-content")
+                        return true;
+                }
+
+                current = current.parent;
+            }
+
+            return false;
+        }
+
+        private void ClearAssetSelection()
+        {
+            var hadSelection = !string.IsNullOrEmpty(_selectedPath) || _selectedInstanceId != 0 ||
+                               _treePaneActive || !string.IsNullOrEmpty(_selectedTreeFolder) ||
+                               Selection.activeObject != null || Selection.objects.Length > 0;
+            _selectedPath = string.Empty;
+            _selectedInstanceId = 0;
+            _treePaneActive = false;
+            _selectedTreeFolder = string.Empty;
+            if (Selection.activeObject != null || Selection.objects.Length > 0)
+                Selection.objects = Array.Empty<Object>();
+            UpdateRowSelection();
+            UpdateBottomBar();
+            UpdateToolbarStates();
+            UpdateAssetMarkerButtonState();
+            UpdateFavoriteButtonState();
+            if (hadSelection) _window.Repaint();
         }
 
         private void OnAssetTreeContextClick(ContextClickEvent evt)

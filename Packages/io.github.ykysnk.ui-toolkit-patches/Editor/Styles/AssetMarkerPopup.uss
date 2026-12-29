@@ -114,6 +114,9 @@
     background-color: rgba(128, 128, 128, 0.16);
     border-color: rgba(128, 128, 128, 0.35);
     color: rgb(220, 220, 220);
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 .utkp-marker-button:hover {
     background-color: rgba(128, 128, 128, 0.28);
@@ -131,6 +134,9 @@
     color: rgb(232, 170, 170);
     border-color: rgba(224, 108, 117, 0.45);
     background-color: rgba(224, 108, 117, 0.10);
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 .utkp-marker-remove:hover {
     background-color: rgba(224, 108, 117, 0.22);
