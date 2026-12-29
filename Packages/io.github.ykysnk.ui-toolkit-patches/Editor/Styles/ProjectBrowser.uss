@@ -43,7 +43,7 @@
 .utkp-pb-tree { flex-shrink: 0; overflow: hidden; background-color: rgb(56, 56, 56); }
 .utkp-pb-tree-host { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
 .utkp-pb-treeview { flex-grow: 1; flex-shrink: 1; overflow: hidden; background-color: rgb(51, 51, 51); }
-.utkp-pb-treeview .unity-collection-view__item { background-color: rgb(51, 51, 51); }
+.utkp-pb-treeview .unity-collection-view__item { background-color: rgb(51, 51, 51); transition-property: background-color; transition-duration: 0.12s; transition-timing-function: ease-out; }
 .utkp-pb-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-treeview .unity-collection-view__item:hover { background-color: rgb(64, 64, 64); }
 .utkp-pb-treeview .unity-collection-view__item--alternative-background:hover { background-color: rgb(68, 68, 68); }
@@ -74,7 +74,7 @@
 .utkp-pb-bottom-icon { width: 16px; height: 16px; margin-right: 4px; }
 .utkp-pb-bottom-path { flex-grow: 1; flex-shrink: 1; color: rgb(210, 210, 210); font-size: 11px; }
 .utkp-pb-size-slider { width: 55px; height: 16px; margin-left: 4px; margin-right: 0; }
-.utkp-pb-row { position: relative; flex-direction: row; align-items: center; background-color: rgb(51, 51, 51); }
+.utkp-pb-row { position: relative; flex-direction: row; align-items: center; background-color: rgb(51, 51, 51); transition-property: background-color; transition-duration: 0.12s; transition-timing-function: ease-out; }
 .utkp-pb-row-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-row-stripe { position: absolute; top: 0; bottom: 0; width: 6px; }
 .utkp-pb-row-stripe--left { left: 0; }
@@ -107,7 +107,7 @@
 
 .utkp-pb-asset-tree-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .utkp-pb-asset-treeview { flex-grow: 1; flex-shrink: 1; background-color: rgb(51, 51, 51); }
-.utkp-pb-asset-treeview .unity-collection-view__item { background-color: rgb(51, 51, 51); }
+.utkp-pb-asset-treeview .unity-collection-view__item { background-color: rgb(51, 51, 51); transition-property: background-color; transition-duration: 0.12s; transition-timing-function: ease-out; }
 .utkp-pb-asset-treeview .unity-collection-view__item--alternative-background { background-color: rgb(55, 55, 55); }
 .utkp-pb-asset-treeview .unity-collection-view__item:hover { background-color: rgb(64, 64, 64); }
 .utkp-pb-asset-treeview .unity-collection-view__item--alternative-background:hover { background-color: rgb(68, 68, 68); }
@@ -119,6 +119,9 @@
 .utkp-pb--unfocused .utkp-pb-asset-treeview .unity-collection-view__item--selected:hover,
 .utkp-pb--unfocused .utkp-pb-row--selected,
 .utkp-pb--unfocused .utkp-pb-row--selected:hover { background-color: rgb(44, 93, 135); }
+.utkp-pb--suppress-row-transition .utkp-pb-treeview .unity-collection-view__item,
+.utkp-pb--suppress-row-transition .utkp-pb-asset-treeview .unity-collection-view__item,
+.utkp-pb--suppress-row-transition .utkp-pb-row { transition-duration: 0s; }
 .utkp-pb-asset-treeview .unity-tree-view__item-content { margin-left: -2px; }
 .utkp-pb-asset-tree-row { position: relative; flex-direction: row; align-items: center; flex-grow: 1; height: 16px; overflow: hidden; min-width: 0; }
 .utkp-pb-asset-tree-row .utkp-pb-row-icon { margin-right: 1px; }

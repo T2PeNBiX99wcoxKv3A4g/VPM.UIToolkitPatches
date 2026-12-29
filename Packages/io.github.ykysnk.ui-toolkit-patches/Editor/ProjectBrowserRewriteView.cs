@@ -3060,6 +3060,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             // The native menu is async and blocks UI Toolkit repainting while open, so let the clicked row highlight
             // repaint first. The screen position is computed explicitly because EditorUtility.DisplayPopupMenu
             // converts GUI coordinates through the current GUIView, which is stale outside the window's own events.
+            // Suppress row background transitions for this selection change so the old row cannot freeze mid-fade
+            // under the menu while the new row fades in.
+            _overlay.AddToClassList("utkp-pb--suppress-row-transition");
             _pendingNativeMenu = true;
             _pendingNativeMenuRect = panelRect;
             _pendingNativeMenuPath = menuPath;
@@ -3095,10 +3098,17 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var windowPosition = _window.position;
             var screenRect = new Rect(windowPosition.x + panelRect.x, windowPosition.y + panelRect.y,
                 panelRect.width, panelRect.height);
-            Reflect.For(typeof(EditorUtility))
-                .Method("Internal_DisplayPopupMenu", screenRect, menuPath, null, 0, false)
-                .TryInvoke(out _);
-            ResetNativeMenuMouseState();
+            try
+            {
+                Reflect.For(typeof(EditorUtility))
+                    .Method("Internal_DisplayPopupMenu", screenRect, menuPath, null, 0, false)
+                    .TryInvoke(out _);
+            }
+            finally
+            {
+                ResetNativeMenuMouseState();
+                _overlay.RemoveFromClassList("utkp-pb--suppress-row-transition");
+            }
         }
 
         private void NotePendingNativeMenuRepaint()
