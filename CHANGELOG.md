@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.13.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.12.1..0.13.0) - 2026-12-30
+
+### ⛰️  Features
+
+- Animate project browser folds and improve context menus - ([1f060ab](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/1f060ab88cc6e707b4826c32b3b7fc5dfa545a45))
+
+### 📚 Documentation
+
+- Simplify README - ([76efd3e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/76efd3eaa1c1467904b0107dfdd599a0546b2986))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.13.0 - ([581c935](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/581c93524f2b71199976195ac88d2f424c0b63fc))
+
+### Action
+
+- Update `CHANGELOG.md` - ([eea7667](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/eea7667449401ea8e7f672b03aaf3bf24bc4b9e6))
+
+
 ## [0.12.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.12.0..0.12.1) - 2026-12-29
 
 ### 🐛 Bug Fixes
