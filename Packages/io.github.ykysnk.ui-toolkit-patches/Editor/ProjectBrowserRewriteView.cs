@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -55,6 +56,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             Path.GetDirectoryName(Application.dataPath) ?? Directory.GetCurrentDirectory();
         private static Texture2D? _favoriteIconFilled;
         private static Texture2D? _favoriteIconOutline;
+        private static readonly MethodInfo? ProjectBrowserDropMethod =
+            typeof(DragAndDrop).GetMethod("DropOnProjectBrowserWindow", BindingFlags.Static | BindingFlags.NonPublic);
 
         private static readonly (string Label, string[] Types)[] PopupTypeItems =
         {
@@ -208,8 +211,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private bool _dragCandidateIsFolder;
         private VisualElement? _dragGhost;
         private Label? _dragGhostLabel;
-        private VisualElement? _importDragGhost;
-        private Label? _importDragGhostLabel;
+        private VisualElement? _externalDragGhost;
+        private Label? _externalDragGhostLabel;
         private TextField? _renameField;
         private Label? _renameHiddenLabel;
         private string _renamePath = string.Empty;
@@ -5182,6 +5185,180 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        private static bool TryGetExternalObjectDrop(out Object[] references)
+        {
+            references = Array.Empty<Object>();
+            var objects = DragAndDrop.objectReferences;
+            if (objects == null || objects.Length == 0) return false;
+            var valid = objects.Where(item => item != null).ToArray();
+            if (valid.Length == 0) return false;
+            references = valid;
+            return true;
+        }
+
+        private bool TryGetExternalObjectDropTarget(Vector2 panelPosition, out string targetPath,
+            out int targetInstanceId)
+        {
+            targetPath = string.Empty;
+            targetInstanceId = 0;
+            var panel = _overlay.panel;
+            if (panel == null) return false;
+            var picked = panel.Pick(panelPosition);
+            for (var current = picked; current != null && !ReferenceEquals(current, _overlay);
+                 current = current.parent)
+            {
+                if (current.userData is DropTarget dropTarget && !string.IsNullOrEmpty(dropTarget.Path))
+                {
+                    targetPath = dropTarget.Path;
+                    break;
+                }
+
+                if (current.userData is FolderNode node && !node.IsSaved && !string.IsNullOrEmpty(node.Path) &&
+                    Directory.Exists(ToAbsolutePath(node.Path)))
+                {
+                    targetPath = node.Path;
+                    break;
+                }
+
+                if (current.userData is AssetTreeEntry entry && !string.IsNullOrEmpty(entry.Path))
+                {
+                    targetPath = entry.Path;
+                    break;
+                }
+
+                if (ReferenceEquals(current, _rightPane))
+                {
+                    targetPath = _currentFolder;
+                    break;
+                }
+            }
+
+            if (string.IsNullOrEmpty(targetPath)) return false;
+            targetPath = targetPath.Replace('\\', '/').TrimEnd('/');
+            var isFolder = AssetDatabase.IsValidFolder(targetPath) || targetPath == "Assets" ||
+                           targetPath == "Packages" || Directory.Exists(ToAbsolutePath(targetPath));
+            var targetObject = isFolder
+                ? AssetDatabase.LoadAssetAtPath<DefaultAsset>(targetPath)
+                : AssetDatabase.LoadMainAssetAtPath(targetPath);
+            targetObject ??= AssetDatabase.LoadMainAssetAtPath(targetPath);
+            if (targetObject == null) return false;
+            targetInstanceId = targetObject.GetInstanceID();
+            return true;
+        }
+
+        private static DragAndDropVisualMode EvaluateNativeProjectDrop(int targetInstanceId, string targetPath,
+            bool perform)
+        {
+            if (ProjectBrowserDropMethod == null || string.IsNullOrEmpty(targetPath))
+                return DragAndDropVisualMode.None;
+            try
+            {
+                var result = ProjectBrowserDropMethod.Invoke(null,
+                    new object[] { targetInstanceId, targetPath, perform });
+                return result is DragAndDropVisualMode mode ? mode : DragAndDropVisualMode.None;
+            }
+            catch (Exception exception)
+            {
+                if (perform)
+                {
+                    Debug.LogWarning("UI Toolkit Patches: project browser drop failed: " +
+                                     exception.GetBaseException().Message);
+                }
+
+                return DragAndDropVisualMode.Rejected;
+            }
+        }
+
+        private static string GetExternalDragReferenceName(Object[] references)
+        {
+            if (references.Length != 1) return references.Length + " items";
+            var reference = references[0];
+            var path = AssetDatabase.GetAssetPath(reference);
+            if (!string.IsNullOrEmpty(path)) return Path.GetFileName(path);
+            return string.IsNullOrEmpty(reference.name) ? reference.GetType().Name : reference.name;
+        }
+
+        private void UpdateExternalObjectDragVisual(Vector2 panelPosition, Object[] references,
+            string targetPath, DragAndDropVisualMode mode)
+        {
+            if (references.Length == 0 || string.IsNullOrEmpty(targetPath) ||
+                mode == DragAndDropVisualMode.None || mode == DragAndDropVisualMode.Rejected)
+            {
+                ClearExternalDragVisual();
+                return;
+            }
+
+            var targetIsFolder = AssetDatabase.IsValidFolder(targetPath) ||
+                                 Directory.Exists(ToAbsolutePath(targetPath));
+            var sourceName = GetExternalDragReferenceName(references);
+            var targetName = GetAssetDisplayName(targetPath.TrimEnd('/'), targetIsFolder);
+            string text;
+            if (targetIsFolder)
+            {
+                var allSceneObjects = references.All(item =>
+                    item is GameObject && string.IsNullOrEmpty(AssetDatabase.GetAssetPath(item)));
+                if (allSceneObjects)
+                {
+                    text = references.Length == 1
+                        ? "Create " + sourceName + ".prefab in " + targetName
+                        : "Create " + references.Length + " prefabs in " + targetName;
+                }
+                else
+                {
+                    var action = mode == DragAndDropVisualMode.Copy ? "Copy " : "Move ";
+                    text = action + sourceName + " to " + targetName;
+                }
+            }
+            else if (targetPath.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) &&
+                     references.Any(item => item is GameObject))
+            {
+                text = "Replace " + targetName + " with " + sourceName;
+            }
+            else
+            {
+                text = "Drop " + sourceName + " on " + targetName;
+            }
+
+            ShowExternalDragGhost(panelPosition, text);
+        }
+
+        private DragAndDropVisualMode ProcessExternalObjectDrop(Vector2 panelPosition, Object[] references,
+            bool perform)
+        {
+            if (references.Length == 0) return DragAndDropVisualMode.None;
+            if (!TryGetExternalObjectDropTarget(panelPosition, out var targetPath, out var targetInstanceId))
+            {
+                if (!perform) ClearExternalDragVisual();
+                return DragAndDropVisualMode.None;
+            }
+
+            var mode = EvaluateNativeProjectDrop(targetInstanceId, targetPath, perform);
+            if (!perform)
+            {
+                UpdateExternalObjectDragVisual(panelPosition, references, targetPath, mode);
+                return mode;
+            }
+
+            ClearExternalDragVisual();
+            if (mode == DragAndDropVisualMode.None || mode == DragAndDropVisualMode.Rejected) return mode;
+            try
+            {
+                DragAndDrop.AcceptDrag();
+            }
+            catch (Exception)
+            {
+                // Ignore drag state cleanup failures outside editor callbacks.
+            }
+
+            if (!_disposed)
+            {
+                RefreshTree();
+                RefreshAssets();
+            }
+
+            return mode;
+        }
+
         private static bool TryGetExternalImportPaths(out List<string> paths)
         {
             paths = new List<string>();
@@ -5235,52 +5412,57 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return string.Empty;
         }
 
-        private void EnsureImportDragGhost()
+        private void EnsureExternalDragGhost()
         {
-            if (_importDragGhost != null) return;
-            _importDragGhost = new VisualElement { pickingMode = PickingMode.Ignore };
-            _importDragGhost.AddToClassList("utkp-pb-drag-ghost");
-            _importDragGhostLabel = new Label();
-            _importDragGhostLabel.AddToClassList("utkp-pb-drag-ghost-label");
-            _importDragGhost.Add(_importDragGhostLabel);
-            _overlay.Add(_importDragGhost);
+            if (_externalDragGhost != null) return;
+            _externalDragGhost = new VisualElement { pickingMode = PickingMode.Ignore };
+            _externalDragGhost.AddToClassList("utkp-pb-drag-ghost");
+            _externalDragGhostLabel = new Label();
+            _externalDragGhostLabel.AddToClassList("utkp-pb-drag-ghost-label");
+            _externalDragGhost.Add(_externalDragGhostLabel);
+            _overlay.Add(_externalDragGhost);
+        }
+
+        private void ShowExternalDragGhost(Vector2 panelPosition, string text)
+        {
+            EnsureExternalDragGhost();
+            if (_externalDragGhost == null || _externalDragGhostLabel == null) return;
+            var overlayBounds = _overlay.worldBound;
+            _externalDragGhost.style.display = DisplayStyle.Flex;
+            _externalDragGhost.style.left = panelPosition.x - overlayBounds.x + 10f;
+            _externalDragGhost.style.top = panelPosition.y - overlayBounds.y + 8f;
+            _externalDragGhostLabel.text = text;
         }
 
         private void UpdateImportDragVisual(Vector2 panelPosition, List<string> sourcePaths, string targetFolder)
         {
             if (sourcePaths == null || sourcePaths.Count == 0 || string.IsNullOrEmpty(targetFolder))
             {
-                ClearImportDragVisual();
+                ClearExternalDragVisual();
                 return;
             }
 
-            EnsureImportDragGhost();
-            if (_importDragGhost == null || _importDragGhostLabel == null) return;
-            var overlayBounds = _overlay.worldBound;
-            _importDragGhost.style.display = DisplayStyle.Flex;
-            _importDragGhost.style.left = panelPosition.x - overlayBounds.x + 10f;
-            _importDragGhost.style.top = panelPosition.y - overlayBounds.y + 8f;
             var sourceName = sourcePaths.Count == 1
                 ? Path.GetFileName(sourcePaths[0].TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
                 : sourcePaths.Count + " items";
             if (string.IsNullOrEmpty(sourceName)) sourceName = sourcePaths.Count == 1 ? sourcePaths[0] : "items";
-            _importDragGhostLabel.text = "Import " + sourceName + " to " +
-                                         GetAssetDisplayName(targetFolder.TrimEnd('/'), true);
+            ShowExternalDragGhost(panelPosition, "Import " + sourceName + " to " +
+                                                 GetAssetDisplayName(targetFolder.TrimEnd('/'), true));
         }
 
-        private void ClearImportDragVisual()
+        private void ClearExternalDragVisual()
         {
             try
             {
-                _importDragGhost?.RemoveFromHierarchy();
+                _externalDragGhost?.RemoveFromHierarchy();
             }
             catch (Exception)
             {
                 // The overlay may already be detached.
             }
 
-            _importDragGhost = null;
-            _importDragGhostLabel = null;
+            _externalDragGhost = null;
+            _externalDragGhostLabel = null;
         }
 
         private void RegisterRootDragCallbacks()
@@ -5315,7 +5497,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            if (!TryGetExternalImportPaths(out var paths)) return;
+            if (!TryGetExternalImportPaths(out var paths))
+            {
+                if (!TryGetExternalObjectDrop(out var references)) return;
+                DragAndDrop.visualMode = ProcessExternalObjectDrop(position, references, false);
+                evt.StopPropagation();
+                return;
+            }
+
             var target = FindImportTarget(position);
             if (IsWritableImportFolder(target))
             {
@@ -5324,7 +5513,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             else
             {
-                ClearImportDragVisual();
+                ClearExternalDragVisual();
                 DragAndDrop.visualMode = DragAndDropVisualMode.None;
             }
 
@@ -5340,7 +5529,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             else
             {
-                ClearImportDragVisual();
+                ClearExternalDragVisual();
             }
         }
 
@@ -5359,11 +5548,18 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return;
             }
 
-            if (!TryGetExternalImportPaths(out var paths)) return;
+            if (!TryGetExternalImportPaths(out var paths))
+            {
+                if (!TryGetExternalObjectDrop(out var references)) return;
+                DragAndDrop.visualMode = ProcessExternalObjectDrop(position, references, false);
+                evt.StopPropagation();
+                return;
+            }
+
             var importTarget = FindImportTarget(position);
             var writable = IsWritableImportFolder(importTarget);
             if (writable) UpdateImportDragVisual(position, paths, importTarget);
-            else ClearImportDragVisual();
+            else ClearExternalDragVisual();
             DragAndDrop.visualMode = writable ? DragAndDropVisualMode.Copy : DragAndDropVisualMode.None;
             evt.StopPropagation();
         }
@@ -5388,14 +5584,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (!TryGetExternalImportPaths(out var paths))
             {
-                ClearImportDragVisual();
+                if (TryGetExternalObjectDrop(out var references))
+                {
+                    ProcessExternalObjectDrop(position, references, true);
+                    evt.StopPropagation();
+                    return;
+                }
+
+                ClearExternalDragVisual();
                 return;
             }
 
             var importTarget = FindImportTarget(position);
             var writable = IsWritableImportFolder(importTarget);
             if (writable) DragAndDrop.AcceptDrag();
-            ClearImportDragVisual();
+            ClearExternalDragVisual();
             if (writable) ImportExternalPaths(paths, importTarget);
             evt.StopPropagation();
         }
@@ -5405,7 +5608,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             if (!_nativeDragActive)
             {
-                ClearImportDragVisual();
+                ClearExternalDragVisual();
                 return;
             }
 
@@ -5463,7 +5666,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             _dragGhost = null;
             _dragGhostLabel = null;
-            ClearImportDragVisual();
+            ClearExternalDragVisual();
             try
             {
                 DragAndDrop.objectReferences = Array.Empty<Object>();
