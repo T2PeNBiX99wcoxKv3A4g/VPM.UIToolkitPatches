@@ -85,5 +85,173 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 return !ProjectBrowserRewriteView.EnsureAttached(__instance);
             }
         }
+
+        [UsedImplicitly]
+        private sealed class FrameObjectInRewrite : PatchMethod<FrameObjectInRewrite>
+        {
+            private const string ProjectBrowserTypeName = "UnityEditor.ProjectBrowser";
+
+            private static readonly MethodInfo? Target = FindTarget();
+
+            private static MethodInfo? FindTarget()
+            {
+                var type = ReflectionUtils.FindType(ProjectBrowserTypeName);
+                return type == null
+                    ? null
+                    : ReflectionUtils.FindMethod(type, "FrameObject", typeof(int), typeof(bool));
+            }
+
+            public override string QualifiedName =>
+                $"{ProjectBrowserRewritePatches.Instance.QualifiedName}.frame-object";
+
+            public override string DisplayName => "UI Toolkit Patches / Project Browser frame asset";
+
+            public override MethodInfo? TargetMethod => Target;
+
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.RewriteProjectBrowser && Target != null;
+
+            [UsedImplicitly]
+            private static bool Prefix(EditorWindow __instance, int instanceID, bool ping)
+            {
+                if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return true;
+                if (!ProjectBrowserRewriteView.TryGetAttachedView(__instance, out var view) || view == null)
+                    return true;
+                view.FrameAsset(instanceID, ping);
+                return false;
+            }
+        }
+
+        [UsedImplicitly]
+        private sealed class ShowFolderContentsInRewrite : PatchMethod<ShowFolderContentsInRewrite>
+        {
+            private const string ProjectBrowserTypeName = "UnityEditor.ProjectBrowser";
+
+            private static readonly MethodInfo? Target = FindTarget();
+
+            private static MethodInfo? FindTarget()
+            {
+                var type = ReflectionUtils.FindType(ProjectBrowserTypeName);
+                return type == null
+                    ? null
+                    : ReflectionUtils.FindMethod(type, "ShowFolderContents", typeof(int), typeof(bool));
+            }
+
+            public override string QualifiedName =>
+                $"{ProjectBrowserRewritePatches.Instance.QualifiedName}.show-folder-contents";
+
+            public override string DisplayName => "UI Toolkit Patches / Project Browser show folder";
+
+            public override MethodInfo? TargetMethod => Target;
+
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.RewriteProjectBrowser && Target != null;
+
+            [UsedImplicitly]
+            private static bool Prefix(EditorWindow __instance, int folderInstanceID, bool revealAndFrameInFolderTree)
+            {
+                if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return true;
+                if (!ProjectBrowserRewriteView.TryGetAttachedView(__instance, out var view) || view == null)
+                    return true;
+                if (folderInstanceID != 0) view.ShowFolderContents(folderInstanceID, revealAndFrameInFolderTree);
+                return false;
+            }
+        }
+
+        [UsedImplicitly]
+        private sealed class ShowObjectsInListInRewrite : PatchMethod<ShowObjectsInListInRewrite>
+        {
+            private const string ProjectBrowserTypeName = "UnityEditor.ProjectBrowser";
+
+            private static readonly MethodInfo? Target = FindTarget();
+
+            private static MethodInfo? FindTarget()
+            {
+                var type = ReflectionUtils.FindType(ProjectBrowserTypeName);
+                return type == null
+                    ? null
+                    : ReflectionUtils.FindMethod(type, "ShowObjectsInList", typeof(int[]));
+            }
+
+            public override string QualifiedName =>
+                $"{ProjectBrowserRewritePatches.Instance.QualifiedName}.show-objects-in-list";
+
+            public override string DisplayName => "UI Toolkit Patches / Project Browser show objects";
+
+            public override MethodInfo? TargetMethod => Target;
+
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.RewriteProjectBrowser && Target != null;
+
+            [UsedImplicitly]
+            private static bool Prefix(EditorWindow __instance, int[] instanceIDs)
+            {
+                if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return true;
+                if (!ProjectBrowserRewriteView.TryGetAttachedView(__instance, out var view) || view == null)
+                    return true;
+                view.ShowObjectsInList(instanceIDs);
+                return false;
+            }
+        }
+
+        [UsedImplicitly]
+        private sealed class SkipNativeOnSelectionChange : PatchMethod<SkipNativeOnSelectionChange>
+        {
+            private const string ProjectBrowserTypeName = "UnityEditor.ProjectBrowser";
+
+            private static readonly MethodInfo? Target = FindTarget();
+
+            private static MethodInfo? FindTarget()
+            {
+                var type = ReflectionUtils.FindType(ProjectBrowserTypeName);
+                return type == null ? null : ReflectionUtils.FindMethod(type, "OnSelectionChange");
+            }
+
+            public override string QualifiedName =>
+                $"{ProjectBrowserRewritePatches.Instance.QualifiedName}.skip-native-on-selection-change";
+
+            public override string DisplayName => "UI Toolkit Patches / Project Browser selection change";
+
+            public override MethodInfo? TargetMethod => Target;
+
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.RewriteProjectBrowser && Target != null;
+
+            [UsedImplicitly]
+            private static bool Prefix(EditorWindow __instance)
+            {
+                if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return true;
+                if (!ProjectBrowserRewriteView.TryGetAttachedView(__instance, out var view) || view == null)
+                    return true;
+                view.HandleEditorSelectionChanged();
+                return false;
+            }
+        }
+
+        [UsedImplicitly]
+        private sealed class FocusProjectWindowInRewrite : PatchMethod<FocusProjectWindowInRewrite>
+        {
+            private static readonly MethodInfo? Target =
+                ReflectionUtils.FindMethod(typeof(EditorUtility), "FocusProjectWindow");
+
+            public override string QualifiedName =>
+                $"{ProjectBrowserRewritePatches.Instance.QualifiedName}.focus-project-window";
+
+            public override string DisplayName => "UI Toolkit Patches / Project Browser focus";
+
+            public override MethodInfo? TargetMethod => Target;
+
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.RewriteProjectBrowser && Target != null;
+
+            [UsedImplicitly]
+            private static void Postfix()
+            {
+                if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return;
+                if (ProjectBrowserRewriteView.TryGetAnyAttachedView(EditorWindow.focusedWindow, out var view) &&
+                    view != null)
+                    view.FocusProjectWindow();
+            }
+        }
     }
 }
