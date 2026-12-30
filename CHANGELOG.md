@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.14.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.14.0..0.14.1) - 2026-12-30
+
+### 🐛 Bug Fixes
+
+- Prevent project browser folder navigation bounce - ([9ca0a47](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/9ca0a478b666bc54a7a29fd89cf7e8cbf435897e))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.14.1 - ([5ce9321](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/5ce9321541b73cc0db288e55b7ce5403038c492f))
+
+### Action
+
+- Update `CHANGELOG.md` - ([8fb5688](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8fb5688d1f359ae766ab89896dc2285bf6d09cda))
+
+
 ## [0.14.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.13.0..0.14.0) - 2026-12-30
 
 ### ⛰️  Features
