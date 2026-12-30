@@ -4588,7 +4588,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 return false;
             }
 
-            _internalSelectionIds.Clear();
             return true;
         }
 
