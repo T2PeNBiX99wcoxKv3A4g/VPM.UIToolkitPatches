@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.15.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.14.1..0.15.0) - 2026-12-30
+
+### ⛰️  Features
+
+- Support multi-selection in project browser - ([9a6fdd2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/9a6fdd2b666269f0337f61baf029f1feec5305f0))
+- Support external object drops in project browser - ([f5a72c6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f5a72c63f4eb0712c8303074db42698040bc7f8a))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.15.0 - ([5774408](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/5774408a33471fd07402fa050ed1607531c7636b))
+
+### Action
+
+- Update `CHANGELOG.md` - ([a5a0b4a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a5a0b4ab79eb04ee6e6a7cee0d43d9a8f0519a8a))
+
+
 ## [0.14.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.14.0..0.14.1) - 2026-12-30
 
 ### 🐛 Bug Fixes
