@@ -22,6 +22,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private const float BorderWidth = 1f;
         private const float MinWidth = 140f;
         private const float MaxWidth = 640f;
+        private const float VerticalScrollerWidth = 14f;
         private const int CloseAnimationMs = 130;
 
         internal sealed class Entry
@@ -51,6 +52,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private readonly CancellationTokenSource _lifetimeCts = new();
         private VisualElement? _root;
         private VisualElement? _panel;
+        private ScrollView? _scrollView;
         private int _depth;
         private int _activeRowIndex = -1;
         private bool _shown;
@@ -84,7 +86,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CloseAllImmediate();
             CancelFocusCheck();
 
-            var window = CreateWindow(entries, 0);
+            var window = CreateWindow(entries, 0, GetMaxMenuHeight(screenRect));
             OpenWindows.Add(window);
             _rootWindow = window;
             if (!TryShowWindow(window, screenRect))
@@ -101,15 +103,44 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return true;
         }
 
-        private static ContextMenuWindow CreateWindow(List<Entry> entries, int depth)
+        private void FitPanelToWindow()
+        {
+            if (_panel == null) return;
+            var actual = position;
+            if (actual.height > 1f && actual.height + 0.5f < _windowSize.y)
+            {
+                _windowSize = new Vector2(_windowSize.x, actual.height);
+                _panel.style.height = actual.height;
+            }
+
+            if (actual.width > 1f && actual.width + 0.5f < _windowSize.x)
+            {
+                _windowSize = new Vector2(actual.width, _windowSize.y);
+                _panel.style.width = actual.width;
+            }
+        }
+
+        private static ContextMenuWindow CreateWindow(List<Entry> entries, int depth, float maxHeight)
         {
             var window = CreateInstance<ContextMenuWindow>();
             window.titleContent = GUIContent.none;
             window.hideFlags = HideFlags.DontSave;
             window.wantsMouseMove = true;
             window._depth = depth;
-            window.Build(entries);
+            window.Build(entries, maxHeight);
             return window;
+        }
+
+        private static float GetMaxMenuHeight(Rect screenRect)
+        {
+            var screenHeight = Screen.currentResolution.height > 0 ? Screen.currentResolution.height : 1080f;
+            var maxHeight = Mathf.Max(ItemHeight + WindowPadding * 2f + BorderWidth * 2f, screenHeight - 32f);
+            if (screenRect.y <= 0f) return maxHeight;
+            var above = screenRect.y - 16f;
+            var below = screenHeight - screenRect.y - 16f;
+            var available = Mathf.Max(above, below);
+            var minimum = ItemHeight * 3f + WindowPadding * 2f + BorderWidth * 2f;
+            return available >= minimum ? Mathf.Min(maxHeight, available) : maxHeight;
         }
 
         private static bool TryShowWindow(ContextMenuWindow window, Rect screenRect)
@@ -271,6 +302,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
+        private static bool HasWindowsDeeperThan(int depth)
+        {
+            foreach (var window in OpenWindows)
+            {
+                if (window != null && window._depth > depth) return true;
+            }
+
+            return false;
+        }
+
         private static void CloseWindowsDeeperThan(int depth, bool focusParent)
         {
             var toClose = new List<ContextMenuWindow>();
@@ -284,7 +325,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             foreach (var window in toClose) window.CloseWindowOnly();
             if (focusParent && parent != null && parent._shown && !parent._closing && !parent._dismissing)
+            {
                 parent.Focus();
+                parent._root?.Focus();
+            }
         }
 
         private static StyleSheet? StyleSheet
@@ -298,7 +342,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
         }
 
-        private void Build(List<Entry> entries)
+        private void Build(List<Entry> entries, float maxHeight)
         {
             var root = rootVisualElement;
             _root = root;
@@ -322,6 +366,28 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             panel.style.flexShrink = 0f;
             root.Add(panel);
 
+            var scrollView = new ScrollView(ScrollViewMode.Vertical)
+            {
+                name = "utkp-context-menu-scroll",
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                verticalScrollerVisibility = ScrollerVisibility.Auto
+            };
+            scrollView.AddToClassList("utkp-context-menu-scroll");
+            scrollView.style.flexGrow = 1f;
+            scrollView.style.flexShrink = 1f;
+            scrollView.style.marginLeft = 0f;
+            scrollView.style.marginRight = 0f;
+            scrollView.style.marginTop = 0f;
+            scrollView.style.marginBottom = 0f;
+            scrollView.style.paddingLeft = 0f;
+            scrollView.style.paddingRight = 0f;
+            scrollView.style.paddingTop = 0f;
+            scrollView.style.paddingBottom = 0f;
+            _scrollView = scrollView;
+            panel.Add(scrollView);
+            var content = scrollView.contentContainer;
+            content.style.flexDirection = FlexDirection.Column;
+
             var width = MinWidth;
             var height = 0f;
             foreach (var entry in entries)
@@ -336,7 +402,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     separator.style.marginBottom = 3f;
                     separator.style.backgroundColor = new Color(1f, 1f, 1f, EditorGUIUtility.isProSkin ? 0.18f : 0.14f);
                     separator.pickingMode = PickingMode.Ignore;
-                    panel.Add(separator);
+                    content.Add(separator);
                     height += SeparatorHeight;
                     continue;
                 }
@@ -367,6 +433,9 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var label = new Label(entry.Label);
                 label.AddToClassList("uitk-patches-prefab-menu-window__label");
                 label.style.flexGrow = 1f;
+                label.style.flexShrink = 1f;
+                label.style.overflow = Overflow.Hidden;
+                label.style.textOverflow = TextOverflow.Ellipsis;
                 label.pickingMode = PickingMode.Ignore;
                 row.Add(label);
 
@@ -375,6 +444,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                     var shortcut = new Label(entry.Shortcut);
                     shortcut.AddToClassList("uitk-patches-prefab-menu-window__label");
                     shortcut.style.marginLeft = 18f;
+                    shortcut.style.flexShrink = 0f;
                     shortcut.style.unityTextAlign = TextAnchor.MiddleRight;
                     shortcut.style.opacity = 0.75f;
                     shortcut.pickingMode = PickingMode.Ignore;
@@ -395,7 +465,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 var rowIndex = _items.Count;
                 _items.Add(entry);
                 _rows.Add(row);
-                panel.Add(row);
+                content.Add(row);
 
                 if (entry.Enabled)
                 {
@@ -435,7 +505,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             var panelWidth = Mathf.Min(Mathf.Ceil(width), MaxWidth) + WindowPadding * 2f + BorderWidth * 2f;
-            var panelHeight = Mathf.Ceil(height) + WindowPadding * 2f + BorderWidth * 2f;
+            var contentHeight = Mathf.Ceil(height) + WindowPadding * 2f + BorderWidth * 2f;
+            var scrollable = contentHeight > maxHeight + 0.5f;
+            if (scrollable) panelWidth += VerticalScrollerWidth;
+            scrollView.verticalScrollerVisibility = scrollable ? ScrollerVisibility.Auto : ScrollerVisibility.Hidden;
+            var panelHeight = scrollable ? maxHeight : contentHeight;
             panel.style.width = panelWidth;
             panel.style.height = panelHeight;
             _windowSize = new Vector2(panelWidth, panelHeight);
@@ -500,7 +574,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CloseWindowsDeeperThan(_depth, false);
             SetActiveRow(entryIndex);
 
-            var child = CreateWindow(entry.Children, _depth + 1);
+            var child = CreateWindow(entry.Children, _depth + 1, GetMaxMenuHeight(new Rect(0f, 0f, 0f, 0f)));
             var parentRect = position;
             var rowRect = _rows[entryIndex].worldBound;
             var screen = Screen.currentResolution;
@@ -547,6 +621,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
 
             if (_closing || _dismissing || _root == null || _panel == null) return;
+            FitPanelToWindow();
             _panel.RemoveFromClassList("uitk-patches-prefab-menu-window--entering");
             _panel.RemoveFromClassList("utkp-context-menu-panel--entering");
             if (_root.panel == null || !ReferenceEquals(EditorWindow.focusedWindow, this)) return;
@@ -559,7 +634,88 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 evt.StopPropagation();
                 if (!_closing && !_dismissing) CloseAllAnimated();
+                return;
             }
+
+            if (_closing || _dismissing || _items.Count == 0) return;
+            switch (evt.keyCode)
+            {
+                case KeyCode.DownArrow:
+                    MoveActiveRow(1);
+                    break;
+                case KeyCode.UpArrow:
+                    MoveActiveRow(-1);
+                    break;
+                case KeyCode.RightArrow:
+                    if (_activeRowIndex < 0 || _activeRowIndex >= _items.Count) return;
+                    if (_items[_activeRowIndex].Children is { Count: > 0 })
+                        OpenSubmenu(_activeRowIndex);
+                    else
+                        return;
+                    break;
+                case KeyCode.LeftArrow:
+                    if (_activeRowIndex >= 0 && _activeRowIndex < _items.Count &&
+                        _items[_activeRowIndex].Children is { Count: > 0 } && HasWindowsDeeperThan(_depth))
+                    {
+                        CloseWindowsDeeperThan(_depth, true);
+                    }
+                    else if (_depth > 0)
+                    {
+                        CloseWindowsDeeperThan(_depth - 1, true);
+                    }
+                    else
+                    {
+                        return;
+                    }
+                    break;
+                case KeyCode.Return:
+                case KeyCode.KeypadEnter:
+                    if (_activeRowIndex < 0 || _activeRowIndex >= _items.Count) return;
+                    OnRowClick(_activeRowIndex);
+                    break;
+                default:
+                    return;
+            }
+
+            evt.StopPropagation();
+            evt.PreventDefault();
+        }
+
+        private void MoveActiveRow(int direction)
+        {
+            if (_items.Count == 0) return;
+            var index = _activeRowIndex;
+            if (index < 0) index = direction > 0 ? -1 : _items.Count;
+            while (true)
+            {
+                index += direction;
+                if (index < 0 || index >= _items.Count) return;
+                var entry = _items[index];
+                if (entry.Separator || !entry.Enabled) continue;
+                CloseWindowsDeeperThan(_depth, false);
+                SetActiveRow(index);
+                EnsureRowVisible(_rows[index]);
+                return;
+            }
+        }
+
+        private void EnsureRowVisible(VisualElement row)
+        {
+            if (_scrollView == null || row.panel == null) return;
+            _scrollView.schedule.Execute(() =>
+            {
+                if (_scrollView == null || row.panel == null) return;
+                var view = _scrollView.worldBound;
+                var bounds = row.worldBound;
+                var delta = 0f;
+                if (bounds.yMin < view.yMin) delta = bounds.yMin - view.yMin;
+                else if (bounds.yMax > view.yMax) delta = bounds.yMax - view.yMax;
+                if (Mathf.Abs(delta) < 0.5f) return;
+
+                var offset = _scrollView.scrollOffset;
+                var maxOffset = Mathf.Max(0f, _scrollView.contentContainer.layout.height - _scrollView.layout.height);
+                _scrollView.scrollOffset = new Vector2(offset.x, Mathf.Clamp(offset.y + delta, 0f, maxOffset));
+            });
         }
 
         private void OnLostFocus()
@@ -604,18 +760,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
 
                 if (!access.Field("content").TryGet<GUIContent>(out var content) || content == null) continue;
-                var text = content.text ?? string.Empty;
+                var rawText = content.text ?? string.Empty;
+                var tabIndex = rawText.IndexOf('\t');
+                var text = tabIndex >= 0 ? rawText.Substring(0, tabIndex) : rawText;
+                var textShortcut = tabIndex >= 0 ? rawText.Substring(tabIndex + 1).Trim() : null;
                 if (string.IsNullOrEmpty(text)) continue;
 
                 Action? action = null;
+                string? methodName = null;
                 if (access.Field("func").TryGet<GenericMenu.MenuFunction>(out var function) && function != null)
                 {
+                    methodName = function.Method?.Name;
                     var captured = function;
                     action = () => captured();
                 }
                 else if (access.Field("func2").TryGet<GenericMenu.MenuFunction2>(out var function2) &&
                          function2 != null)
                 {
+                    methodName = function2.Method?.Name;
                     access.Field("userData").TryGet<object>(out var userData);
                     var captured = function2;
                     var data = userData;
@@ -624,8 +786,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                 access.Field("on").TryGet<bool>(out var isChecked);
                 var enabled = action != null;
+                var shortcut = string.IsNullOrEmpty(textShortcut)
+                    ? GetShortcutForItem(text, methodName)
+                    : textShortcut;
                 AddPath(root, text, new Entry
                 {
+                    Shortcut = shortcut,
                     Enabled = enabled,
                     Checked = isChecked,
                     Icon = content.image,
@@ -767,7 +933,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 container.Add(new Entry
                 {
                     Label = label,
-                    Shortcut = GetShortcutText(path),
+                    Shortcut = GetShortcutText(path) ?? GetShortcutForLabel(label),
                     Enabled = enabled,
                     Checked = isChecked,
                     Priority = priority,
@@ -783,18 +949,67 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
         private static string? GetShortcutText(string fullMenuPath)
         {
-            try
+            if (string.IsNullOrEmpty(fullMenuPath)) return null;
+            foreach (var id in new[] { "Main Menu/" + fullMenuPath, fullMenuPath })
             {
-                var binding = ShortcutManager.instance.GetShortcutBinding("Main Menu/" + fullMenuPath);
-                var text = binding.ToString();
-                if (!string.IsNullOrEmpty(text)) return text;
-            }
-            catch (Exception)
-            {
-                // Some menu entries are not registered as shortcuts.
+                try
+                {
+                    var binding = ShortcutManager.instance.GetShortcutBinding(id);
+                    var text = binding.ToString();
+                    if (!string.IsNullOrEmpty(text)) return text;
+                }
+                catch (Exception)
+                {
+                    // Some menu entries are not registered as shortcuts.
+                }
             }
 
             return null;
+        }
+
+        private static readonly Dictionary<string, string> KnownShortcutMenuPaths = new(StringComparer.Ordinal)
+        {
+            ["Cut"] = "Edit/Cut",
+            ["Copy"] = "Edit/Copy",
+            ["Paste"] = "Edit/Paste",
+            ["Paste As Child"] = "Edit/Paste As Child",
+            ["Duplicate"] = "Edit/Duplicate",
+            ["Select Children"] = "Edit/Select Children",
+            ["Select All"] = "Edit/Select All",
+            ["Deselect All"] = "Edit/Deselect All",
+            ["Invert Selection"] = "Edit/Invert Selection",
+            ["Select Prefab Root"] = "Edit/Select Prefab Root",
+            ["Frame Selected"] = "Edit/Frame Selected",
+            ["Lock View to Selected"] = "Edit/Lock View to Selected",
+            ["Find"] = "Edit/Find",
+            ["Undo"] = "Edit/Undo",
+            ["Redo"] = "Edit/Redo",
+            ["Create Empty"] = "GameObject/Create Empty"
+        };
+
+        private static string? GetShortcutForLabel(string label)
+        {
+            if (string.IsNullOrEmpty(label)) return null;
+            if (label == "Rename") return "F2";
+            if (label == "Delete") return "Delete";
+            return KnownShortcutMenuPaths.TryGetValue(label, out var path) ? GetShortcutText(path) : null;
+        }
+
+        private static string? GetShortcutForItem(string label, string? methodName)
+        {
+            if (!string.IsNullOrEmpty(methodName))
+            {
+                if (methodName == "CutGO") return GetShortcutText("Edit/Cut");
+                if (methodName == "CopyGO") return GetShortcutText("Edit/Copy");
+                if (methodName == "PasteGOAsChild") return GetShortcutText("Edit/Paste As Child");
+                if (methodName == "PasteGO") return GetShortcutText("Edit/Paste");
+                if (methodName == "DuplicateGO") return GetShortcutText("Edit/Duplicate");
+                if (methodName == "DeleteGO") return "Delete";
+                if (methodName == "RenameGO") return "F2";
+                if (methodName == "SelectChildren") return GetShortcutText("Edit/Select Children");
+            }
+
+            return GetShortcutForLabel(label);
         }
 
         private static List<Entry> EnsureContainer(Dictionary<string, List<Entry>> containers, string path,
@@ -938,6 +1153,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
                 if (isLast)
                 {
+                    entry.Shortcut = leaf.Shortcut;
                     entry.Enabled = leaf.Enabled;
                     entry.Checked = leaf.Checked;
                     entry.Icon = leaf.Icon;

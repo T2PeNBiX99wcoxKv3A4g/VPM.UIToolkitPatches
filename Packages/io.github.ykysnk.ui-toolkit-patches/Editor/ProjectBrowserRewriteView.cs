@@ -160,6 +160,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private string _unitypackageTarget = string.Empty;
         private string _polledUnitypackageTarget = string.Empty;
         private bool _treeLineRefreshQueued;
+        private readonly HashSet<int> _collapsingFolderIds = new();
+        private readonly HashSet<int> _collapsingAssetTreeIds = new();
         private bool _lastWindowFocused = true;
 
         private string _currentFolder;
@@ -639,8 +641,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _assetTreeHost.RegisterCallback<ContextClickEvent>(OnAssetTreeContextClick, TrickleDown.TrickleDown);
             _assetTreeHost.RegisterCallback<PointerDownEvent>(OnAssetAreaPointerDown, TrickleDown.TrickleDown);
             _folderTree.RegisterCallback<ContextClickEvent>(OnFolderTreeContextClick, TrickleDown.TrickleDown);
+            treeHost.RegisterCallback<PointerDownEvent>(OnFolderTreeFoldPointerDown, TrickleDown.TrickleDown);
+            treeHost.RegisterCallback<MouseDownEvent>(OnFolderTreeFoldMouseDown, TrickleDown.TrickleDown);
             _folderTree.RegisterCallback<PointerUpEvent>(_ => ScheduleTreeLineRefresh());
             _folderTree.RegisterCallback<KeyDownEvent>(_ => ScheduleTreeLineRefresh());
+            _assetTreeHost.RegisterCallback<PointerDownEvent>(OnAssetTreeFoldPointerDown, TrickleDown.TrickleDown);
+            _assetTreeHost.RegisterCallback<MouseDownEvent>(OnAssetTreeFoldMouseDown, TrickleDown.TrickleDown);
             _assetTree.RegisterCallback<PointerUpEvent>(_ => ScheduleTreeLineRefresh());
             _assetTree.RegisterCallback<KeyDownEvent>(_ => ScheduleTreeLineRefresh());
             _assetScroll = root.Q<ScrollView>("assetScroll")!;
@@ -1949,6 +1955,347 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             }
             ApplyRowDecorations(element, decorationPath, isFolder, guid, false);
             ConfigureFolderTreeLine(element, node);
+        }
+
+        private void OnFolderTreeFoldPointerDown(PointerDownEvent evt)
+        {
+            if (_disposed || evt.button != 0) return;
+            if (!TryGetTreeFoldTarget(evt, out var item, out var row)) return;
+            if (row.userData is not FolderNode node || node.TreeId <= 0) return;
+            var id = node.TreeId;
+            if (_collapsingFolderIds.Contains(id))
+            {
+                StopFoldEvent(evt);
+                return;
+            }
+
+            StopFoldEvent(evt);
+            if (_folderTree.IsExpanded(id))
+            {
+                var items = GetSubtreeItemElements(_treeItemRows, item);
+                CollapseFolderFoldAsync(id, items, (evt.modifiers & EventModifiers.Alt) != 0).Forget();
+            }
+            else
+            {
+                ExpandFolderFoldAsync(id, (evt.modifiers & EventModifiers.Alt) != 0).Forget();
+            }
+        }
+
+        private void OnFolderTreeFoldMouseDown(MouseDownEvent evt)
+        {
+            if (_disposed || evt.button != 0) return;
+            if (!TryGetTreeFoldTarget(evt, out _, out var row)) return;
+            if (row.userData is not FolderNode node || node.TreeId <= 0) return;
+            StopFoldEvent(evt);
+        }
+
+        private void OnAssetTreeFoldPointerDown(PointerDownEvent evt)
+        {
+            if (_disposed || evt.button != 0) return;
+            if (!TryGetTreeFoldTarget(evt, out var item, out var row)) return;
+            if (row.userData is not AssetTreeEntry entry || entry.TreeId <= 0) return;
+            var id = entry.TreeId;
+            if (_collapsingAssetTreeIds.Contains(id))
+            {
+                StopFoldEvent(evt);
+                return;
+            }
+
+            StopFoldEvent(evt);
+            if (_assetTree.IsExpanded(id))
+            {
+                var items = GetSubtreeItemElements(_assetTreeVisibleEntries.Keys, item);
+                CollapseAssetTreeFoldAsync(id, items, (evt.modifiers & EventModifiers.Alt) != 0).Forget();
+            }
+            else
+            {
+                ExpandAssetTreeFoldAsync(id, (evt.modifiers & EventModifiers.Alt) != 0).Forget();
+            }
+        }
+
+        private void OnAssetTreeFoldMouseDown(MouseDownEvent evt)
+        {
+            if (_disposed || evt.button != 0) return;
+            if (!TryGetTreeFoldTarget(evt, out _, out var row)) return;
+            if (row.userData is not AssetTreeEntry entry || entry.TreeId <= 0) return;
+            StopFoldEvent(evt);
+        }
+
+        private static bool TryGetTreeFoldTarget(EventBase evt, out VisualElement item, out VisualElement row)
+        {
+            item = null!;
+            row = null!;
+            var current = evt.target as VisualElement;
+            while (current != null)
+            {
+                if (current is Toggle && current.ClassListContains("unity-tree-view__item-toggle"))
+                {
+                    var parent = current.parent;
+                    if (parent == null) return false;
+                    var foundRow = parent.Q<VisualElement>(className: "utkp-pb-tree-row") ??
+                                   parent.Q<VisualElement>(className: "utkp-pb-asset-tree-row");
+                    if (foundRow == null) return false;
+                    item = parent;
+                    row = foundRow;
+                    return true;
+                }
+
+                if (current.ClassListContains("unity-tree-view__item")) break;
+                current = current.parent;
+            }
+
+            return false;
+        }
+
+        private static void StopFoldEvent(EventBase evt)
+        {
+            evt.StopImmediatePropagation();
+        }
+
+        private static float GetTreeItemIndentWidth(VisualElement item)
+        {
+            foreach (var child in item.Children())
+            {
+                if (!child.ClassListContains("unity-tree-view__item-indent")) continue;
+                var width = child.layout.width;
+                if (float.IsNaN(width) || width <= 0f) width = child.worldBound.width;
+                if (float.IsNaN(width) || width <= 0f) return 0f;
+                return width;
+            }
+
+            return 0f;
+        }
+
+        private static List<VisualElement> GetSubtreeItemElements(IEnumerable<VisualElement> rows,
+            VisualElement parentItem)
+        {
+            var candidates = new List<VisualElement>();
+            var parentIndent = GetTreeItemIndentWidth(parentItem);
+            var parentY = parentItem.worldBound.yMin;
+            if (float.IsNaN(parentY)) return candidates;
+            foreach (var row in rows)
+            {
+                if (row == null || row.panel == null) continue;
+                var item = FindTreeItemContainer(row);
+                if (item == null || ReferenceEquals(item, parentItem) || item.panel == null) continue;
+                var bounds = item.worldBound;
+                if (float.IsNaN(bounds.yMin) || bounds.yMin <= parentY + 0.5f) continue;
+                candidates.Add(item);
+            }
+
+            candidates.Sort((left, right) => left.worldBound.yMin.CompareTo(right.worldBound.yMin));
+            var result = new List<VisualElement>();
+            foreach (var item in candidates)
+            {
+                if (GetTreeItemIndentWidth(item) <= parentIndent + 0.5f) break;
+                result.Add(item);
+            }
+
+            return result;
+        }
+
+        private VisualElement? FindFolderTreeItem(int id)
+        {
+            foreach (var row in _treeItemRows)
+            {
+                if (row == null || row.userData is not FolderNode node || node.TreeId != id) continue;
+                return FindTreeItemContainer(row);
+            }
+
+            return null;
+        }
+
+        private VisualElement? FindAssetTreeItem(int id)
+        {
+            foreach (var pair in _assetTreeVisibleEntries)
+            {
+                if (pair.Value == null || pair.Value.TreeId != id) continue;
+                return FindTreeItemContainer(pair.Key);
+            }
+
+            return null;
+        }
+
+        private List<VisualElement> CollectFolderSubtreeItems(int id)
+        {
+            var parentItem = FindFolderTreeItem(id);
+            return parentItem != null
+                ? GetSubtreeItemElements(_treeItemRows, parentItem)
+                : new List<VisualElement>();
+        }
+
+        private List<VisualElement> CollectAssetTreeSubtreeItems(int id)
+        {
+            var parentItem = FindAssetTreeItem(id);
+            return parentItem != null
+                ? GetSubtreeItemElements(_assetTreeVisibleEntries.Keys, parentItem)
+                : new List<VisualElement>();
+        }
+
+        private async UniTaskVoid ExpandFolderFoldAsync(int id, bool expandAllChildren)
+        {
+            if (_disposed) return;
+            _folderTree.ExpandItem(id, expandAllChildren);
+            var items = CollectFolderSubtreeItems(id);
+            if (items.Count > 0)
+            {
+                foreach (var item in items) item.AddToClassList("utkp-pb-fold-item--entering");
+                try
+                {
+                    await UniTask.Delay(16, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                try
+                {
+                    await UniTask.Delay(16, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (_disposed || !_folderTree.IsExpanded(id)) return;
+                items = CollectFolderSubtreeItems(id);
+                if (items.Count == 0) return;
+                foreach (var item in items) item.AddToClassList("utkp-pb-fold-item--entering");
+                try
+                {
+                    await UniTask.Delay(16, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+
+            if (_disposed || !_folderTree.IsExpanded(id)) return;
+            foreach (var item in items) item.RemoveFromClassList("utkp-pb-fold-item--entering");
+            ScheduleTreeLineRefresh();
+        }
+
+        private async UniTaskVoid ExpandAssetTreeFoldAsync(int id, bool expandAllChildren)
+        {
+            if (_disposed) return;
+            _assetTree.ExpandItem(id, expandAllChildren);
+            var items = CollectAssetTreeSubtreeItems(id);
+            if (items.Count > 0)
+            {
+                foreach (var item in items) item.AddToClassList("utkp-pb-fold-item--entering");
+                try
+                {
+                    await UniTask.Delay(16, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                try
+                {
+                    await UniTask.Delay(16, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (_disposed || !_assetTree.IsExpanded(id)) return;
+                items = CollectAssetTreeSubtreeItems(id);
+                if (items.Count == 0) return;
+                foreach (var item in items) item.AddToClassList("utkp-pb-fold-item--entering");
+                try
+                {
+                    await UniTask.Delay(16, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+
+            if (_disposed || !_assetTree.IsExpanded(id)) return;
+            foreach (var item in items) item.RemoveFromClassList("utkp-pb-fold-item--entering");
+            ScheduleTreeLineRefresh();
+        }
+
+        private async UniTaskVoid CollapseFolderFoldAsync(int id, List<VisualElement> items, bool collapseChildren)
+        {
+            if (!_collapsingFolderIds.Add(id)) return;
+            try
+            {
+                foreach (var item in items)
+                {
+                    item.RemoveFromClassList("utkp-pb-fold-item--entering");
+                    item.AddToClassList("utkp-pb-fold-item--leaving");
+                }
+
+                try
+                {
+                    await UniTask.Delay(120, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (_disposed) return;
+                if (_folderTree.IsExpanded(id)) _folderTree.CollapseItem(id, collapseChildren);
+                ScheduleTreeLineRefresh();
+            }
+            finally
+            {
+                foreach (var item in items)
+                {
+                    item.RemoveFromClassList("utkp-pb-fold-item--entering");
+                    item.RemoveFromClassList("utkp-pb-fold-item--leaving");
+                }
+
+                _collapsingFolderIds.Remove(id);
+            }
+        }
+
+        private async UniTaskVoid CollapseAssetTreeFoldAsync(int id, List<VisualElement> items, bool collapseChildren)
+        {
+            if (!_collapsingAssetTreeIds.Add(id)) return;
+            try
+            {
+                foreach (var item in items)
+                {
+                    item.RemoveFromClassList("utkp-pb-fold-item--entering");
+                    item.AddToClassList("utkp-pb-fold-item--leaving");
+                }
+
+                try
+                {
+                    await UniTask.Delay(120, DelayType.Realtime, cancellationToken: _lifetimeCts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (_disposed) return;
+                if (_assetTree.IsExpanded(id)) _assetTree.CollapseItem(id, collapseChildren);
+                ScheduleTreeLineRefresh();
+            }
+            finally
+            {
+                foreach (var item in items)
+                {
+                    item.RemoveFromClassList("utkp-pb-fold-item--entering");
+                    item.RemoveFromClassList("utkp-pb-fold-item--leaving");
+                }
+
+                _collapsingAssetTreeIds.Remove(id);
+            }
         }
 
         private void OnTreeSelectedIndicesChanged(IEnumerable<int> indices)
