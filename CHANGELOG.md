@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.14.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.13.0..0.14.0) - 2026-12-30
+
+### ⛰️  Features
+
+- Add project browser transition animations - ([e0a93b4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/e0a93b4ce39ee558d5938e4160f89abfb74a0e36))
+
+### 🐛 Bug Fixes
+
+- Support external asset reveal in project browser - ([3814543](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/381454371db7e36b0e2c91d8fd306f8c33761364))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.14.0 - ([927a2bc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/927a2bc4bdd870f448c014488feba4a4afa2a1d5))
+
+### Action
+
+- Update `CHANGELOG.md` - ([0171550](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/0171550bd5f894703b7d93266dad49d5b20fcbd6))
+
+
 ## [0.13.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.12.1..0.13.0) - 2026-12-30
 
 ### ⛰️  Features
