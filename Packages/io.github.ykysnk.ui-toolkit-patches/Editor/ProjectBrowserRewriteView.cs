@@ -59,6 +59,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private static Texture2D? _favoriteIconOutline;
         private static readonly MethodInfo? ProjectBrowserDropMethod =
             typeof(DragAndDrop).GetMethod("DropOnProjectBrowserWindow", BindingFlags.Static | BindingFlags.NonPublic);
+        private static readonly Dictionary<int, ViewState> WindowStates = new();
 
         private static readonly (string Label, string[] Types)[] PopupTypeItems =
         {
@@ -452,6 +453,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             public string[] paths = Array.Empty<string>();
         }
 
+        private sealed class ViewState
+        {
+            public string CurrentFolder = "Assets";
+            public string SelectedPath = string.Empty;
+            public int SelectedInstanceId;
+            public string SelectionAnchorPath = string.Empty;
+            public int SelectionAnchorInstanceId;
+            public string SelectedTreeFolder = string.Empty;
+            public bool TreePaneActive;
+            public string ActiveTagId = string.Empty;
+            public string SearchText = string.Empty;
+            public string TypeFilter = string.Empty;
+            public string LabelFilter = string.Empty;
+            public string LogFilter = string.Empty;
+            public SearchScope SearchScope = SearchScope.All;
+            public readonly List<string> FolderHistory = new();
+            public int FolderHistoryIndex = -1;
+        }
+
         private ProjectBrowserRewriteView(EditorWindow window)
         {
             _window = window;
@@ -470,9 +490,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 SearchIconSizePrefsPrefix + ProjectRoot.GetHashCode(), DefaultSearchIconSize), 16f, 64f);
             _treeWidth = Mathf.Clamp(EditorPrefs.GetFloat(
                 TreeWidthPrefsPrefix + ProjectRoot.GetHashCode(), DefaultTreeWidth), 140f, 600f);
-            _currentFolder = ResolveInitialFolder();
-            _folderHistory.Add(_currentFolder);
-            _folderHistoryIndex = 0;
+            RestoreViewState();
             LoadSavedSearches();
             LoadFavoritePaths();
             ReloadDecorationData();
@@ -540,6 +558,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             searchIcon.image = EditorGUIUtility.IconContent("Search Icon").image;
             searchIcon.scaleMode = ScaleMode.ScaleToFit;
             _searchField = root.Q<TextField>("searchField")!;
+            _searchField.SetValueWithoutNotify(_searchText);
             _searchField.tooltip = "Search the project (or filter the current folder when empty)";
             _searchField.RegisterValueChangedCallback(evt =>
             {
@@ -1309,6 +1328,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             CaptureTreeExpansion();
             CaptureAssetTreeExpansion();
             CancelInlineRename();
+            SaveViewState();
             _pendingContextMenu = null;
             _disposed = true;
             CancelLifetime();
@@ -1330,6 +1350,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (_disposed) return;
             CaptureTreeExpansion();
             CaptureAssetTreeExpansion();
+            SaveViewState();
             _pendingContextMenu = null;
             _disposed = true;
             CancelLifetime();
@@ -1377,6 +1398,92 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (string.IsNullOrEmpty(path) || !Directory.Exists(ToAbsolutePath(path!))) path = "Assets";
             return path!.Replace('\\', '/').TrimEnd('/');
+        }
+
+        private void SaveViewState()
+        {
+            try
+            {
+                var state = new ViewState
+                {
+                    CurrentFolder = _currentFolder,
+                    SelectedPath = _selectedPath,
+                    SelectedInstanceId = _selectedInstanceId,
+                    SelectionAnchorPath = _selectionAnchorPath,
+                    SelectionAnchorInstanceId = _selectionAnchorInstanceId,
+                    SelectedTreeFolder = _selectedTreeFolder,
+                    TreePaneActive = _treePaneActive,
+                    ActiveTagId = _activeTagId,
+                    SearchText = _searchText,
+                    TypeFilter = _typeFilter,
+                    LabelFilter = _labelFilter,
+                    LogFilter = _logFilter,
+                    SearchScope = _searchScope,
+                    FolderHistoryIndex = _folderHistoryIndex
+                };
+                state.FolderHistory.AddRange(_folderHistory);
+                WindowStates[_window.GetInstanceID()] = state;
+            }
+            catch (Exception)
+            {
+                // View state persistence is best-effort.
+            }
+        }
+
+        private void RestoreViewState()
+        {
+            if (!WindowStates.TryGetValue(_window.GetInstanceID(), out var state) || state == null)
+            {
+                _currentFolder = ResolveInitialFolder();
+                _folderHistory.Add(_currentFolder);
+                _folderHistoryIndex = 0;
+                return;
+            }
+
+            var folder = state.CurrentFolder;
+            if (string.IsNullOrEmpty(folder) || !FolderExists(folder) ||
+                (_skipHiddenPackages && IsHiddenPackagePath(folder)))
+                folder = ResolveInitialFolder();
+            _currentFolder = folder;
+            _selectedPath = state.SelectedPath ?? string.Empty;
+            _selectedInstanceId = state.SelectedInstanceId;
+            _selectionAnchorPath = state.SelectionAnchorPath ?? string.Empty;
+            _selectionAnchorInstanceId = state.SelectionAnchorInstanceId;
+            _selectedTreeFolder = state.SelectedTreeFolder ?? string.Empty;
+            _treePaneActive = state.TreePaneActive;
+            _activeTagId = state.ActiveTagId ?? string.Empty;
+            _searchText = state.SearchText ?? string.Empty;
+            _typeFilter = state.TypeFilter ?? string.Empty;
+            _labelFilter = state.LabelFilter ?? string.Empty;
+            _logFilter = state.LogFilter ?? string.Empty;
+            _searchScope = state.SearchScope;
+            if (!string.IsNullOrEmpty(_selectedPath) && !AssetDatabase.IsValidFolder(_selectedPath) &&
+                !File.Exists(ToAbsolutePath(_selectedPath)))
+            {
+                _selectedPath = string.Empty;
+                _selectedInstanceId = 0;
+                _selectionAnchorPath = string.Empty;
+                _selectionAnchorInstanceId = 0;
+            }
+
+            if (_treePaneActive && (string.IsNullOrEmpty(_selectedTreeFolder) || !FolderExists(_selectedTreeFolder)))
+            {
+                _treePaneActive = false;
+                _selectedTreeFolder = string.Empty;
+            }
+
+            _folderHistory.Clear();
+            foreach (var path in state.FolderHistory)
+            {
+                if (string.IsNullOrEmpty(path) || !FolderExists(path)) continue;
+                _folderHistory.Add(path);
+            }
+
+            if (_folderHistory.Count == 0) _folderHistory.Add(_currentFolder);
+            _folderHistoryIndex = state.FolderHistoryIndex >= 0 &&
+                                  state.FolderHistoryIndex < _folderHistory.Count
+                ? state.FolderHistoryIndex
+                : _folderHistory.Count - 1;
         }
 
         private void OnProjectChanged()
