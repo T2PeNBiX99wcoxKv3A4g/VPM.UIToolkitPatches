@@ -1891,6 +1891,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return row;
         }
 
+        private static string SanitizeTextForLabel(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('\\') < 0) return text;
+            var builder = new StringBuilder(text.Length + 8);
+            for (var i = 0; i < text.Length; i++)
+            {
+                builder.Append(text[i]);
+                if (text[i] == '\\' && i + 1 < text.Length &&
+                    (text[i + 1] == 'u' || text[i + 1] == 'U'))
+                    builder.Append('\u200B');
+            }
+
+            return builder.ToString();
+        }
+
         private void BindLogRow(VisualElement element, ConsoleLogItem item)
         {
             element.Clear();
@@ -1912,12 +1927,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var lineCount = Math.Min(maxLines, item.Lines.Count);
             for (var i = 0; i < lineCount; i++)
             {
-                var text = item.Lines[i];
+                var text = SanitizeTextForLabel(item.Lines[i]);
                 if (i == lineCount - 1 && item.Lines.Count > maxLines) text += " \u2026";
                 var label = new Label(text)
                 {
                     pickingMode = PickingMode.Ignore,
-                    enableRichText = true
+                    enableRichText = true,
+                    parseEscapeSequences = false
                 };
                 label.AddToClassList("utkp-console-line");
                 ApplyLogFont(label);
@@ -2012,10 +2028,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 }
             }
 
-            var label = new Label(builder.ToString())
+            var label = new Label(SanitizeTextForLabel(builder.ToString()))
             {
                 pickingMode = PickingMode.Position,
                 enableRichText = true,
+                parseEscapeSequences = false,
                 focusable = true
             };
             label.AddToClassList("utkp-console-detail-line");
