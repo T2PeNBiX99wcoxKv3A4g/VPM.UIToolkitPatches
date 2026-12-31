@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.15.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.0..0.15.1) - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- Track create rename field to row geometry - ([a27cc4e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/a27cc4ea7beec3d001194cc6a99dc09b342a1d28))
+- Defer create rename until row layout - ([7187b1a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7187b1a1d79926f8af696ee342af17856e151e9a))
+- Handle asset creation naming in project browser - ([abff848](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/abff848c9f9cfed59847ba580f2eada17b9ae422))
+- Drop YKY Toolkit delete special case - ([ac4abc7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/ac4abc7c4ed788289225b9e331649b82ebe2b9a9))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.15.1 - ([5caf05d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/5caf05d819f32635cfe946faf761d962deec5197))
+- Sync project package manifests - ([7266168](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7266168a06debe1e81cef696ac874e9554e878ef))
+
+### Action
+
+- Update `CHANGELOG.md` - ([63c8ce1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/63c8ce1f9d28b4c029b80a79e53cef0111771b8c))
+
+
 ## [0.15.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.14.1..0.15.0) - 2026-12-30
 
 ### ⛰️  Features
