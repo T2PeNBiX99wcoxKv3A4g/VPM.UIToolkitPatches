@@ -5221,8 +5221,24 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             SyncTreeSelection(targetFolder);
             RefreshTree();
             RefreshAssets();
-            BeginInlineRename();
+            SchedulePendingCreateRename(uniquePath);
             _window.Repaint();
+        }
+
+        private void SchedulePendingCreateRename(string path)
+        {
+            if (_disposed || string.IsNullOrEmpty(path)) return;
+            ScheduleAssetReveal(path, _pendingCreateInstanceId, false);
+            var attempts = 0;
+            IVisualElementScheduledItem? item = null;
+            item = _overlay.schedule.Execute(() =>
+            {
+                if (_disposed || !IsPendingCreatePath(path) || _renameField != null) return;
+                if (BeginInlineRename()) return;
+                if (++attempts >= 6) return;
+                item?.ExecuteLater(16);
+            });
+            item.ExecuteLater(0);
         }
 
         private void CompletePendingCreate(string value)
