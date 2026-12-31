@@ -4,6 +4,8 @@ using io.github.ykysnk.utils.Editor.Patches;
 using io.github.ykysnk.utils.NonUdon;
 using JetBrains.Annotations;
 using UnityEditor;
+using UnityEditor.ProjectWindowCallback;
+using UnityEngine;
 
 namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
 {
@@ -50,6 +52,45 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             {
                 if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return true;
                 ProjectBrowserRewriteView.TryBeginInlineRename(EditorWindow.focusedWindow);
+                return false;
+            }
+        }
+
+        [UsedImplicitly]
+        private sealed class BeginNameEditingInRewrite : PatchMethod<BeginNameEditingInRewrite>
+        {
+            private const string ProjectBrowserTypeName = "UnityEditor.ProjectBrowser";
+
+            private static readonly MethodInfo? Target = FindTarget();
+
+            private static MethodInfo? FindTarget()
+            {
+                var type = ReflectionUtils.FindType(ProjectBrowserTypeName);
+                return type == null
+                    ? null
+                    : type.GetMethod("BeginPreimportedNameEditing",
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            }
+
+            public override string QualifiedName =>
+                $"{ProjectBrowserRewritePatches.Instance.QualifiedName}.begin-name-editing";
+
+            public override string DisplayName => "UI Toolkit Patches / Project Browser create asset naming";
+
+            public override MethodInfo? TargetMethod => Target;
+
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.RewriteProjectBrowser && Target != null;
+
+            [UsedImplicitly]
+            private static bool Prefix(EditorWindow __instance, int instanceID, EndNameEditAction endAction,
+                string pathName, Texture2D icon, string resourceFile, bool selectAssetBeingCreated)
+            {
+                if (!UiToolkitPatchesPreferences.RewriteProjectBrowser) return true;
+                if (!ProjectBrowserRewriteView.TryGetAttachedView(__instance, out var view) || view == null)
+                    return true;
+                view.BeginCreateAsset(instanceID, endAction, pathName, icon, resourceFile,
+                    selectAssetBeingCreated);
                 return false;
             }
         }

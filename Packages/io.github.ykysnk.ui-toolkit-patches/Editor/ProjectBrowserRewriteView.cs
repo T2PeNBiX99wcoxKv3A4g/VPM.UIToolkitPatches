@@ -13,6 +13,7 @@ using io.github.ykysnk.utils.NonUdon.ReflectionDelegate;
 using io.github.ykysnk.Localization.Editor;
 using UnityEditor;
 using UnityEditor.PackageManager;
+using UnityEditor.ProjectWindowCallback;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
@@ -221,6 +222,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private string _renamePath = string.Empty;
         private bool _renameIsFolder;
         private bool _renameFinishing;
+        private string _pendingCreatePath = string.Empty;
+        private string _pendingCreateFolder = string.Empty;
+        private string _pendingCreateExtension = string.Empty;
+        private string _pendingCreateResourceFile = string.Empty;
+        private int _pendingCreateInstanceId;
+        private EndNameEditAction? _pendingCreateAction;
+        private Texture2D? _pendingCreateIcon;
+        private bool _pendingCreateIsFolder;
         private bool _treePaneActive;
         private string _selectedTreeFolder = string.Empty;
         private readonly CancellationTokenSource _lifetimeCts = new();
@@ -3076,6 +3085,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 : IsSearching
                     ? CollectSearchEntries(filter)
                     : CollectFolderEntries(filter);
+            AddPendingCreateEntry(entries);
             entries.Sort((left, right) =>
             {
                 if (left.IsFolder != right.IsFolder) return left.IsFolder ? -1 : 1;
@@ -3119,6 +3129,21 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _callbackOverlay.MarkDirtyRepaint();
             if (_rows.Any(entry => entry.PreviewPending))
                 StartPreviewRefreshLoop();
+        }
+
+        private bool IsPendingCreatePath(string path)
+        {
+            return !string.IsNullOrEmpty(_pendingCreatePath) &&
+                   string.Equals(_pendingCreatePath, path, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void AddPendingCreateEntry(List<(string Path, bool IsFolder)> entries)
+        {
+            if (string.IsNullOrEmpty(_pendingCreatePath)) return;
+            if (!string.Equals(_pendingCreateFolder, _currentFolder, StringComparison.OrdinalIgnoreCase)) return;
+            if (entries.Any(entry => string.Equals(entry.Path, _pendingCreatePath, StringComparison.OrdinalIgnoreCase)))
+                return;
+            entries.Add((_pendingCreatePath, _pendingCreateIsFolder));
         }
 
         private List<(string Path, bool IsFolder)> CollectFolderEntries(string filter)
@@ -3699,10 +3724,12 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         {
             var currentRowIndex = rowIndex++;
             var asset = LoadAssetObject(path, isFolder);
-            var instanceId = asset != null ? asset.GetInstanceID() : 0;
+            var pendingCreate = IsPendingCreatePath(path);
+            var instanceId = asset != null ? asset.GetInstanceID() : pendingCreate ? _pendingCreateInstanceId : 0;
             var guid = AssetDatabase.AssetPathToGUID(path);
             var iconSize = ActiveIconSize;
             var icon = isFolder ? GetFolderIcon(path) : GetFileIcon(path, asset);
+            if (pendingCreate && _pendingCreateIcon != null) icon = _pendingCreateIcon;
             var row = new VisualElement { tooltip = path };
             row.userData = new DropTarget { Path = path, IsFolder = isFolder };
             row.AddToClassList("utkp-pb-row");
@@ -3855,10 +3882,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             {
                 var path = item.Path;
                 var isFolder = item.IsFolder;
+                var pendingCreate = IsPendingCreatePath(path);
                 var asset = LoadAssetObject(path, isFolder);
-                var instanceId = asset != null ? asset.GetInstanceID() : 0;
+                var instanceId = asset != null ? asset.GetInstanceID() : pendingCreate ? _pendingCreateInstanceId : 0;
                 var guid = AssetDatabase.AssetPathToGUID(path);
-                var subAssets = !isFolder && !IsSearching ? GetSubAssets(path) : Array.Empty<Object>();
+                var subAssets = !isFolder && !IsSearching && !pendingCreate
+                    ? GetSubAssets(path)
+                    : Array.Empty<Object>();
                 var children = new List<TreeViewItemData<AssetTreeEntry>>();
                 var subAssetIndex = 0;
                 foreach (var subAsset in subAssets)
@@ -4015,6 +4045,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             else
             {
                 baseIcon = GetFileIcon(entry.Path, entry.AssetObject);
+                if (IsPendingCreatePath(entry.Path) && _pendingCreateIcon != null) baseIcon = _pendingCreateIcon;
                 label.text = entry.DisplayName;
             }
 
@@ -4868,6 +4899,14 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
         private void OnSelectionChanged()
         {
             if (_disposed) return;
+            if (!string.IsNullOrEmpty(_pendingCreatePath))
+            {
+                UpdateRowSelection();
+                UpdateAssetMarkerButtonState();
+                UpdateFavoriteButtonState();
+                return;
+            }
+
             var active = Selection.activeObject;
             var path = active != null ? AssetDatabase.GetAssetPath(active) : string.Empty;
             var instanceId = active != null ? active.GetInstanceID() : 0;
@@ -5115,6 +5154,214 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             return EditorApplication.ExecuteMenuItem("Edit/Delete");
         }
 
+        internal void BeginCreateAsset(int instanceID, EndNameEditAction endAction, string pathName, Texture2D icon,
+            string resourceFile, bool selectAssetBeingCreated)
+        {
+            if (_disposed) return;
+            if (_renameField != null) EndInlineRename(true);
+            if (!string.IsNullOrEmpty(_pendingCreatePath)) CancelPendingCreate();
+            if (string.IsNullOrEmpty(pathName)) return;
+
+            if (IsSearching) ClearSearchFields();
+            _activeTagId = string.Empty;
+            var normalized = pathName.Replace('\\', '/');
+            var dueFolderSuffix = normalized.EndsWith("/", StringComparison.Ordinal);
+            var isFolder = dueFolderSuffix ||
+                           (endAction != null &&
+                            endAction.GetType().Name.IndexOf("Folder", StringComparison.Ordinal) >= 0);
+            normalized = normalized.TrimEnd('/');
+            var isAbsolute = normalized.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) ||
+                             normalized.StartsWith("Packages/", StringComparison.OrdinalIgnoreCase);
+            if (!isAbsolute)
+            {
+                var baseFolder = string.IsNullOrEmpty(_currentFolder)
+                    ? "Assets"
+                    : _currentFolder.Replace('\\', '/').TrimEnd('/');
+                normalized = baseFolder + "/" + normalized.TrimStart('/');
+            }
+
+            var targetFolder = GetContainingFolderForPath(normalized);
+            if (string.IsNullOrEmpty(targetFolder) || !FolderExists(targetFolder)) targetFolder = "Assets";
+            var candidateName = Path.GetFileName(normalized);
+            if (string.IsNullOrEmpty(candidateName)) return;
+            var candidatePath = targetFolder + "/" + candidateName;
+            var uniquePath = AssetDatabase.GenerateUniqueAssetPath(candidatePath);
+            if (isFolder && Directory.Exists(ToAbsolutePath(uniquePath)))
+            {
+                var baseName = Path.GetFileName(uniquePath);
+                for (var suffix = 1; suffix < 10000; suffix++)
+                {
+                    var next = targetFolder + "/" + baseName + " " + suffix;
+                    if (Directory.Exists(ToAbsolutePath(next))) continue;
+                    uniquePath = next;
+                    break;
+                }
+            }
+
+            _pendingCreatePath = uniquePath;
+            _pendingCreateFolder = targetFolder;
+            _pendingCreateExtension = isFolder ? string.Empty : Path.GetExtension(uniquePath);
+            _pendingCreateResourceFile = resourceFile ?? string.Empty;
+            _pendingCreateInstanceId = instanceID;
+            _pendingCreateAction = endAction;
+            _pendingCreateIcon = icon;
+            _pendingCreateIsFolder = isFolder;
+
+            var folderChanged = !string.Equals(_currentFolder, targetFolder, StringComparison.Ordinal);
+            _currentFolder = targetFolder;
+            if (!_navigatingHistory && folderChanged) RecordFolderHistory(targetFolder);
+            _treePaneActive = false;
+            _selectedTreeFolder = string.Empty;
+            _selectedPath = uniquePath;
+            _selectedInstanceId = instanceID;
+            _selectionAnchorPath = uniquePath;
+            _selectionAnchorInstanceId = instanceID;
+            if (selectAssetBeingCreated)
+                Selection.activeObject = instanceID == 0 ? null : EditorUtility.InstanceIDToObject(instanceID);
+            SyncTreeSelection(targetFolder);
+            RefreshTree();
+            RefreshAssets();
+            BeginInlineRename();
+            _window.Repaint();
+        }
+
+        private void CompletePendingCreate(string value)
+        {
+            if (string.IsNullOrEmpty(_pendingCreatePath) || _pendingCreateAction == null)
+            {
+                ClearPendingCreateState();
+                return;
+            }
+
+            var name = (value ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(name) || name == "." || name == ".." ||
+                name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            {
+                CancelPendingCreate();
+                return;
+            }
+
+            var extension = _pendingCreateExtension;
+            var fileName = _pendingCreateIsFolder || string.IsNullOrEmpty(extension) ||
+                           name.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
+                ? name
+                : name + extension;
+            var pathName = _pendingCreateFolder.TrimEnd('/') + "/" + fileName;
+            var action = _pendingCreateAction;
+            var instanceId = _pendingCreateInstanceId;
+            var resourceFile = _pendingCreateResourceFile;
+            ClearPendingCreateState();
+            InvokeEndNameEditAction(action, instanceId, pathName, resourceFile, true);
+            RefreshAfterCreateAction(pathName);
+        }
+
+        private void CancelPendingCreate()
+        {
+            if (string.IsNullOrEmpty(_pendingCreatePath))
+            {
+                ClearPendingCreateState();
+                return;
+            }
+
+            var pathName = _pendingCreatePath;
+            var action = _pendingCreateAction;
+            var instanceId = _pendingCreateInstanceId;
+            var resourceFile = _pendingCreateResourceFile;
+            ClearPendingCreateState();
+            if (action != null) InvokeEndNameEditAction(action, instanceId, pathName, resourceFile, false);
+            _selectedPath = string.Empty;
+            _selectedInstanceId = 0;
+            _selectionAnchorPath = string.Empty;
+            _selectionAnchorInstanceId = 0;
+            RefreshTree();
+            RefreshAssets();
+            _window.Repaint();
+        }
+
+        private void ClearPendingCreateState()
+        {
+            _pendingCreatePath = string.Empty;
+            _pendingCreateFolder = string.Empty;
+            _pendingCreateExtension = string.Empty;
+            _pendingCreateResourceFile = string.Empty;
+            _pendingCreateInstanceId = 0;
+            _pendingCreateAction = null;
+            _pendingCreateIcon = null;
+            _pendingCreateIsFolder = false;
+        }
+
+        private static bool InvokeEndNameEditAction(EndNameEditAction action, int instanceId, string pathName,
+            string resourceFile, bool accepted)
+        {
+            try
+            {
+                if (Reflect.For(typeof(ProjectWindowUtil))
+                    .Method("EndNameEditAction", action, instanceId, pathName, resourceFile, accepted)
+                    .TryInvoke(out _)) return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("UI Toolkit Patches: failed to finish asset creation: " + exception);
+            }
+
+            var uniquePath = AssetDatabase.GenerateUniqueAssetPath(pathName);
+            try
+            {
+                if (accepted) action.Action(instanceId, uniquePath, resourceFile);
+                else action.Cancelled(instanceId, uniquePath, resourceFile);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                return false;
+            }
+            finally
+            {
+                try
+                {
+                    action.CleanUp();
+                }
+                catch (Exception)
+                {
+                    // The callback may already have been cleaned up by Unity.
+                }
+            }
+        }
+
+        private void RefreshAfterCreateAction(string requestedPath)
+        {
+            var active = Selection.activeObject;
+            var activePath = active != null ? AssetDatabase.GetAssetPath(active) : string.Empty;
+            var createdPath = !string.IsNullOrEmpty(activePath)
+                ? activePath.Replace('\\', '/').TrimEnd('/')
+                : requestedPath.Replace('\\', '/').TrimEnd('/');
+            var folder = GetContainingFolderForPath(createdPath);
+            if (!string.IsNullOrEmpty(folder) && FolderExists(folder))
+            {
+                var folderChanged = !string.Equals(_currentFolder, folder, StringComparison.Ordinal);
+                _currentFolder = folder;
+                if (!_navigatingHistory && folderChanged) RecordFolderHistory(folder);
+            }
+
+            _treePaneActive = false;
+            _selectedTreeFolder = string.Empty;
+            _selectedPath = createdPath;
+            _selectedInstanceId = active != null ? active.GetInstanceID() : 0;
+            _selectionAnchorPath = createdPath;
+            _selectionAnchorInstanceId = _selectedInstanceId;
+            _subFolders.Clear();
+            _folderDisplayNames.Clear();
+            _folderIcons.Clear();
+            _folderOverlayIcons.Clear();
+            _folderPackageHighlights.Clear();
+            _subAssetCache.Clear();
+            SyncTreeSelection(_currentFolder);
+            RefreshTree();
+            RefreshAssets();
+            _window.Repaint();
+        }
+
         internal static bool TryBeginInlineRename(EditorWindow? window)
         {
             if (Views.Count == 0) return false;
@@ -5134,6 +5381,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             var fileName = Path.GetFileName(targetPath.Replace('\\', '/'));
             if (string.IsNullOrEmpty(fileName)) return false;
+            var pendingCreate = IsPendingCreatePath(targetPath);
+            var initialName = pendingCreate && !_pendingCreateIsFolder
+                ? Path.GetFileNameWithoutExtension(fileName)
+                : fileName;
+            if (string.IsNullOrEmpty(initialName)) initialName = fileName;
             var overlayBounds = _overlay.worldBound;
             var labelBounds = label.worldBound;
             if (labelBounds.xMax < overlayBounds.xMin || labelBounds.xMin > overlayBounds.xMax ||
@@ -5148,7 +5400,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             var top = labelBounds.y - overlayBounds.y - 1f;
             var availableWidth = overlayBounds.xMax - labelBounds.x - 6f;
             var width = Mathf.Max(90f, Mathf.Min(labelBounds.width + 46f, availableWidth));
-            _renameField = new TextField { name = "renameField", value = fileName };
+            _renameField = new TextField { name = "renameField", value = initialName };
             _renameField.AddToClassList("utkp-pb-rename-field");
             _renameField.style.position = Position.Absolute;
             _renameField.style.left = left;
@@ -5188,7 +5440,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (string.IsNullOrEmpty(selected) || selected == "Assets" || selected == "Packages" ||
                 selected.StartsWith("Packages/", StringComparison.Ordinal)) return false;
             var isFolder = AssetDatabase.IsValidFolder(selected);
-            if (!isFolder && !File.Exists(ToAbsolutePath(selected))) return false;
+            if (!isFolder && !IsPendingCreatePath(selected) && !File.Exists(ToAbsolutePath(selected))) return false;
             targetPath = selected;
 
             if (ActiveIconSize > 16f)
@@ -5270,8 +5522,16 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
                 // The overlay may already be detached.
             }
             _renameFinishing = false;
-            if (commit && !string.IsNullOrEmpty(path))
+            if (IsPendingCreatePath(path))
+            {
+                if (commit) CompletePendingCreate(value);
+                else CancelPendingCreate();
+            }
+            else if (commit && !string.IsNullOrEmpty(path))
+            {
                 PerformInlineRename(path, isFolder, value);
+            }
+
             RestoreInlineRenameFocus();
         }
 
