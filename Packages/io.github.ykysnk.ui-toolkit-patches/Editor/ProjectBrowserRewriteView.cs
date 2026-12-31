@@ -5411,23 +5411,45 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _renameIsFolder = AssetDatabase.IsValidFolder(targetPath);
             _renameHiddenLabel = label;
             label.style.visibility = Visibility.Hidden;
+            label.RegisterCallback<GeometryChangedEvent>(OnRenameLabelGeometryChanged);
 
+            _renameField = new TextField { name = "renameField", value = initialName };
+            _renameField.AddToClassList("utkp-pb-rename-field");
+            _renameField.style.position = Position.Absolute;
+            _renameField.style.height = 18f;
+            PositionInlineRenameField();
+            _renameField.RegisterCallback<KeyDownEvent>(OnRenameFieldKeyDown, TrickleDown.TrickleDown);
+            _renameField.RegisterCallback<FocusOutEvent>(OnRenameFieldFocusOut);
+            _overlay.Add(_renameField);
+            _overlay.schedule.Execute(() =>
+            {
+                if (!_disposed && _renameField != null) PositionInlineRenameField();
+            }).ExecuteLater(0);
+            FocusRenameFieldAsync().Forget();
+            return true;
+        }
+
+        private void OnRenameLabelGeometryChanged(GeometryChangedEvent evt)
+        {
+            if (_disposed || _renameField == null) return;
+            PositionInlineRenameField();
+        }
+
+        private void PositionInlineRenameField()
+        {
+            if (_disposed || _renameField == null || _renameHiddenLabel == null) return;
+            if (_renameHiddenLabel.panel == null || _overlay.panel == null) return;
+            var overlayBounds = _overlay.worldBound;
+            var labelBounds = _renameHiddenLabel.worldBound;
+            if (float.IsNaN(labelBounds.width) || float.IsNaN(labelBounds.height) ||
+                labelBounds.width <= 0f || labelBounds.height <= 0f) return;
             var left = labelBounds.x - overlayBounds.x - 2f;
             var top = labelBounds.y - overlayBounds.y - 1f;
             var availableWidth = overlayBounds.xMax - labelBounds.x - 6f;
             var width = Mathf.Max(90f, Mathf.Min(labelBounds.width + 46f, availableWidth));
-            _renameField = new TextField { name = "renameField", value = initialName };
-            _renameField.AddToClassList("utkp-pb-rename-field");
-            _renameField.style.position = Position.Absolute;
             _renameField.style.left = left;
             _renameField.style.top = top;
             _renameField.style.width = width;
-            _renameField.style.height = 18f;
-            _renameField.RegisterCallback<KeyDownEvent>(OnRenameFieldKeyDown, TrickleDown.TrickleDown);
-            _renameField.RegisterCallback<FocusOutEvent>(OnRenameFieldFocusOut);
-            _overlay.Add(_renameField);
-            FocusRenameFieldAsync().Forget();
-            return true;
         }
 
         private bool TryResolveRenameTarget(out string targetPath, out Label? label)
@@ -5528,7 +5550,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             _renameHiddenLabel = null;
             _renamePath = string.Empty;
             _renameIsFolder = false;
-            if (hidden != null) hidden.style.visibility = Visibility.Visible;
+            if (hidden != null)
+            {
+                hidden.UnregisterCallback<GeometryChangedEvent>(OnRenameLabelGeometryChanged);
+                hidden.style.visibility = Visibility.Visible;
+            }
             try
             {
                 field?.RemoveFromHierarchy();
