@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.15.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.2..0.15.3) - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- *(console)* Prevent escape parsing in log labels - ([b7bd316](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b7bd3167dc1bd324463c96a71fbd9662308c8801))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.15.3 - ([f956884](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/f956884bc2feba8f2382b6a5e9eec0dab004fc53))
+- Sync project package manifest - ([7d5df91](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/7d5df919118d8200f54d19918e2623384957a380))
+
+### Action
+
+- Update `CHANGELOG.md` - ([8a47409](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8a47409e10bffe042fd4e6151b67e44dea50bcdb))
+
+
 ## [0.15.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.1..0.15.2) - 2026-12-31
 
 ### 🐛 Bug Fixes
