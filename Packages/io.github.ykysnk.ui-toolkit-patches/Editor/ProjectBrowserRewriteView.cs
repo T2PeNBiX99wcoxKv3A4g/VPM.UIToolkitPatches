@@ -5007,7 +5007,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
 
             if (evt.keyCode == KeyCode.Delete)
             {
-                if (HasProjectSelection() && ExecuteDeleteCommand()) evt.StopPropagation();
+                if (HasProjectSelection() && ExecuteNativeDelete()) evt.StopPropagation();
                 return;
             }
 
@@ -5093,12 +5093,6 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor
             if (main == null) return false;
             AssetDatabase.OpenAsset(main);
             return true;
-        }
-
-        private static bool ExecuteDeleteCommand()
-        {
-            if (EditorApplication.ExecuteMenuItem("Assets/YKYToolkit/Delete Selected")) return true;
-            return ExecuteNativeDelete();
         }
 
         private static bool ExecuteNativeDelete()
