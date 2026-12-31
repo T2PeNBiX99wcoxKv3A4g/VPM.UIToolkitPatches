@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.15.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.1..0.15.2) - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- Preserve project browser folder across tab switches - ([5971eb3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/5971eb38c3b5c503bfee6485b9b32747c7f15f18))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.15.2 - ([407f79b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/407f79bcfc3631abc3e65045d0df34085d19f98a))
+- Sync project vpm manifest - ([b8dee88](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/b8dee88503b3ff03eaf53cf80bcdba4091c2c3e6))
+
+### Action
+
+- Update `CHANGELOG.md` - ([6385a38](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/6385a38f658fd81b7d42f82158d157d8161e038d))
+
+
 ## [0.15.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.0..0.15.1) - 2026-12-31
 
 ### 🐛 Bug Fixes
