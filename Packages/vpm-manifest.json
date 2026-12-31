@@ -25,7 +25,7 @@
       "dependencies": {}
     },
     "io.github.ykysnk.utils": {
-      "version": "1.16.1",
+      "version": "1.16.2",
       "dependencies": {}
     },
     "jp.lilxyzw.editortoolbox": {
@@ -33,7 +33,7 @@
       "dependencies": {}
     },
     "io.github.ykysnk.yky-toolkit": {
-      "version": "1.17.0",
+      "version": "1.17.2",
       "dependencies": {
         "io.github.ykysnk.localization": ">=1.1.0",
         "io.github.ykysnk.utils": ">=1.16.0"
