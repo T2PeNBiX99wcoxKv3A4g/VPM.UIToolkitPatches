@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.15.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.3..0.15.4) - 2027-01-01
+
+### 🐛 Bug Fixes
+
+- *(mochie)* Resume project upgrade after domain reload - ([c214d4e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c214d4e49d8105b5f798cfc63768e5b98323baad))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.15.4 - ([196228a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/196228a2ccc1a68ea1cb135b123bb2448127b9d3))
+- Sync project settings and test assets - ([c9d7ece](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/c9d7ece842e1d1b24d594898e77437b72e2dd066))
+
+### Action
+
+- Update `CHANGELOG.md` - ([8a92054](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/8a9205473c8899359c46930896ec7ed1ae1c61eb))
+
+
 ## [0.15.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.2..0.15.3) - 2026-12-31
 
 ### 🐛 Bug Fixes
