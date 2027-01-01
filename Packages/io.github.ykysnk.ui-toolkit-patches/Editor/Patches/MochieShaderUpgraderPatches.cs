@@ -21,6 +21,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         private const string ImporterTypeName = "Mochie.ShaderUpgrader.MochieMaterialImporter";
         private const string UpgraderTypeName = "Mochie.ShaderUpgrader.MochieShaderMaterialAutoUpgrade";
         private const string AnimationTypeName = "Mochie.ShaderUpgrader.MochieAnimationClipUpgrader";
+        private const string VariantIndexTypeName = "Mochie.ShaderUpgrader.MaterialVariantIndex";
 
         public override string QualifiedName => "io.github.ykysnk.ui-toolkit-patches.mochie-shader-upgrader";
         public override string DisplayName => "UI Toolkit Patches / Mochie Shader Upgrader";
@@ -61,7 +62,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 if (MochieShaderUpgradeRunner.IsRunning) return false;
 
                 MochieShaderUpgradeRunner.RemovePendingUpgradeCallback();
-                SessionState.EraseBool(MochieShaderUpgradeRunner.ProjectUpgradeSessionKey);
+                SessionState.SetBool(MochieShaderUpgradeRunner.ProjectUpgradeSessionKey, true);
                 MochieShaderUpgradeRunner.ResetCaches();
                 MochieShaderUpgradeRunner.StartProjectUpgrade();
                 return false;
@@ -175,6 +176,25 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 if (!UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader) return true;
                 __result = MochieShaderUpgradeRunner.FindClipsNeedingUpgradeSync(__0);
                 return false;
+            }
+        }
+
+        private sealed class VariantIndexInvalidateGuard : PatchMethod<VariantIndexInvalidateGuard>
+        {
+            private static readonly MethodInfo? Target = FindMethod(
+                ReflectionUtils.FindType(VariantIndexTypeName), "Invalidate");
+
+            public override string QualifiedName =>
+                $"{MochieShaderUpgraderPatches.Instance.QualifiedName}.variant-index-invalidate";
+            public override string DisplayName => "UI Toolkit Patches / Mochie variant index invalidate";
+            public override MethodInfo? TargetMethod => Target;
+            public override bool Enabled =>
+                UiToolkitPatchesPreferences.OptimizeMochieShaderUpgrader && Target != null;
+
+            [UsedImplicitly]
+            private static bool Prefix()
+            {
+                return !MochieShaderUpgradeRunner.IsRunning;
             }
         }
 

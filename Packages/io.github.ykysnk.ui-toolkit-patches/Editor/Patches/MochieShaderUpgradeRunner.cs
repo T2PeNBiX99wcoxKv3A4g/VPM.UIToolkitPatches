@@ -38,6 +38,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         private const string VersionedInfoTypeName = "Mochie.ShaderUpgrader.VersionedShaderUpgradeInfo";
         private const string AnimationTypeName = "Mochie.ShaderUpgrader.MochieAnimationClipUpgrader";
         private const string OldInstallCleanupTypeName = "Mochie.OldInstallCleanup";
+        private const string VariantIndexTypeName = "Mochie.ShaderUpgrader.MaterialVariantIndex";
 
         private static readonly Lazy<Func<Material, bool, bool>?> NeedsUpgradeFunction = new(() =>
             ReflectionWrapper.TryGetDelegate<Func<Material, bool, bool>>(
@@ -132,6 +133,13 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             var type = OldInstallCleanupType;
             if (type == null) return;
             Reflect.For(type).Method("EnsureSnapshot").TryInvoke(out _);
+        }
+
+        private static void InvalidateVariantIndex()
+        {
+            var type = ReflectionUtils.FindType(VariantIndexTypeName);
+            if (type == null) return;
+            Reflect.For(type).Method("Invalidate").TryInvoke(out _);
         }
 
         private static bool TryNeedsUpgrade(Material material)
@@ -652,12 +660,26 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             }
         }
 
+        private static void SaveUpgradedMaterials(IEnumerable<Material> upgraded)
+        {
+            foreach (var material in upgraded)
+            {
+                if (material != null)
+                    AssetDatabase.SaveAssetIfDirty(material);
+            }
+        }
+
         private static void SaveUpgradedMaterials(HashSet<Material> upgraded)
         {
             if (upgraded.Count == 0) return;
-            foreach (var material in upgraded)
-                AssetDatabase.SaveAssetIfDirty(material);
-            Debug.Log($"[MochieShaderUpgrader] Successfully upgraded {upgraded.Count} material(s).");
+            SaveUpgradedMaterials((IEnumerable<Material>)upgraded);
+            LogUpgradedMaterials(upgraded.Count);
+        }
+
+        private static void LogUpgradedMaterials(int count)
+        {
+            if (count > 0)
+                Debug.Log($"[MochieShaderUpgrader] Successfully upgraded {count} material(s).");
         }
 
         private static async UniTask UpgradeMaterialListAsync(IEnumerable<Material> materials, int progressId,
@@ -668,7 +690,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             if (materialList.Count == 0) return;
 
             var total = materialList.Count;
-            var upgraded = new HashSet<Material>();
+            var upgradedCount = 0;
             var yieldedAt = Stopwatch.StartNew();
             try
             {
@@ -680,7 +702,11 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                     ReportProgress(progressId, start, end, i / (float)total,
                         $"Upgrading Mochie Materials ({i + 1}/{total})");
                     var upgradedHere = new List<Material>();
-                    if (TryUpgradeMaterial(material, upgradedHere)) upgraded.UnionWith(upgradedHere);
+                    if (TryUpgradeMaterial(material, upgradedHere))
+                    {
+                        SaveUpgradedMaterials(upgradedHere);
+                        upgradedCount += upgradedHere.Count;
+                    }
                     if (yieldedAt.ElapsedMilliseconds >= YieldBudgetMilliseconds)
                     {
                         await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken);
@@ -692,7 +718,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             }
             finally
             {
-                SaveUpgradedMaterials(upgraded);
+                LogUpgradedMaterials(upgradedCount);
             }
         }
 
@@ -912,25 +938,30 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
         private static void SaveChangedClips(List<string> changed, int maxVersion)
         {
             if (changed.Count == 0) return;
+            SaveChangedClipBatch(changed, maxVersion);
+            LogChangedClips(changed);
+        }
+
+        private static void SaveChangedClipBatch(List<string> changed, int maxVersion)
+        {
+            if (changed.Count == 0) return;
             foreach (var path in changed)
-                AssetDatabase.SaveAssetIfDirty(AssetDatabase.GUIDFromAssetPath(path));
+                SaveChangedClip(path, maxVersion);
+        }
 
-            AssetDatabase.StartAssetEditing();
-            try
-            {
-                foreach (var path in changed)
-                {
-                    var importer = AssetImporter.GetAtPath(path);
-                    if (importer == null || !CanTrackClipVersion(importer)) continue;
-                    importer.userData = ClipVersionMarkerPrefix + maxVersion;
-                    importer.SaveAndReimport();
-                }
-            }
-            finally
-            {
-                AssetDatabase.StopAssetEditing();
-            }
+        private static void SaveChangedClip(string path, int maxVersion)
+        {
+            AssetDatabase.SaveAssetIfDirty(AssetDatabase.GUIDFromAssetPath(path));
 
+            var importer = AssetImporter.GetAtPath(path);
+            if (importer == null || !CanTrackClipVersion(importer)) return;
+            importer.userData = ClipVersionMarkerPrefix + maxVersion;
+            AssetDatabase.WriteImportSettingsIfDirty(path);
+        }
+
+        private static void LogChangedClips(List<string> changed)
+        {
+            if (changed.Count == 0) return;
             Debug.Log(
                 $"[MochieShaderUpgrader] Upgraded {changed.Count} animation clip file(s): {string.Join(", ", changed.Select(Path.GetFileName))}");
         }
@@ -995,7 +1026,10 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                         $"Processing {Path.GetFileName(paths[i])} ({i + 1}/{paths.Count})");
                     if (Reflect.For(animationType).Method("UpgradeClipFile", paths[i], info.Rules, false)
                             .TryInvoke<bool>(out var changedHere) && changedHere)
+                    {
                         changed.Add(paths[i]);
+                        SaveChangedClip(paths[i], info.MaxVersion);
+                    }
                     if (yieldedAt.ElapsedMilliseconds >= YieldBudgetMilliseconds)
                     {
                         await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken);
@@ -1007,7 +1041,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             }
             finally
             {
-                SaveChangedClips(changed, info.MaxVersion);
+                LogChangedClips(changed);
             }
         }
 
@@ -1047,6 +1081,8 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 FinishProgress(progressId, status);
                 cancellation.Dispose();
                 _running = false;
+                InvalidateVariantIndex();
+                SessionState.EraseBool(ProjectUpgradeSessionKey);
             }
         }
 
@@ -1077,6 +1113,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 FinishProgress(progressId, status);
                 cancellation.Dispose();
                 _running = false;
+                InvalidateVariantIndex();
             }
         }
 
@@ -1106,6 +1143,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 FinishProgress(progressId, status);
                 cancellation.Dispose();
                 _running = false;
+                InvalidateVariantIndex();
             }
         }
 
@@ -1159,6 +1197,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
                 FinishProgress(progressId, status);
                 cancellation.Dispose();
                 _running = false;
+                InvalidateVariantIndex();
             }
         }
 
