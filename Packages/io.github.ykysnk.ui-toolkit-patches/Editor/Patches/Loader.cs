@@ -20,6 +20,7 @@ namespace io.github.ykysnk.UIToolkitPatches.Editor.Patches
             Run(PrefabOverridesPatches.Instance);
             Run(EditorUtilityPatches.Instance);
             Run(ContextMenuPatches.Instance);
+            Run(NestedPrefabUnpackPatches.Instance);
 #if UITP_MODULAR_AVATAR
             Run(ArmatureLockThrottlePatches.Instance);
 #endif
