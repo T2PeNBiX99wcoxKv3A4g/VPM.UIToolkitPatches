@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.16.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.4..0.16.0) - 2027-01-01
+
+### ⛰️  Features
+
+- Support unpacking nested prefab instances - ([5fe1bed](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/5fe1beded80a0798825382549bb40392631de54d))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 0.16.0 - ([5566939](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/55669394c0d20df8be6a03a949fe3df412b9ca10))
+- Sync project settings - ([465449a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/465449a9fb11fab34cefc7c4727582964852ed73))
+
+### Action
+
+- Update `CHANGELOG.md` - ([10e6c7b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/commit/10e6c7bbd3e1ccdd7ec63527b8adbaa3f1611173))
+
+
 ## [0.15.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.UIToolkitPatches/compare/0.15.3..0.15.4) - 2027-01-01
 
 ### 🐛 Bug Fixes
